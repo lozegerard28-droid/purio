@@ -101,6 +101,9 @@ final class DateFinderViewController: UIViewController, ThemeRefreshable {
         contentStack.spacing = 14
         scrollView.addSubview(contentStack)
 
+        let contentFullWidth = contentStack.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor, constant: -40)
+        contentFullWidth.priority = UILayoutPriority(750)
+        contentStack.widthAnchor.constraint(lessThanOrEqualToConstant: 680).isActive = true
         NSLayoutConstraint.activate([
             glowView.topAnchor.constraint(equalTo: view.topAnchor),
             glowView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
@@ -114,8 +117,9 @@ final class DateFinderViewController: UIViewController, ThemeRefreshable {
 
             contentStack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 8),
             contentStack.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -24),
-            contentStack.leadingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.leadingAnchor, constant: 20),
-            contentStack.trailingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.trailingAnchor, constant: -20)
+            contentStack.centerXAnchor.constraint(equalTo: scrollView.frameLayoutGuide.centerXAnchor),
+            contentStack.leadingAnchor.constraint(greaterThanOrEqualTo: scrollView.frameLayoutGuide.leadingAnchor, constant: 20),
+            contentStack.trailingAnchor.constraint(lessThanOrEqualTo: scrollView.frameLayoutGuide.trailingAnchor, constant: -20)
         ])
 
         let header = UIStackView(arrangedSubviews: [

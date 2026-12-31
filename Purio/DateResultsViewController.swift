@@ -21,6 +21,7 @@ final class DateResultsViewController: UIViewController, ThemeRefreshable,
     private let heading: String
     private let sections: [YearSection]
 
+    private let glowView = BackgroundGlowView()
     private let summaryCard = CardView(radius: 20)
     private let summaryBadge = IconBadgeView(symbol: "calendar", tint: ThemeManager.shared.accentColor, size: 44)
     private let summaryTitle = UILabel()
@@ -64,6 +65,13 @@ final class DateResultsViewController: UIViewController, ThemeRefreshable,
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = ThemeManager.shared.backgroundColor
+        view.addSubview(glowView)
+        NSLayoutConstraint.activate([
+            glowView.topAnchor.constraint(equalTo: view.topAnchor),
+            glowView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            glowView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            glowView.trailingAnchor.constraint(equalTo: view.trailingAnchor)
+        ])
         navigationItem.title = heading
         navigationItem.largeTitleDisplayMode = .never
         setupLayout()
@@ -234,6 +242,7 @@ final class DateResultsViewController: UIViewController, ThemeRefreshable,
     }
 
     func applyTheme() {
+        glowView.applyTheme()
         swipeButton.applyStyle()
         summaryBadge.setTint(ThemeManager.shared.accentColor)
         bottomBar.backgroundColor = ThemeManager.shared.elevatedCardColor

@@ -273,11 +273,16 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
         panGesture.delegate = self
         cardArea.addGestureRecognizer(panGesture)
 
+        let cardFullWidth = cardArea.widthAnchor.constraint(equalTo: view.widthAnchor, constant: -32)
+        cardFullWidth.priority = UILayoutPriority(750)
         NSLayoutConstraint.activate([
             cardArea.topAnchor.constraint(equalTo: progressTrack.bottomAnchor, constant: 14),
-            cardArea.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
-            cardArea.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
-            cardArea.bottomAnchor.constraint(equalTo: undoButton.topAnchor, constant: -22)
+            cardArea.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            cardArea.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 16),
+            cardArea.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -16),
+            cardArea.widthAnchor.constraint(lessThanOrEqualToConstant: 560),
+            cardArea.bottomAnchor.constraint(equalTo: undoButton.topAnchor, constant: -22),
+            cardFullWidth
         ])
     }
 

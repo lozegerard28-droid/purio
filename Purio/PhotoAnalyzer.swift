@@ -148,6 +148,99 @@ enum PhotoAnalyzer {
         return result.sorted { $0.fileSize > $1.fileSize }
     }
 
+    // MARK: - Analyse incrémentale (cache persistant)
+
+    /// Mesures d'une photo calculées en une seule vignette.
+    struct PhotoMetrics {
+        let sharpness: Double?
+        let dHash: UInt64?
+    }
+
+    /// Calcule netteté + empreinte perceptuelle à partir d'une seule vignette 64 px.
+    static func metrics(for id: String) -> PhotoMetrics {
+        guard let image = requestThumbnail(for: id, size: CGSize(width: 64, height: 64)),
+              let cgImage = image.cgImage else {
+            return PhotoMetrics(sharpness: nil, dHash: nil)
+        }
+        return PhotoMetrics(sharpness: sharpness(of: cgImage), dHash: differenceHash(of: cgImage))
+    }
+
+    /// Photos floues reconstruites à partir des scores de netteté déjà connus.
+    static func blurryItems(from items: [MediaItem], scores: [String: Double]) -> [MediaItem] {
+        let photos = items.filter { !$0.isVideo && !$0.isScreenshot && $0.pixelWidth >= 200 && $0.pixelHeight >= 200 }
+        var result: [MediaItem] = []
+        for item in photos {
+            if let score = scores[item.id], score < 120 {
+                result.append(item)
+            }
+        }
+        return result.sorted { $0.fileSize > $1.fileSize }
+    }
+
+    /// Groupes de photos similaires reconstruits à partir des empreintes déjà connues.
+    static func similarGroups(from items: [MediaItem], hashes: [String: UInt64]) -> [Group] {
+        let photos = items.filter { !$0.isVideo && !$0.isScreenshot }
+        guard photos.count > 1 else { return [] }
+
+        var itemHashes = [UInt64?](repeating: nil, count: photos.count)
+        var dayKeys = [Int?](repeating: nil, count: photos.count)
+        for (index, item) in photos.enumerated() {
+            itemHashes[index] = hashes[item.id]
+            if let date = item.creationDate {
+                let comps = Calendar.current.dateComponents([.year, .month, .day], from: date)
+                if let y = comps.year, let m = comps.month, let d = comps.day {
+                    dayKeys[index] = y * 10000 + m * 100 + d
+                }
+            }
+        }
+
+        var parent = Array(0..<photos.count)
+        func find(_ x: Int) -> Int {
+            var root = x
+            while parent[root] != root {
+                root = parent[parent[root]]
+            }
+            return root
+        }
+        func union(_ a: Int, _ b: Int) {
+            let ra = find(a)
+            let rb = find(b)
+            if ra != rb { parent[rb] = ra }
+        }
+
+        var byDay: [Int: [Int]] = [:]
+        for index in photos.indices where itemHashes[index] != nil {
+            if let key = dayKeys[index] {
+                byDay[key, default: []].append(index)
+            }
+        }
+        for (_, indices) in byDay where indices.count > 1 {
+            for a in 0..<indices.count {
+                guard let ha = itemHashes[indices[a]], a + 1 < indices.count else { continue }
+                for b in (a + 1)..<indices.count {
+                    guard let hb = itemHashes[indices[b]] else { continue }
+                    if (ha ^ hb).nonzeroBitCount <= 8 {
+                        union(indices[a], indices[b])
+                    }
+                }
+            }
+        }
+
+        var clusters: [Int: [MediaItem]] = [:]
+        for index in photos.indices where itemHashes[index] != nil {
+            clusters[find(index), default: []].append(photos[index])
+        }
+        var groups: [Group] = []
+        for (_, list) in clusters where list.count > 1 {
+            let sorted = list.sorted { lhs, rhs in
+                if lhs.pixels != rhs.pixels { return lhs.pixels > rhs.pixels }
+                return lhs.fileSize > rhs.fileSize
+            }
+            groups.append(Group(items: sorted, preselectedIDs: Set(sorted.dropFirst().map { $0.id })))
+        }
+        return groups.sorted { $0.totalBytes > $1.totalBytes }
+    }
+
     // MARK: - Dates
 
     static func dayMatches(_ dayMonth: DayMonth, in items: [MediaItem]) -> [MediaItem] {
@@ -203,8 +296,17 @@ enum PhotoAnalyzer {
     private static func dHash(for id: String) -> UInt64? {
         guard let image = requestThumbnail(for: id, size: CGSize(width: 40, height: 40)),
               let cgImage = image.cgImage else { return nil }
-        let width = 9
-        let height = 8
+        return differenceHash(of: cgImage)
+    }
+
+    private static func sharpnessScore(for id: String) -> Double? {
+        guard let image = requestThumbnail(for: id, size: CGSize(width: 64, height: 64)),
+              let cgImage = image.cgImage else { return nil }
+        return sharpness(of: cgImage)
+    }
+
+    /// Dessine l'image en niveaux de gris dans un tampon de `width` × `height` octets.
+    private static func grayscalePixels(of cgImage: CGImage, width: Int, height: Int) -> [UInt8]? {
         var pixels = [UInt8](repeating: 0, count: width * height)
         let drawn: Bool = pixels.withUnsafeMutableBytes { raw -> Bool in
             guard let base = raw.baseAddress,
@@ -215,7 +317,14 @@ enum PhotoAnalyzer {
             context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
             return true
         }
-        guard drawn else { return nil }
+        return drawn ? pixels : nil
+    }
+
+    /// Empreinte perceptuelle (dHash 64 bits) calculée sur une image déjà chargée.
+    private static func differenceHash(of cgImage: CGImage) -> UInt64? {
+        let width = 9
+        let height = 8
+        guard let pixels = grayscalePixels(of: cgImage, width: width, height: height) else { return nil }
         var hash: UInt64 = 0
         var bit: UInt64 = 0
         for y in 0..<height {
@@ -229,22 +338,11 @@ enum PhotoAnalyzer {
         return hash
     }
 
-    private static func sharpnessScore(for id: String) -> Double? {
-        guard let image = requestThumbnail(for: id, size: CGSize(width: 64, height: 64)),
-              let cgImage = image.cgImage else { return nil }
+    /// Score de netteté (variance du laplacien sur 64 px) calculé sur une image déjà chargée.
+    private static func sharpness(of cgImage: CGImage) -> Double? {
         let width = 64
         let height = 64
-        var pixels = [UInt8](repeating: 0, count: width * height)
-        let drawn: Bool = pixels.withUnsafeMutableBytes { raw -> Bool in
-            guard let base = raw.baseAddress,
-                  let context = CGContext(data: base, width: width, height: height, bitsPerComponent: 8,
-                                          bytesPerRow: width, space: CGColorSpaceCreateDeviceGray(),
-                                          bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return false }
-            context.interpolationQuality = .medium
-            context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
-            return true
-        }
-        guard drawn else { return nil }
+        guard let pixels = grayscalePixels(of: cgImage, width: width, height: height) else { return nil }
         var sum = 0.0
         var count = 0
         for y in 1..<(height - 1) {

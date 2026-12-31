@@ -95,6 +95,9 @@ final class DailyTriageViewController: UIViewController, ThemeRefreshable {
         closeButton.addAction(UIAction { [weak self] _ in self?.laterTapped() }, for: .touchUpInside)
         view.addSubview(closeButton)
 
+        let contentFullWidth = contentStack.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor, constant: -48)
+        contentFullWidth.priority = UILayoutPriority(750)
+        contentStack.widthAnchor.constraint(lessThanOrEqualToConstant: 680).isActive = true
         NSLayoutConstraint.activate([
             glowView.topAnchor.constraint(equalTo: view.topAnchor),
             glowView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
@@ -108,8 +111,9 @@ final class DailyTriageViewController: UIViewController, ThemeRefreshable {
 
             contentStack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 8),
             contentStack.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -28),
-            contentStack.leadingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.leadingAnchor, constant: 24),
-            contentStack.trailingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.trailingAnchor, constant: -24),
+            contentStack.centerXAnchor.constraint(equalTo: scrollView.frameLayoutGuide.centerXAnchor),
+            contentStack.leadingAnchor.constraint(greaterThanOrEqualTo: scrollView.frameLayoutGuide.leadingAnchor, constant: 24),
+            contentStack.trailingAnchor.constraint(lessThanOrEqualTo: scrollView.frameLayoutGuide.trailingAnchor, constant: -24),
 
             closeButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 6),
             closeButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),

@@ -17,7 +17,7 @@ Purio analyse la photothèque de votre iPhone pour vous aider à faire de la pla
 
 - **Accès complet demandé au premier lancement** : un écran d'accueil explique le but de l'app, puis iOS demande l'accès à toutes les photos. Si l'accès est limité ou refusé, Purio explique comment l'activer dans Réglages.
 - **Doublons exacts** : même type, mêmes dimensions, même durée et même poids de fichier, regroupés automatiquement.
-- **Analyse automatique en arrière-plan** : dès le lancement, Purio calcule en silence les doublons exacts, les photos floues et les photos similaires (aucun envoi). Chaque outil s'ouvre immédiatement avec ses résultats, sans écran « Touchez pour analyser ».
+- **Initialisation au démarrage, avec barre de progression réelle** : pendant l'écran du logo, Purio charge la photothèque, lit son cache d'analyse persistant, puis ne calcule que ce qui manque (doublons exacts, netteté et empreinte perceptuelle de chaque photo, photos floues, photos similaires). Le cache est enregistré dans l'app : au lancement suivant, Purio compare la photothèque et ne rajoute que les photos nouvelles ou modifiées. Un bouton « Passer » discret laisse l'analyse continuer en arrière-plan. Chaque outil s'ouvre ensuite immédiatement avec ses résultats.
 - **Photos similaires** : empreinte perceptuelle calculée sur l'iPhone (aucun envoi), regroupement par journée. **Aucune photo n'est sélectionnée par défaut** : vous choisissez vous-même. Touchez une photo pour l'ouvrir **en plein écran** (zoom par pincement, double-tap, balayage entre les photos, lecture des vidéos) ; touchez la **pastille** en haut à droite pour la sélectionner directement.
 - **Captures d'écran**, **Photos Live**, **Vidéos** (triées de la plus lourde à la plus légère) et **Photos floues** (score de netteté heuristique).
 - **Par date** :
@@ -29,23 +29,23 @@ Purio analyse la photothèque de votre iPhone pour vous aider à faire de la pla
   - Les vidéos se lisent directement dans la carte grâce au **bouton lecture** centré (lecture / pause, le lecteur s'arrête et se libère quand on change de carte).
   - Glissez à **droite pour garder**, à **gauche pour supprimer**, ou utilisez les boutons.
   - Compteur, barre de progression, **retour arrière** illimité et récapitulatif de fin.
-  - Page **Balayage** dédiée : tout (aléatoire), photos, vidéos, captures, Live, **par mois**, même jour ou plage de jours.
+  - Onglet **Balayage** repensé : grand titre avec le poids total de la photothèque et l'état « Prêt à balayer », carrousel de catégories avec vraie miniature et anneau de progression (Aléatoire, Photos, Vidéos, Captures, Live, Gardées, Même jour, Plage), liste par mois avec vignette, « X sur Y triés » et anneau ou coche « Trié », et barre flottante en bas (sélection à supprimer avec poids et bouton Supprimer, ou lancement rapide « Tout balayer »). Un mois entièrement trié s'ouvre en grille de révision.
   - Bouton **Balayer** directement dans chaque menu (doublons, similaires, captures d'écran, photos floues, Live Photos, vidéos et résultats par date) pour trier la liste sans changer d'onglet.
 - **Tri du jour** :
   - Au démarrage, si le tri du jour n'a pas été fait aujourd'hui, une page **Aujourd'hui, avant** propose de trier les photos du jour et du mois actuels prises lors des **années précédentes** (par exemple le 31 décembre 2025, 2024…).
   - Un bouton principal « Trier les photos d'aujourd'hui, avant » lance le balayage de ces photos ; « Plus tard » reporte au prochain démarrage. Le tri est aussi accessible depuis l'Accueil et les Réglages.
   - **Rappel quotidien** facultatif : une notification locale chaque jour à l'heure choisie (**11:00 par défaut**) pour penser au tri du jour. Tout se passe sur l'iPhone.
-- **Animation de lancement** : au démarrage, le logo Purio zoome au centre puis révèle l'app (fondu court si « Réduire les animations » est actif).
+- **Écran de démarrage** : le logo Purio zoome sur le fond fluide tricolore, avec une barre de progression qui suit l'initialisation réelle (préparation, lecture du cache, doublons, analyse des photos, photos similaires, finalisation). Fondu court si « Réduire les animations » est actif.
 - **Deux listes persistantes** :
   - **À supprimer** : chaque photo balayée à gauche s'y ajoute. C'est un **onglet à part entière** de la barre du bas (icône corbeille toujours visible, avec pastille de compteur en temps réel). Vous pouvez retirer un élément, vider la liste ou tout supprimer (iOS demande toujours sa confirmation ; les photos vont dans « Supprimées récemment » pendant 30 jours). L'espace libéré s'affiche à la fin.
   - **Photos gardées** : accessible depuis les Réglages, avec une option **Réviser** qui relance le balayage uniquement sur ces photos et permet de les retirer.
   - Les éléments présents dans l'une ou l'autre liste sont **exclus des autres listes** (doublons, similaires, captures, etc.).
 - **Personnalisation** :
   - Thème **Auto** (suit l'iPhone), **Clair** ou **Sombre**.
-  - **Couleur d'accent** : **19 couleurs au choix** (bleu ciel par défaut, bleu iOS, cyan, turquoise, menthe, vert, émeraude, lime, jaune, ambre, orange, rouge corail, rouge, rose, magenta, violet, indigo, brun, ardoise). Chaque couleur s'adapte au thème clair ou sombre et calcule automatiquement une couleur de texte/icône lisible (contraste WCAG) sur les boutons, pastilles et onglets.
+  - **Fond fluide tricolore** : choisissez **trois couleurs** (pastilles avec sélecteur de couleur iOS) ou une palette préréglée (Aurore par défaut, Lagune, Coucher de soleil, Printemps, Bonbon, Nuit). Elles composent un fond animé calme où les trois couleurs se mélangent comme un fluide discret derrière un halo de brume légère, en clair comme en sombre. Le même trio se retrouve en **dégradé fluide fixe** sur les boutons, pastilles, barres de progression et cartes d'accent ; la couleur de texte/icône est calculée automatiquement pour rester lisible (contraste WCAG). L'ancienne couleur d'accent est reprise en trio au premier lancement.
   - **Retour haptique** activable ou non.
   - **34 langues** intégrées (français, anglais, allemand, espagnol, italien, portugais, néerlandais, polonais, russe, ukrainien, turc, arabe, chinois simplifié et traditionnel, japonais, coréen, catalan, suédois, danois, norvégien, finnois, tchèque, slovaque, croate, roumain, hongrois, grec, hébreu, hindi, thaï, vietnamien, indonésien, malais) + « Système ».
-  - Interface redessinée : cartes en profondeur, dégradés, boutons toujours lisibles (texte sur plusieurs lignes, jamais tronqué, jamais de texte en double), icônes et boutons centrés, contrôle segmenté, halos colorés discrets et retours au toucher.
+  - Interface redessinée : cartes en profondeur, dégradés fluides, boutons toujours lisibles (texte sur plusieurs lignes, jamais tronqué, jamais de texte en double), icônes et boutons centrés, contrôle segmenté et retours au toucher. Mise en page adaptée à toutes les tailles d'écran (iPhone SE, mini, Pro Max, iPad) avec largeur de lecture confortable sur grand écran.
   - Interface pensée pour VoiceOver et « Réduire les animations » respecté.
 
 ### Confidentialité
@@ -62,7 +62,7 @@ Voir la [politique de confidentialité](docs/PRIVACY.md).
 Purio est distribué sous forme d'**IPA non signée** (iOS 15.0 ou plus récent, iPhone et iPad).
 
 - **Source AltStore / SideStore** : ajoutez `https://anonymousdev-1.pages.dev/apps.json` dans vos sources, puis installez Purio et recevez ses mises à jour.
-- **Téléchargement direct** : [purio-1.2.0.ipa](https://anonymousdev-1.pages.dev/purio-1.2.0.ipa).
+- **Téléchargement direct** : [purio-1.3.0.ipa](https://anonymousdev-1.pages.dev/purio-1.3.0.ipa).
 
 Purio est un projet indépendant, sans lien avec Clever Cleaner ni avec Apple.
 
@@ -126,17 +126,17 @@ Purio is a native, private, on-device photo library cleaner for iPhone. It finds
 **Highlights**
 
 - Full photo access requested on first launch, with clear guidance for limited or denied access.
-- Automatic background analysis: at launch, Purio quietly computes exact duplicates, blurry photos and similar photos on-device. Every tool opens instantly with results — no more “Tap to analyze”.
+- Startup initialization with a real progress bar: during the logo screen, Purio loads the photo library, reads its persistent analysis cache and computes only what is missing (exact duplicates, sharpness and perceptual hash of each photo, blurry photos, similar photos). The cache is saved on-device, so the next launch only compares and adds new or changed photos. A discreet “Skip” button lets analysis continue in the background.
 - Similar photos: nothing is selected by default, you choose. Tap a photo to open a full-screen viewer (pinch and double-tap zoom, swipe between photos, video playback); tap the selection circle to select it directly.
 - Cleanup tools: exact duplicates, similar photos (local perceptual hash), screenshots, blurry photos, Live Photos, videos sorted by size.
 - Date finder: same day across all years (e.g. every May 1st) and day ranges across all years, results grouped by year with a Swipe button.
-- Tinder-style swipe: full-screen photo or video with a centered play button to watch videos, pinch to zoom, swipe right to keep / left to add to the delete list, undo, progress and summary. Dedicated Swipe tab with filters (all random, photos, videos, screenshots, Live, by month, same day, date range). A Swipe button is also available directly in every tool menu (duplicates, similar, screenshots, blurry, Live, videos, date results).
+- Tinder-style swipe: full-screen photo or video with a centered play button to watch videos, pinch to zoom, swipe right to keep / left to add to the delete list, undo, progress and summary. The redesigned Swipe tab is a dashboard: big title with total size and “Ready to swipe” status, a horizontal carousel of swipe categories with real thumbnails and progress rings (Random, Photos, Videos, Screenshots, Live, Kept, Same day, Date range), a month list with thumbnail, “X of Y sorted” and a ring or “Sorted” checkmark, and a floating bottom bar (selection to delete with size and Delete button, or quick “Swipe all”). A fully sorted month opens a review grid. A Swipe button is also available directly in every tool menu.
 - Daily swipe: on launch, if today's swipe is not done yet, a Today, years ago page offers to swipe the photos of today's day and month from previous years. Optional daily local notification at a chosen time (11:00 by default). A launch animation zooms the Purio logo to reveal the app.
 - Persistent “To delete” list as a full tab in the bottom bar (always-visible trash icon with live counter badge), per-item removal, confirmation, space-freed summary; “Kept” list in Settings with a Review swipe. Items in either list are excluded from every other list.
-- Customization: Auto / Light / Dark theme, 19 accent colors (sky blue by default) with automatic WCAG contrast for text and icons, haptics toggle, 34 languages.
+- Customization: Auto / Light / Dark theme, **fluid three-colour background** (pick three colours or a preset palette, default Dawn: sky blue, turquoise, apricot) with a calm animated blend behind a light mist halo, reused as a fixed fluid gradient on buttons, badges and progress bars with automatic WCAG contrast; haptics toggle, 34 languages. Layout adapts to every screen size (iPhone SE, mini, Pro Max, iPad).
 - No account, no ads, no analytics, no network calls for your photos.
 
-**Install**: add the source `https://anonymousdev-1.pages.dev/apps.json` in AltStore / SideStore, or download [purio-1.2.0.ipa](https://anonymousdev-1.pages.dev/purio-1.2.0.ipa). Unsigned IPA, iOS 15.0+.
+**Install**: add the source `https://anonymousdev-1.pages.dev/apps.json` in AltStore / SideStore, or download [purio-1.3.0.ipa](https://anonymousdev-1.pages.dev/purio-1.3.0.ipa). Unsigned IPA, iOS 15.0+.
 
 **Build**: see the French section above or run the “Build Purio IPA” workflow from the Actions tab.
 

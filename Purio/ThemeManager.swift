@@ -8,7 +8,72 @@
 
 import UIKit
 
+extension Notification.Name {
+    /// Émis quand le thème ou le trio fluide est appliqué (fond animé à rafraîchir).
+    static let didApplyTheme = Notification.Name("purio.didApplyTheme")
+}
+
 extension UIColor {
+
+    /// Décale la teinte de la couleur (delta en fraction de tour, 0.1 = 36°).
+    func hueShifted(by delta: CGFloat) -> UIColor {
+        var hue: CGFloat = 0
+        var saturation: CGFloat = 0
+        var brightness: CGFloat = 0
+        var alpha: CGFloat = 1
+        guard getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha) else {
+            return self
+        }
+        var newHue = (hue + delta).truncatingRemainder(dividingBy: 1)
+        if newHue < 0 { newHue += 1 }
+        return UIColor(hue: newHue, saturation: saturation, brightness: brightness, alpha: alpha)
+    }
+
+    /// Mélange deux couleurs (fraction 0 = cette couleur, 1 = l'autre).
+    func blended(with other: UIColor, fraction: CGFloat) -> UIColor {
+        let f = min(max(fraction, 0), 1)
+        var r1: CGFloat = 0, g1: CGFloat = 0, b1: CGFloat = 0, a1: CGFloat = 0
+        var r2: CGFloat = 0, g2: CGFloat = 0, b2: CGFloat = 0, a2: CGFloat = 0
+        guard getRed(&r1, green: &g1, blue: &b1, alpha: &a1),
+              other.getRed(&r2, green: &g2, blue: &b2, alpha: &a2) else { return self }
+        return UIColor(red: r1 + (r2 - r1) * f, green: g1 + (g2 - g1) * f,
+                       blue: b1 + (b2 - b1) * f, alpha: a1 + (a2 - a1) * f)
+    }
+
+    /// Moyenne simple d'une liste de couleurs (pour choisir un texte lisible sur un dégradé).
+    static func average(of colors: [UIColor]) -> UIColor {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        var count: CGFloat = 0
+        for color in colors {
+            var cr: CGFloat = 0, cg: CGFloat = 0, cb: CGFloat = 0, ca: CGFloat = 1
+            if color.getRed(&cr, green: &cg, blue: &cb, alpha: &ca) {
+                r += cr; g += cg; b += cb; a += ca; count += 1
+            }
+        }
+        guard count > 0 else { return .systemBlue }
+        return UIColor(red: r / count, green: g / count, blue: b / count, alpha: a / count)
+    }
+
+    /// Chaîne hexadécimale « #RRGGBB » (couleurs concrètes uniquement).
+    var hexString: String {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 1
+        if !getRed(&r, green: &g, blue: &b, alpha: &a) {
+            var white: CGFloat = 0
+            if getWhite(&white, alpha: &a) { r = white; g = white; b = white }
+        }
+        return String(format: "#%02X%02X%02X", Int((min(max(r, 0), 1) * 255).rounded()),
+                      Int((min(max(g, 0), 1) * 255).rounded()), Int((min(max(b, 0), 1) * 255).rounded()))
+    }
+
+    /// Couleur depuis une chaîne « #RRGGBB ».
+    convenience init?(hex: String) {
+        var text = hex.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        if text.hasPrefix("#") { text.removeFirst() }
+        guard text.count == 6, let value = UInt32(text, radix: 16) else { return nil }
+        self.init(red: CGFloat((value >> 16) & 0xFF) / 255.0,
+                  green: CGFloat((value >> 8) & 0xFF) / 255.0,
+                  blue: CGFloat(value & 0xFF) / 255.0, alpha: 1.0)
+    }
 
     /// Variante plus claire ou plus sombre d'une couleur (pour les dégradés et la profondeur).
     func adjusted(by amount: CGFloat) -> UIColor {
@@ -157,24 +222,50 @@ final class ThemeManager {
     var cardBorderColor: UIColor { UIColor.separator.withAlphaComponent(0.22) }
     var labelColor: UIColor { .label }
     var secondaryLabelColor: UIColor { .secondaryLabel }
-    /// Couleur de remplissage brute choisie par l'utilisateur (boutons pleins, pastilles).
-    var accentFillColor: UIColor { AppSettings.shared.accentChoice.color }
+
+    // MARK: Trio fluide (fond animé + dégradés d'accent fixes)
+
+    /// Les trois couleurs choisies dans la personnalisation (persistées).
+    var fluidColors: [UIColor] { AppSettings.shared.fluidColors }
+
+    /// Les trois couleurs en CGColor, pour les dégradés fixes des boutons et pastilles.
+    var fluidGradientColors: [CGColor] { fluidColors.map { $0.cgColor } }
+
+    /// Couleur moyenne du trio (fonds teintés, ombres, contraste du texte sur dégradé).
+    var accentAverageColor: UIColor { UIColor.average(of: fluidColors) }
+
+    /// Couleur de remplissage brute de référence (première couleur du trio).
+    var accentFillColor: UIColor { fluidColors.first ?? .systemBlue }
 
     /// Couleur d'accent lisible pour les textes, icônes et teintes, adaptée au thème
-    /// courant (assombrie en mode clair, éclaircie en mode sombre si besoin).
+    /// courant : la couleur du trio qui contraste le mieux, ajustée si besoin.
     var accentColor: UIColor {
         let surface: UIColor = isDark
             ? UIColor(red: 0.13, green: 0.14, blue: 0.17, alpha: 1)
             : UIColor(red: 0.99, green: 0.99, blue: 1.0, alpha: 1)
-        return accentFillColor.withContrast(atLeast: 4.2, against: surface)
+        var best = accentFillColor
+        var bestRatio = best.contrastRatio(with: surface)
+        for color in fluidColors.dropFirst() {
+            let ratio = color.contrastRatio(with: surface)
+            if ratio > bestRatio {
+                best = color
+                bestRatio = ratio
+            }
+        }
+        return best.withContrast(atLeast: 4.2, against: surface)
     }
 
-    /// Variante claire / profonde de la couleur de remplissage (dégradés).
-    var accentLightColor: UIColor { accentFillColor.adjusted(by: isDark ? 0.10 : 0.08) }
-    var accentDeepColor: UIColor { accentFillColor.adjusted(by: isDark ? -0.12 : -0.16) }
+    /// Cette couleur correspond-elle à l'accent (pour appliquer le dégradé tricolore) ?
+    func isAccentTint(_ color: UIColor) -> Bool {
+        color == accentColor || color == accentFillColor || color == accentAverageColor
+    }
 
-    /// Couleur de premier plan (texte, icône) parfaitement lisible sur un remplissage d'accent.
-    var accentForegroundColor: UIColor { foreground(on: accentFillColor) }
+    /// Variante claire / profonde de la couleur de remplissage (éléments ponctuels).
+    var accentLightColor: UIColor { accentFillColor.adjusted(by: isDark ? 0.10 : 0.08) }
+    var accentDeepColor: UIColor { (fluidColors.last ?? accentFillColor).adjusted(by: isDark ? -0.12 : -0.16) }
+
+    /// Couleur de premier plan (texte, icône) parfaitement lisible sur le dégradé tricolore.
+    var accentForegroundColor: UIColor { foreground(on: accentAverageColor) }
 
     /// Couleur de premier plan lisible sur une couleur donnée.
     func foreground(on color: UIColor) -> UIColor {
@@ -182,27 +273,18 @@ final class ThemeManager {
     }
 
     /// Fond teinté très doux pour les boutons secondaires et pastilles.
-    var softAccentColor: UIColor { accentFillColor.withAlphaComponent(isDark ? 0.26 : 0.13) }
+    var softAccentColor: UIColor { accentAverageColor.withAlphaComponent(isDark ? 0.26 : 0.13) }
     var destructiveColor: UIColor { .systemRed }
     var successColor: UIColor { .systemGreen }
     var fillColor: UIColor { .tertiarySystemFill }
 
-    /// Dégradé de la couleur d'accent (clair → profond).
-    var accentGradientColors: [CGColor] {
-        [accentLightColor.cgColor, accentFillColor.cgColor, accentDeepColor.cgColor]
-    }
+    /// Dégradé fluide FIXE tricolore : les boutons, pastilles et cartes d'accent.
+    var accentGradientColors: [CGColor] { fluidGradientColors }
 
-    /// Dégradé descendant classique pour les boutons et pastilles.
-    var accentGradientPair: [CGColor] {
-        [accentLightColor.cgColor, accentFillColor.cgColor]
-    }
+    /// Dégradé fluide fixe (trois couleurs) pour les boutons et pastilles.
+    var accentGradientPair: [CGColor] { fluidGradientColors }
 
-    var brandGradientPair: [CGColor] {
-        [
-            UIColor(red: 0.36, green: 0.76, blue: 1.00, alpha: 1).cgColor,
-            UIColor(red: 0.10, green: 0.55, blue: 0.98, alpha: 1).cgColor
-        ]
-    }
+    var brandGradientPair: [CGColor] { fluidGradientColors }
 
     var shadowColor: UIColor {
         UIColor { traits in
@@ -247,8 +329,10 @@ final class ThemeManager {
             for window in windowScene.windows {
                 window.overrideUserInterfaceStyle = style
                 window.tintColor = tint
+                window.backgroundColor = backgroundColor
             }
         }
+        NotificationCenter.default.post(name: .didApplyTheme, object: nil)
     }
 
     // MARK: - Haptique

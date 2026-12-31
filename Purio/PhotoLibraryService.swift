@@ -23,6 +23,8 @@ final class PhotoLibraryService {
     private(set) var items: [MediaItem] = []
     private(set) var isLoaded = false
     private(set) var isLoading = false
+    /// Progression réelle du chargement de la photothèque (0 à 1), sur le thread principal.
+    var loadingProgressHandler: ((Double) -> Void)?
 
     private var assetsByID: [String: PHAsset] = [:]
     private var itemsByID: [String: MediaItem] = [:]
@@ -89,8 +91,14 @@ final class PhotoLibraryService {
             newItems.reserveCapacity(assets.count)
             var assetMap: [String: PHAsset] = [:]
             assetMap.reserveCapacity(assets.count)
+            let totalAssets = max(assets.count, 1)
+            DispatchQueue.main.async { self.loadingProgressHandler?(0) }
 
-            for asset in assets {
+            for (assetIndex, asset) in assets.enumerated() {
+                if assetIndex % 120 == 119 || assetIndex == assets.count - 1 {
+                    let value = Double(assetIndex + 1) / Double(totalAssets)
+                    DispatchQueue.main.async { self.loadingProgressHandler?(value) }
+                }
                 let id = asset.localIdentifier
                 assetMap[id] = asset
                 let subtypes = asset.mediaSubtypes

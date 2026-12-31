@@ -74,6 +74,9 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
         contentStack.spacing = 18
         scrollView.addSubview(contentStack)
 
+        let contentFullWidth = contentStack.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor, constant: -40)
+        contentFullWidth.priority = UILayoutPriority(750)
+        contentStack.widthAnchor.constraint(lessThanOrEqualToConstant: 680).isActive = true
         NSLayoutConstraint.activate([
             glowView.topAnchor.constraint(equalTo: view.topAnchor),
             glowView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
@@ -87,8 +90,9 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
 
             contentStack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 8),
             contentStack.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -24),
-            contentStack.leadingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.leadingAnchor, constant: 20),
-            contentStack.trailingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.trailingAnchor, constant: -20)
+            contentStack.centerXAnchor.constraint(equalTo: scrollView.frameLayoutGuide.centerXAnchor),
+            contentStack.leadingAnchor.constraint(greaterThanOrEqualTo: scrollView.frameLayoutGuide.leadingAnchor, constant: 20),
+            contentStack.trailingAnchor.constraint(lessThanOrEqualTo: scrollView.frameLayoutGuide.trailingAnchor, constant: -20)
         ])
 
         let header = UIStackView(arrangedSubviews: [
@@ -127,7 +131,7 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
         theme.addAction(UIAction { [weak self] _ in self?.presentAppearance() }, for: .touchUpInside)
         themeRow = theme
 
-        let accent = SettingsRowView(symbol: "paintpalette.fill", title: L("Couleur d'accent"), showChevron: true)
+        let accent = SettingsRowView(symbol: "paintpalette.fill", title: L("Fond fluide"), showChevron: true)
         accent.addAction(UIAction { [weak self] _ in self?.presentAppearance() }, for: .touchUpInside)
         accentRow = accent
 
@@ -275,7 +279,7 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
         timeRow?.alpha = AppSettings.shared.dailyReminderEnabled ? 1.0 : 0.55
 
         themeRow?.setValue(ThemeManager.shared.mode.label)
-        accentRow?.setValue(AppSettings.shared.accentChoice.label)
+        accentRow?.setValue(AppSettings.shared.fluidSummary)
 
         let stored = AppLanguage.stored
         if stored == .system {
@@ -304,8 +308,8 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
         keptRow?.setValue(LCount("%d photo", "%d photos", LibraryStore.shared.keptCount))
         deleteRow?.setValue(LCount("%d élément", "%d éléments", LibraryStore.shared.pendingCount))
 
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.1.0"
-        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "2"
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.3.0"
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "4"
         versionRow?.setValue("\(version) (\(build))")
         versionRow?.accessibilityValue = "\(version) (\(build))"
     }

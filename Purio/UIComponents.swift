@@ -124,53 +124,7 @@ class ExpandedHitButton: UIButton {
     }
 }
 
-// MARK: - Halo d'arrière-plan
-
-/// Deux halos colorés très doux derrière le contenu des écrans principaux.
-final class BackgroundGlowView: UIView {
-
-    private let topGlow = CAGradientLayer()
-    private let bottomGlow = CAGradientLayer()
-
-    init() {
-        super.init(frame: .zero)
-        translatesAutoresizingMaskIntoConstraints = false
-        isUserInteractionEnabled = false
-        for layer in [topGlow, bottomGlow] {
-            layer.type = .radial
-            layer.startPoint = CGPoint(x: 0.5, y: 0.5)
-            layer.endPoint = CGPoint(x: 1.0, y: 1.0)
-            self.layer.addSublayer(layer)
-        }
-        applyTheme()
-    }
-
-    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-
-    func applyTheme() {
-        let dark = ThemeManager.shared.isDark
-        let accent = ThemeManager.shared.accentFillColor
-        let second = accent.adjusted(by: 0.14)
-        topGlow.colors = [
-            accent.withAlphaComponent(dark ? 0.30 : 0.22).cgColor,
-            accent.withAlphaComponent(0).cgColor
-        ]
-        bottomGlow.colors = [
-            second.withAlphaComponent(dark ? 0.22 : 0.18).cgColor,
-            second.withAlphaComponent(0).cgColor
-        ]
-    }
-
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        let w = bounds.width
-        let h = bounds.height
-        topGlow.frame = CGRect(x: w - 210, y: -150, width: 400, height: 400)
-        bottomGlow.frame = CGRect(x: -170, y: h - 240, width: 360, height: 360)
-    }
-}
-
-// MARK: - Pastille d'icône
+// MARK: - Pastille d'icône (fond fluide : voir FluidBackgroundView.swift)
 
 final class IconBadgeView: UIView {
 
@@ -232,6 +186,11 @@ final class IconBadgeView: UIView {
         if let background = customBackground {
             gradientLayer.colors = [background.cgColor, background.cgColor]
             imageView.tintColor = tintColorValue
+            backgroundColor = .clear
+        } else if ThemeManager.shared.isAccentTint(tintColorValue) {
+            // Dégradé fluide fixe tricolore pour les pastilles d'accent.
+            gradientLayer.colors = ThemeManager.shared.fluidGradientColors
+            imageView.tintColor = ThemeManager.shared.accentForegroundColor
             backgroundColor = .clear
         } else {
             let light = tintColorValue.adjusted(by: 0.14)
@@ -389,18 +348,16 @@ final class GradientCardView: UIView {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     func applyTheme() {
-        let accent = ThemeManager.shared.accentFillColor
-        let deep = accent.adjusted(by: ThemeManager.shared.isDark ? -0.22 : -0.20)
-        let light = accent.adjusted(by: 0.12)
-        gradientLayer.colors = [light.cgColor, accent.cgColor, deep.cgColor]
+        // Dégradé fluide fixe tricolore.
+        gradientLayer.colors = ThemeManager.shared.fluidGradientColors
         glowLayer.colors = [
             UIColor.white.withAlphaComponent(0.30).cgColor,
             UIColor.white.withAlphaComponent(0).cgColor
         ]
     }
 
-    /** Couleur de premier plan lisible sur le dégradé (généralement blanc). */
-    var foregroundColor: UIColor { .white }
+    /** Couleur de premier plan lisible sur le dégradé tricolore. */
+    var foregroundColor: UIColor { ThemeManager.shared.accentForegroundColor }
 
     override func layoutSubviews() {
         super.layoutSubviews()

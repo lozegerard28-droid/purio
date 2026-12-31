@@ -100,12 +100,72 @@ final class AppSettings {
         }
     }
 
+    // MARK: - Trio fluide (fond animé + dégradés d'accent)
+
+    /// Palette préréglée de trois couleurs pour le fond fluide.
+    struct FluidPreset {
+        let id: String
+        let colors: [UIColor]
+
+        var name: String {
+            switch id {
+            case "aurore": return L("Aurore")
+            case "lagune": return L("Lagune")
+            case "coucher": return L("Coucher de soleil")
+            case "printemps": return L("Printemps")
+            case "bonbon": return L("Bonbon")
+            case "nuit": return L("Nuit")
+            default: return L("Personnalisé")
+            }
+        }
+    }
+
+    /// Palettes préréglées. La première (« Aurore ») est le trio par défaut :
+    /// bleu ciel, turquoise et abricot, joyeux et lisible en clair comme en sombre.
+    static let fluidPresets: [FluidPreset] = [
+        FluidPreset(id: "aurore", colors: [
+            UIColor(hex: "#3FA9FF") ?? .systemBlue,
+            UIColor(hex: "#35D6C4") ?? .systemTeal,
+            UIColor(hex: "#FFB35C") ?? .systemOrange
+        ]),
+        FluidPreset(id: "lagune", colors: [
+            UIColor(hex: "#2F7DFF") ?? .systemBlue,
+            UIColor(hex: "#19C3E6") ?? .systemCyan,
+            UIColor(hex: "#33DFA8") ?? .systemMint
+        ]),
+        FluidPreset(id: "coucher", colors: [
+            UIColor(hex: "#FF8A5B") ?? .systemOrange,
+            UIColor(hex: "#FF5E9C") ?? .systemPink,
+            UIColor(hex: "#9C6BFF") ?? .systemPurple
+        ]),
+        FluidPreset(id: "printemps", colors: [
+            UIColor(hex: "#4FD36B") ?? .systemGreen,
+            UIColor(hex: "#C6E84B") ?? .systemYellow,
+            UIColor(hex: "#FFD24A") ?? .systemYellow
+        ]),
+        FluidPreset(id: "bonbon", colors: [
+            UIColor(hex: "#FF7AC8") ?? .systemPink,
+            UIColor(hex: "#C68BFF") ?? .systemPurple,
+            UIColor(hex: "#6BA8FF") ?? .systemBlue
+        ]),
+        FluidPreset(id: "nuit", colors: [
+            UIColor(hex: "#5B6CFF") ?? .systemIndigo,
+            UIColor(hex: "#A05BFF") ?? .systemPurple,
+            UIColor(hex: "#00C2D1") ?? .systemTeal
+        ])
+    ]
+
+    static var defaultFluidColors: [UIColor] {
+        fluidPresets.first?.colors ?? [.systemBlue, .systemTeal, .systemOrange]
+    }
+
     // MARK: - Keys
 
     private let defaults = UserDefaults.standard
 
     private enum Keys {
         static let accentChoice = "purio.accentChoice"
+        static let fluidColors = "purio.fluidColors"
         static let hapticsEnabled = "purio.hapticsEnabled"
         static let onboardingDone = "purio.onboardingDone"
         static let launchCount = "purio.launchCount"
@@ -118,6 +178,7 @@ final class AppSettings {
     private init() {
         defaults.register(defaults: [
             Keys.accentChoice: AccentChoice.sky.rawValue,
+            Keys.fluidColors: AppSettings.defaultFluidColors.map { $0.hexString },
             Keys.hapticsEnabled: true,
             Keys.onboardingDone: false,
             Keys.dailyReminderEnabled: false,
@@ -140,6 +201,65 @@ final class AppSettings {
             defaults.set(newValue.rawValue, forKey: Keys.accentChoice)
             notifyChanged()
         }
+    }
+
+    // MARK: - Trio fluide
+
+    /// Les trois couleurs du fond fluide. Si l'utilisateur n'en a jamais choisi,
+    /// on décline l'ancienne couleur d'accent (migration 1.2.0) en trio harmonieux.
+    var fluidColors: [UIColor] {
+        get {
+            if let stored = defaults.stringArray(forKey: Keys.fluidColors), stored.count == 3 {
+                var colors: [UIColor] = []
+                for hex in stored {
+                    if let color = UIColor(hex: hex) {
+                        colors.append(color)
+                    }
+                }
+                if colors.count == 3 { return colors }
+            }
+            return legacyFluidColors()
+        }
+        set {
+            guard newValue.count == 3 else { return }
+            defaults.set(newValue.map { $0.hexString }, forKey: Keys.fluidColors)
+            notifyChanged()
+        }
+    }
+
+    /// Ancienne couleur d'accent (1.2.0) déclinée en trio si aucun trio n'est encore stocké.
+    private func legacyFluidColors() -> [UIColor] {
+        let choice = accentChoice
+        if choice == .sky { return AppSettings.defaultFluidColors }
+        let base = choice.color
+        return [
+            base,
+            base.hueShifted(by: 0.07).adjusted(by: 0.06),
+            base.hueShifted(by: -0.08).adjusted(by: -0.04)
+        ]
+    }
+
+    /// Applique une palette préréglée.
+    func applyFluidPreset(_ preset: FluidPreset) {
+        fluidColors = preset.colors
+    }
+
+    /// Palette préréglée correspondant exactement au trio courant, sinon nil.
+    var matchingFluidPreset: FluidPreset? {
+        let current = fluidColors.map { $0.hexString.uppercased() }
+        return AppSettings.fluidPresets.first { preset in
+            preset.colors.map { $0.hexString.uppercased() } == current
+        }
+    }
+
+    /// Résumé lisible du trio (nom de la palette ou « Personnalisé »).
+    var fluidSummary: String {
+        matchingFluidPreset?.name ?? L("Personnalisé")
+    }
+
+    /// Remet le trio par défaut.
+    func resetFluidColors() {
+        fluidColors = AppSettings.defaultFluidColors
     }
 
     // MARK: - Haptique

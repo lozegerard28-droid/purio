@@ -36,15 +36,27 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // Le rappel quotidien est toujours recalé sur les réglages actuels.
         DailyReminderManager.shared.syncSchedule()
 
-        // Analyse silencieuse en arrière-plan (doublons, floues, similaires)
-        // pour que chaque outil s'ouvre immédiatement.
-        AnalysisCenter.shared.startIfNeeded()
-
-        // Animation de lancement : une seule fois, au démarrage à froid.
+        // Initialisation complète pendant l'écran de démarrage (photothèque, cache
+        // persistant, doublons, photos floues, photos similaires) avec une barre de
+        // progression réelle ; l'analyse ne ralentit plus l'ouverture des outils.
         if !didShowLaunchExperience {
             didShowLaunchExperience = true
-            LaunchSplashView.present(in: window) { [weak self] in
+            let coordinator = StartupCoordinator.shared
+            let splash = LaunchSplashView.present(in: window, onSkip: { coordinator.skip() }) { [weak self] in
                 self?.presentDailyTriageIfNeeded()
+                AnalysisCenter.shared.startIfNeeded()
+            }
+            coordinator.onUpdate = { [weak splash] progress, stage in
+                splash?.setProgress(progress, stage: stage)
+            }
+            coordinator.onFinish = { [weak splash] in
+                splash?.completeInitialization()
+            }
+            if coordinator.isStarted {
+                splash.setProgress(coordinator.progress, stage: coordinator.stage)
+                if coordinator.isFinished { splash.completeInitialization() }
+            } else {
+                coordinator.start()
             }
         }
     }

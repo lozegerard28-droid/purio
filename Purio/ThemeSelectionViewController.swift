@@ -2,20 +2,26 @@
 //  ThemeSelectionViewController.swift
 //  Purio
 //
-//  Feuille « Apparence » : thème (Auto / Clair / Sombre) et couleur d'accent
-//  (Bleu ciel par défaut). Les changements s'appliquent immédiatement.
+//  Feuille « Apparence » : thème (Auto / Clair / Sombre) et trio fluide
+//  (trois couleurs choisies, palettes préréglées, aperçu animé). Les
+//  changements s'appliquent immédiatement à toute l'app.
 //
 
 import UIKit
 
-final class ThemeSelectionViewController: UIViewController {
+final class ThemeSelectionViewController: UIViewController, UIColorPickerViewControllerDelegate {
 
+    private let backgroundView = FluidBackgroundView()
     private let scrollView = UIScrollView()
     private let contentStack = UIStackView()
     private let titleLabel = UILabel()
     private let closeButton = UIButton(type: .system)
     private var themeOptions: [ThemeOptionCard] = []
-    private var accentCells: [AccentColorCell] = []
+    private var colorWells: [FluidColorWell] = []
+    private var presetCells: [FluidPresetCell] = []
+    private let previewCard = FluidPreviewCard()
+    private let resetButton = ChipButton(title: L("Par défaut"), symbol: "arrow.counterclockwise")
+    private var activeColorIndex = 0
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -39,6 +45,9 @@ final class ThemeSelectionViewController: UIViewController {
     }
 
     private func setupLayout() {
+        backgroundView.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(backgroundView)
+
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         scrollView.alwaysBounceVertical = true
         scrollView.showsVerticalScrollIndicator = false
@@ -69,9 +78,12 @@ final class ThemeSelectionViewController: UIViewController {
         closeButton.addAction(UIAction { [weak self] _ in self?.dismiss(animated: true) }, for: .touchUpInside)
         view.addSubview(closeButton)
 
-        let subtitle = UIFactory.subtitleLabel(L("Choisissez le thème et la couleur d'accent."))
-
         NSLayoutConstraint.activate([
+            backgroundView.topAnchor.constraint(equalTo: view.topAnchor),
+            backgroundView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            backgroundView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            backgroundView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+
             scrollView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
@@ -84,16 +96,26 @@ final class ThemeSelectionViewController: UIViewController {
             closeButton.centerYAnchor.constraint(equalTo: titleLabel.centerYAnchor),
             closeButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
             closeButton.widthAnchor.constraint(equalToConstant: 36),
-            closeButton.heightAnchor.constraint(equalToConstant: 36),
+            closeButton.heightAnchor.constraint(equalToConstant: 36)
+        ])
 
+        // Largeur de lecture confortable sur iPad, pleine largeur sur iPhone.
+        let fullWidth = contentStack.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor, constant: -40)
+        fullWidth.priority = UILayoutPriority(750)
+        NSLayoutConstraint.activate([
             contentStack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 78),
             contentStack.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -28),
-            contentStack.leadingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.leadingAnchor, constant: 20),
-            contentStack.trailingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.trailingAnchor, constant: -20)
+            contentStack.centerXAnchor.constraint(equalTo: scrollView.frameLayoutGuide.centerXAnchor),
+            contentStack.leadingAnchor.constraint(greaterThanOrEqualTo: scrollView.frameLayoutGuide.leadingAnchor, constant: 20),
+            contentStack.trailingAnchor.constraint(lessThanOrEqualTo: scrollView.frameLayoutGuide.trailingAnchor, constant: -20),
+            contentStack.widthAnchor.constraint(lessThanOrEqualToConstant: 680),
+            fullWidth
         ])
-        // Le sous-titre suit le titre dans la pile.
+
+        let subtitle = UIFactory.subtitleLabel(L("Choisissez le thème et les trois couleurs du fond fluide."))
         contentStack.addArrangedSubview(subtitle)
 
+        // MARK: Thème
         let themeTitle = UIFactory.sectionLabel(L("Thème"))
         contentStack.setCustomSpacing(14, after: subtitle)
         contentStack.addArrangedSubview(themeTitle)
@@ -106,41 +128,89 @@ final class ThemeSelectionViewController: UIViewController {
             contentStack.addArrangedSubview(card)
         }
 
-        let accentTitle = UIFactory.sectionLabel(L("Couleur d'accent"))
-        contentStack.setCustomSpacing(20, after: contentStack.arrangedSubviews.last!)
-        contentStack.addArrangedSubview(accentTitle)
-        contentStack.setCustomSpacing(8, after: accentTitle)
+        // MARK: Fond fluide
+        let fluidTitleRow = UIStackView()
+        fluidTitleRow.axis = .horizontal
+        fluidTitleRow.alignment = .center
+        fluidTitleRow.spacing = 10
+        let fluidTitle = UIFactory.sectionLabel(L("Fond fluide"))
+        fluidTitle.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        fluidTitleRow.addArrangedSubview(fluidTitle)
+        resetButton.addAction(UIAction { [weak self] _ in self?.resetFluid() }, for: .touchUpInside)
+        resetButton.setContentHuggingPriority(.required, for: .horizontal)
+        resetButton.setContentCompressionResistancePriority(.required, for: .horizontal)
+        fluidTitleRow.addArrangedSubview(resetButton)
+        contentStack.setCustomSpacing(22, after: contentStack.arrangedSubviews.last!)
+        contentStack.addArrangedSubview(fluidTitleRow)
+        contentStack.setCustomSpacing(10, after: fluidTitleRow)
 
-        let grid = UIStackView()
-        grid.axis = .vertical
-        grid.spacing = 10
-        let choices = AppSettings.AccentChoice.allCases
-        var index = 0
-        while index < choices.count {
-            let row = UIStackView()
-            row.axis = .horizontal
-            row.distribution = .fillEqually
-            row.spacing = 10
-            for offset in 0..<3 {
-                if index + offset < choices.count {
-                    let choice = choices[index + offset]
-                    let cell = AccentColorCell(choice: choice)
-                    cell.addAction(UIAction { [weak self] _ in self?.selectAccent(choice) }, for: .touchUpInside)
-                    accentCells.append(cell)
-                    row.addArrangedSubview(cell)
-                } else {
-                    let spacer = UIView()
-                    row.addArrangedSubview(spacer)
-                }
-            }
-            grid.addArrangedSubview(row)
-            index += 3
+        contentStack.addArrangedSubview(previewCard)
+        contentStack.setCustomSpacing(8, after: previewCard)
+
+        let previewCaption = UIFactory.captionLabel(L("Aperçu en direct : le fond se mélange lentement derrière un voile de brume, et les boutons reprennent les trois couleurs en dégradé fixe."))
+        contentStack.setCustomSpacing(14, after: previewCard)
+        contentStack.addArrangedSubview(previewCaption)
+        contentStack.setCustomSpacing(14, after: previewCaption)
+
+        let wellTitle = UIFactory.eyebrowLabel(L("Vos trois couleurs"))
+        contentStack.addArrangedSubview(wellTitle)
+        contentStack.setCustomSpacing(8, after: wellTitle)
+
+        let wellsRow = UIStackView()
+        wellsRow.axis = .horizontal
+        wellsRow.distribution = .fillEqually
+        wellsRow.spacing = 10
+        wellsRow.alignment = .fill
+        for index in 0..<3 {
+            let well = FluidColorWell(index: index)
+            well.addAction(UIAction { [weak self] _ in self?.openPicker(for: index, source: well) }, for: .touchUpInside)
+            colorWells.append(well)
+            wellsRow.addArrangedSubview(well)
         }
-        contentStack.addArrangedSubview(grid)
+        contentStack.addArrangedSubview(wellsRow)
 
-        let note = UIFactory.captionLabel(L("Le bleu ciel est la couleur par défaut de Purio."))
+        let wellHint = UIFactory.captionLabel(L("Touchez une couleur pour la modifier."))
+        contentStack.setCustomSpacing(6, after: wellsRow)
+        contentStack.addArrangedSubview(wellHint)
+
+        let presetTitle = UIFactory.eyebrowLabel(L("Palettes préréglées"))
+        contentStack.setCustomSpacing(18, after: wellHint)
+        contentStack.addArrangedSubview(presetTitle)
+        contentStack.setCustomSpacing(8, after: presetTitle)
+
+        let presetScroll = UIScrollView()
+        presetScroll.translatesAutoresizingMaskIntoConstraints = false
+        presetScroll.showsHorizontalScrollIndicator = false
+        presetScroll.alwaysBounceHorizontal = true
+        let presetStack = UIStackView()
+        presetStack.translatesAutoresizingMaskIntoConstraints = false
+        presetStack.axis = .horizontal
+        presetStack.spacing = 10
+        presetStack.alignment = .fill
+        presetScroll.addSubview(presetStack)
+        for preset in AppSettings.fluidPresets {
+            let cell = FluidPresetCell(preset: preset)
+            cell.addAction(UIAction { [weak self] _ in self?.selectPreset(preset) }, for: .touchUpInside)
+            presetCells.append(cell)
+            presetStack.addArrangedSubview(cell)
+        }
+        NSLayoutConstraint.activate([
+            presetStack.topAnchor.constraint(equalTo: presetScroll.contentLayoutGuide.topAnchor),
+            presetStack.bottomAnchor.constraint(equalTo: presetScroll.contentLayoutGuide.bottomAnchor),
+            presetStack.leadingAnchor.constraint(equalTo: presetScroll.contentLayoutGuide.leadingAnchor),
+            presetStack.trailingAnchor.constraint(equalTo: presetScroll.contentLayoutGuide.trailingAnchor),
+            presetStack.heightAnchor.constraint(equalTo: presetScroll.frameLayoutGuide.heightAnchor),
+            presetScroll.heightAnchor.constraint(equalToConstant: 104)
+        ])
+        contentStack.addArrangedSubview(presetScroll)
+
+        let note = UIFactory.captionLabel(L("Les trois couleurs composent le fond animé et tous les dégradés d'accent (boutons, pastilles, barres de progression)."))
+        note.textAlignment = .center
+        contentStack.setCustomSpacing(16, after: presetScroll)
         contentStack.addArrangedSubview(note)
     }
+
+    // MARK: - Actions
 
     private func select(_ mode: ThemeManager.Mode) {
         ThemeManager.shared.selectionHaptic()
@@ -148,21 +218,71 @@ final class ThemeSelectionViewController: UIViewController {
         refreshSelection()
     }
 
-    private func selectAccent(_ choice: AppSettings.AccentChoice) {
+    private func selectPreset(_ preset: AppSettings.FluidPreset) {
         ThemeManager.shared.selectionHaptic()
-        AppSettings.shared.accentChoice = choice
+        AppSettings.shared.applyFluidPreset(preset)
         refreshSelection()
     }
+
+    private func resetFluid() {
+        ThemeManager.shared.selectionHaptic()
+        AppSettings.shared.resetFluidColors()
+        refreshSelection()
+    }
+
+    private func openPicker(for index: Int, source: UIView) {
+        guard index >= 0, index < 3 else { return }
+        ThemeManager.shared.selectionHaptic()
+        activeColorIndex = index
+        let picker = UIColorPickerViewController()
+        picker.delegate = self
+        picker.supportsAlpha = false
+        picker.selectedColor = AppSettings.shared.fluidColors[index]
+        picker.title = LF("Couleur %d", index + 1)
+        if let popover = picker.popoverPresentationController {
+            popover.sourceView = source
+            popover.sourceRect = source.bounds
+        }
+        present(picker, animated: true)
+    }
+
+    private func applyPickedColor(_ color: UIColor) {
+        let index = activeColorIndex
+        guard index >= 0, index < 3 else { return }
+        var colors = AppSettings.shared.fluidColors
+        guard colors.count == 3 else { return }
+        colors[index] = color
+        AppSettings.shared.fluidColors = colors
+        refreshSelection()
+    }
+
+    // MARK: - UIColorPickerViewControllerDelegate
+
+    func colorPickerViewControllerDidSelectColor(_ viewController: UIColorPickerViewController) {
+        applyPickedColor(viewController.selectedColor)
+    }
+
+    func colorPickerViewControllerDidFinish(_ viewController: UIColorPickerViewController) {
+        applyPickedColor(viewController.selectedColor)
+    }
+
+    // MARK: - Rafraîchissement
 
     private func refreshSelection() {
         let currentMode = ThemeManager.shared.mode
         for option in themeOptions {
             option.setChosen(option.mode == currentMode)
         }
-        let currentAccent = AppSettings.shared.accentChoice
-        for cell in accentCells {
-            cell.setChosen(cell.choice == currentAccent)
+        let colors = AppSettings.shared.fluidColors
+        for (index, well) in colorWells.enumerated() where index < colors.count {
+            well.setColor(colors[index], index: index)
         }
+        let preset = AppSettings.shared.matchingFluidPreset
+        for cell in presetCells {
+            cell.setChosen(cell.preset.id == preset?.id)
+        }
+        resetButton.isHidden = preset?.id == AppSettings.fluidPresets.first?.id
+        previewCard.refreshColors()
     }
 
     @objc private func handleSettingsChange() {
@@ -328,17 +448,97 @@ private final class ThemeOptionCard: UIControl {
     }
 }
 
-// MARK: - Pastille de couleur d'accent
+// MARK: - Aperçu animé du trio fluide
 
-private final class AccentColorCell: UIControl {
+private final class FluidPreviewCard: UIView {
 
-    let choice: AppSettings.AccentChoice
+    private let previewBackground = FluidBackgroundView()
+    private let sampleButton = UIView()
+    private let sampleGradient = CAGradientLayer()
+    private let sampleLabel = UILabel()
+
+    init() {
+        super.init(frame: .zero)
+        translatesAutoresizingMaskIntoConstraints = false
+        layer.cornerRadius = 24
+        layer.cornerCurve = .continuous
+        layer.masksToBounds = true
+        layer.borderWidth = 0.7
+
+        previewBackground.isUserInteractionEnabled = false
+        addSubview(previewBackground)
+
+        sampleButton.translatesAutoresizingMaskIntoConstraints = false
+        sampleButton.isUserInteractionEnabled = false
+        sampleButton.layer.cornerRadius = 16
+        sampleButton.layer.cornerCurve = .continuous
+        sampleButton.layer.masksToBounds = true
+        sampleButton.layer.shadowColor = UIColor.black.cgColor
+        sampleButton.layer.shadowOpacity = 0.18
+        sampleButton.layer.shadowRadius = 10
+        sampleButton.layer.shadowOffset = CGSize(width: 0, height: 5)
+        sampleGradient.startPoint = CGPoint(x: 0.0, y: 0.0)
+        sampleGradient.endPoint = CGPoint(x: 1.0, y: 1.0)
+        sampleGradient.cornerRadius = 16
+        sampleButton.layer.insertSublayer(sampleGradient, at: 0)
+        addSubview(sampleButton)
+
+        sampleLabel.translatesAutoresizingMaskIntoConstraints = false
+        sampleLabel.isUserInteractionEnabled = false
+        sampleLabel.font = ThemeManager.roundedScaledFont(size: 14, weight: .semibold, textStyle: .subheadline)
+        sampleLabel.adjustsFontForContentSizeCategory = true
+        sampleLabel.text = L("Bouton d'accent")
+        sampleLabel.numberOfLines = 1
+        sampleLabel.adjustsFontSizeToFitWidth = true
+        sampleLabel.minimumScaleFactor = 0.8
+        sampleButton.addSubview(sampleLabel)
+
+        NSLayoutConstraint.activate([
+            heightAnchor.constraint(equalToConstant: 148),
+            previewBackground.topAnchor.constraint(equalTo: topAnchor),
+            previewBackground.bottomAnchor.constraint(equalTo: bottomAnchor),
+            previewBackground.leadingAnchor.constraint(equalTo: leadingAnchor),
+            previewBackground.trailingAnchor.constraint(equalTo: trailingAnchor),
+
+            sampleButton.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 18),
+            sampleButton.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -18),
+            sampleButton.widthAnchor.constraint(lessThanOrEqualToConstant: 220),
+            sampleButton.heightAnchor.constraint(equalToConstant: 46),
+            sampleLabel.leadingAnchor.constraint(equalTo: sampleButton.leadingAnchor, constant: 16),
+            sampleLabel.trailingAnchor.constraint(equalTo: sampleButton.trailingAnchor, constant: -16),
+            sampleLabel.centerYAnchor.constraint(equalTo: sampleButton.centerYAnchor)
+        ])
+        refreshColors()
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        sampleGradient.frame = sampleButton.bounds
+        sampleGradient.cornerRadius = 16
+        layer.borderColor = UIColor.white.withAlphaComponent(0.20).cgColor
+    }
+
+    func refreshColors() {
+        let theme = ThemeManager.shared
+        sampleGradient.colors = theme.fluidGradientColors
+        sampleLabel.textColor = theme.accentForegroundColor
+    }
+}
+
+// MARK: - Pastille de couleur du trio
+
+private final class FluidColorWell: UIControl {
+
+    private let index: Int
     private let circle = UIView()
     private let check = UIImageView()
-    private let nameLabel = UILabel()
+    private let captionLabel = UILabel()
+    private let gradientRing = CAGradientLayer()
 
-    init(choice: AppSettings.AccentChoice) {
-        self.choice = choice
+    init(index: Int) {
+        self.index = index
         super.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false
         backgroundColor = ThemeManager.shared.elevatedCardColor
@@ -347,21 +547,107 @@ private final class AccentColorCell: UIControl {
         layer.borderWidth = 0.7
 
         circle.translatesAutoresizingMaskIntoConstraints = false
-        circle.backgroundColor = choice.color
-        circle.layer.cornerRadius = 22
+        circle.layer.cornerRadius = 25
         circle.layer.borderWidth = 1
         circle.layer.borderColor = UIColor.black.withAlphaComponent(0.08).cgColor
         circle.isUserInteractionEnabled = false
+        circle.layer.masksToBounds = true
+        circle.layer.addSublayer(gradientRing)
         circle.layer.shadowColor = UIColor.black.cgColor
         circle.layer.shadowOpacity = 0.18
         circle.layer.shadowRadius = 3
         circle.layer.shadowOffset = CGSize(width: 0, height: 2)
 
         check.translatesAutoresizingMaskIntoConstraints = false
-        check.image = UIImage(systemName: "checkmark",
-                              withConfiguration: UIImage.SymbolConfiguration(pointSize: 15, weight: .heavy))
-        check.tintColor = choice.foregroundColor
+        check.image = UIImage(systemName: "hand.tap.fill",
+                              withConfiguration: UIImage.SymbolConfiguration(pointSize: 13, weight: .semibold))
         check.contentMode = .center
+        check.isHidden = true
+        circle.addSubview(check)
+
+        captionLabel.translatesAutoresizingMaskIntoConstraints = false
+        captionLabel.font = ThemeManager.roundedScaledFont(size: 12, weight: .semibold, textStyle: .caption1)
+        captionLabel.adjustsFontForContentSizeCategory = true
+        captionLabel.textColor = .secondaryLabel
+        captionLabel.textAlignment = .center
+        captionLabel.text = LF("Couleur %d", index + 1)
+        captionLabel.numberOfLines = 0
+
+        addSubview(circle)
+        addSubview(captionLabel)
+
+        NSLayoutConstraint.activate([
+            heightAnchor.constraint(greaterThanOrEqualToConstant: 98),
+            circle.topAnchor.constraint(equalTo: topAnchor, constant: 14),
+            circle.centerXAnchor.constraint(equalTo: centerXAnchor),
+            circle.widthAnchor.constraint(equalToConstant: 50),
+            circle.heightAnchor.constraint(equalToConstant: 50),
+            check.centerXAnchor.constraint(equalTo: circle.centerXAnchor),
+            check.centerYAnchor.constraint(equalTo: circle.centerYAnchor),
+            captionLabel.topAnchor.constraint(equalTo: circle.bottomAnchor, constant: 8),
+            captionLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 4),
+            captionLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4),
+            captionLabel.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -8)
+        ])
+
+        isAccessibilityElement = true
+        accessibilityTraits = .button
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        gradientRing.frame = circle.bounds
+        gradientRing.cornerRadius = 25
+        layer.borderColor = ThemeManager.shared.cardBorderColor.resolvedColor(with: traitCollection).cgColor
+    }
+
+    func setColor(_ color: UIColor, index: Int) {
+        gradientRing.colors = [color.cgColor, color.cgColor]
+        check.isHidden = false
+        check.tintColor = color.readableForeground.withAlphaComponent(0.92)
+        accessibilityLabel = LF("Couleur %d", index + 1)
+        accessibilityValue = color.hexString
+        accessibilityHint = L("Touchez pour modifier cette couleur.")
+    }
+}
+
+// MARK: - Palette préréglée
+
+private final class FluidPresetCell: UIControl {
+
+    let preset: AppSettings.FluidPreset
+    private let circle = UIView()
+    private let gradient = CAGradientLayer()
+    private let nameLabel = UILabel()
+    private let check = UIImageView()
+
+    init(preset: AppSettings.FluidPreset) {
+        self.preset = preset
+        super.init(frame: .zero)
+        translatesAutoresizingMaskIntoConstraints = false
+        backgroundColor = ThemeManager.shared.elevatedCardColor
+        layer.cornerRadius = 18
+        layer.cornerCurve = .continuous
+        layer.borderWidth = 0.7
+
+        circle.translatesAutoresizingMaskIntoConstraints = false
+        circle.isUserInteractionEnabled = false
+        circle.layer.cornerRadius = 24
+        circle.layer.masksToBounds = true
+        gradient.startPoint = CGPoint(x: 0.0, y: 0.0)
+        gradient.endPoint = CGPoint(x: 1.0, y: 1.0)
+        gradient.colors = preset.colors.map { $0.cgColor }
+        circle.layer.addSublayer(gradient)
+        circle.layer.borderWidth = 1
+        circle.layer.borderColor = UIColor.black.withAlphaComponent(0.08).cgColor
+
+        check.translatesAutoresizingMaskIntoConstraints = false
+        check.image = UIImage(systemName: "checkmark",
+                              withConfiguration: UIImage.SymbolConfiguration(pointSize: 13, weight: .heavy))
+        check.contentMode = .center
+        check.tintColor = ThemeManager.shared.accentForegroundColor
         check.isHidden = true
         circle.addSubview(check)
 
@@ -370,43 +656,47 @@ private final class AccentColorCell: UIControl {
         nameLabel.adjustsFontForContentSizeCategory = true
         nameLabel.textColor = .secondaryLabel
         nameLabel.textAlignment = .center
-        nameLabel.text = choice.label
+        nameLabel.text = preset.name
         nameLabel.numberOfLines = 0
 
         addSubview(circle)
         addSubview(nameLabel)
 
         NSLayoutConstraint.activate([
-            heightAnchor.constraint(greaterThanOrEqualToConstant: 94),
+            widthAnchor.constraint(greaterThanOrEqualToConstant: 92),
             circle.topAnchor.constraint(equalTo: topAnchor, constant: 12),
             circle.centerXAnchor.constraint(equalTo: centerXAnchor),
-            circle.widthAnchor.constraint(equalToConstant: 46),
-            circle.heightAnchor.constraint(equalToConstant: 46),
+            circle.widthAnchor.constraint(equalToConstant: 48),
+            circle.heightAnchor.constraint(equalToConstant: 48),
             check.centerXAnchor.constraint(equalTo: circle.centerXAnchor),
             check.centerYAnchor.constraint(equalTo: circle.centerYAnchor),
             nameLabel.topAnchor.constraint(equalTo: circle.bottomAnchor, constant: 6),
-            nameLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 4),
-            nameLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4),
+            nameLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
+            nameLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
             nameLabel.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -8)
         ])
 
         isAccessibilityElement = true
         accessibilityTraits = .button
-        accessibilityLabel = choice.label
+        accessibilityLabel = preset.name
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        gradient.frame = circle.bounds
+        gradient.cornerRadius = 24
+        layer.borderColor = ThemeManager.shared.cardBorderColor.resolvedColor(with: traitCollection).cgColor
+    }
+
     func setChosen(_ chosen: Bool) {
-        let accent = ThemeManager.shared.accentColor
-        let fill = choice.color
         check.isHidden = !chosen
-        check.tintColor = choice.foregroundColor
-        circle.layer.borderWidth = chosen ? 3 : 1
-        circle.layer.borderColor = (chosen ? accent.withAlphaComponent(0.45) : UIColor.black.withAlphaComponent(0.08)).cgColor
-        layer.borderColor = (chosen ? accent : ThemeManager.shared.cardBorderColor.resolvedColor(with: traitCollection)).cgColor
-        layer.borderWidth = chosen ? 1.5 : 0.7
-        backgroundColor = chosen ? fill.withAlphaComponent(ThemeManager.shared.isDark ? 0.24 : 0.12) : ThemeManager.shared.cardColor
+        check.tintColor = ThemeManager.shared.accentForegroundColor
+        let accent = ThemeManager.shared.accentColor
+        layer.borderWidth = chosen ? 1.6 : 0.7
+        layer.borderColor = (chosen ? accent.withAlphaComponent(0.85)
+                                    : ThemeManager.shared.cardBorderColor.resolvedColor(with: traitCollection)).cgColor
         nameLabel.textColor = chosen ? accent : .secondaryLabel
         accessibilityTraits = chosen ? [.button, .selected] : .button
     }

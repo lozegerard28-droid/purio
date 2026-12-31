@@ -13,6 +13,7 @@ final class DeleteListViewController: UIViewController, ThemeRefreshable,
                                       UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
 
     private var items: [MediaItem] = []
+    private let glowView = BackgroundGlowView()
 
     private let summaryCard = CardView(radius: 24)
     private let summaryBadge = IconBadgeView(symbol: "trash.fill", tint: .systemRed, size: 44)
@@ -43,6 +44,13 @@ final class DeleteListViewController: UIViewController, ThemeRefreshable,
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = ThemeManager.shared.backgroundColor
+        view.addSubview(glowView)
+        NSLayoutConstraint.activate([
+            glowView.topAnchor.constraint(equalTo: view.topAnchor),
+            glowView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            glowView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            glowView.trailingAnchor.constraint(equalTo: view.trailingAnchor)
+        ])
         navigationItem.title = L("À supprimer")
         navigationItem.largeTitleDisplayMode = .never
         configureNavigationBar()
@@ -316,6 +324,7 @@ final class DeleteListViewController: UIViewController, ThemeRefreshable,
     // MARK: - Thème et notifications
 
     func applyTheme() {
+        glowView.applyTheme()
         deleteButton.applyStyle()
         summaryBadge.setTint(.systemRed)
         bottomBar.backgroundColor = ThemeManager.shared.elevatedCardColor

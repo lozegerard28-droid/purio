@@ -12,6 +12,7 @@ final class KeptViewController: UIViewController, ThemeRefreshable,
                                 UICollectionViewDataSource, UICollectionViewDelegateFlowLayout {
 
     private var items: [MediaItem] = []
+    private let glowView = BackgroundGlowView()
 
     private let summaryCard = CardView(radius: 24)
     private let summaryBadge = IconBadgeView(symbol: "heart.fill", tint: ThemeManager.shared.accentColor, size: 44)
@@ -42,6 +43,13 @@ final class KeptViewController: UIViewController, ThemeRefreshable,
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = ThemeManager.shared.backgroundColor
+        view.addSubview(glowView)
+        NSLayoutConstraint.activate([
+            glowView.topAnchor.constraint(equalTo: view.topAnchor),
+            glowView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            glowView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            glowView.trailingAnchor.constraint(equalTo: view.trailingAnchor)
+        ])
         navigationItem.title = L("Photos gardées")
         navigationItem.largeTitleDisplayMode = .never
         navigationItem.rightBarButtonItem = UIBarButtonItem(title: L("Vider"), style: .plain,
@@ -262,6 +270,7 @@ final class KeptViewController: UIViewController, ThemeRefreshable,
     // MARK: - Thème et notifications
 
     func applyTheme() {
+        glowView.applyTheme()
         reviewButton.applyStyle()
         summaryBadge.setTint(ThemeManager.shared.accentColor)
         bottomBar.backgroundColor = ThemeManager.shared.elevatedCardColor
