@@ -261,7 +261,7 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
         container.isLayoutMarginsRelativeArrangement = true
         container.layoutMargins = UIEdgeInsets(top: 13, left: 16, bottom: 13, right: 16)
         container.heightAnchor.constraint(greaterThanOrEqualToConstant: 60).isActive = true
-        return (container, badge)
+        return (container as UIView, badge)
     }
 
     // MARK: - Valeurs

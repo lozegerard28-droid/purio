@@ -123,6 +123,16 @@ final class LaunchSplashView: UIView {
             contentStack.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 28),
             contentStack.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -28)
         ])
+
+        // État de départ de l'animation : logo réduit et invisible, textes en attente.
+        if ThemeManager.shared.animationsEnabled {
+            logoContainer.transform = CGAffineTransform(scaleX: 0.55, y: 0.55)
+            logoContainer.alpha = 0
+            contentStack.arrangedSubviews.dropFirst().forEach {
+                $0.alpha = 0
+                $0.transform = CGAffineTransform(translationX: 0, y: 10)
+            }
+        }
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -139,7 +149,10 @@ final class LaunchSplashView: UIView {
         let splash = LaunchSplashView(frame: window.bounds)
         window.addSubview(splash)
         window.bringSubviewToFront(splash)
-        splash.animate(completion: completion)
+        // Laisse une première image s'afficher avant de lancer les animations.
+        DispatchQueue.main.async {
+            splash.animate(completion: completion)
+        }
     }
 
     private func animate(completion: (() -> Void)?) {
@@ -166,22 +179,12 @@ final class LaunchSplashView: UIView {
             return
         }
 
-        // Départ : logo réduit et invisible, fond légèrement agrandi.
-        logoContainer.transform = CGAffineTransform(scaleX: 0.55, y: 0.55)
-        logoContainer.alpha = 0
-        contentStack.arrangedSubviews.dropFirst().forEach {
-            $0.alpha = 0
-            $0.transform = CGAffineTransform(translationX: 0, y: 10)
-        }
-        backdropLayer.transform = CATransform3DMakeScale(1.08, 1.08, 1)
-
         // 1. Le logo jaillit au centre (ressort naturel).
         UIView.animate(withDuration: 0.62, delay: 0.04,
                        usingSpringWithDamping: 0.72, initialSpringVelocity: 0.55,
                        options: [.curveEaseOut, .allowUserInteraction]) {
             self.logoContainer.transform = .identity
             self.logoContainer.alpha = 1
-            self.backdropLayer.transform = CATransform3DIdentity
         }
 
         // 2. Le titre et la signature apparaissent en douceur.
