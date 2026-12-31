@@ -21,7 +21,7 @@ Purio est une application de nettoyage de photothèque conçue pour fonctionner 
 
 Purio enregistre seulement, dans les réglages locaux de l'app :
 
-- vos préférences (thème, couleur d'accent, langue, retour haptique) ;
+- vos préférences (thème, couleur d'accent, langue, retour haptique, rappel quotidien et son heure, date du dernier tri du jour) ;
 - les identifiants des photos que vous avez **gardées** ou ajoutées à la liste **à supprimer**, afin de les exclure des autres listes et de vous les reproposer.
 
 Ces données restent sur votre appareil et disparaissent si vous désinstallez l'app ou si vous utilisez « Réinitialiser les choix » dans les Réglages.
@@ -29,6 +29,7 @@ Ces données restent sur votre appareil et disparaissent si vous désinstallez l
 ## Autorisations
 
 - **Photos** : nécessaire pour parcourir, analyser et supprimer des éléments de votre photothèque. Vous pouvez à tout moment modifier cet accès dans Réglages › Purio › Photos.
+- **Notifications** (facultatif) : uniquement si vous activez le rappel quotidien. La notification est programmée localement sur votre iPhone, à l'heure choisie (11:00 par défaut). Aucune donnée n'est envoyée.
 
 ## Contact
 

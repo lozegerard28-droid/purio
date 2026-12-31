@@ -11,11 +11,13 @@ import UIKit
 final class TabBarController: UITabBarController {
 
     private let floatingButton = UIButton(type: .custom)
+    private let floatingGradient = CAGradientLayer()
     private let badgeLabel = UILabel()
 
     override func viewDidLoad() {
         super.viewDidLoad()
         delegate = self
+        view.backgroundColor = ThemeManager.shared.backgroundColor
         setupTabs()
         setupFloatingButton()
         configureTabBarAppearance()
@@ -31,6 +33,14 @@ final class TabBarController: UITabBarController {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        floatingGradient.frame = floatingButton.bounds
+        floatingGradient.cornerRadius = floatingButton.layer.cornerRadius
+        updateFloatingButtonColors()
+    }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        configureTabBarAppearance()
         updateFloatingButtonColors()
     }
 
@@ -77,20 +87,21 @@ final class TabBarController: UITabBarController {
 
     func configureTabBarAppearance() {
         let appearance = UITabBarAppearance()
-        appearance.configureWithOpaqueBackground()
-        appearance.backgroundColor = ThemeManager.shared.cardColor
-        appearance.shadowColor = UIColor.separator.withAlphaComponent(0.35)
+        appearance.configureWithDefaultBackground()
+        appearance.backgroundEffect = UIBlurEffect(style: .systemThinMaterial)
+        appearance.backgroundColor = ThemeManager.shared.cardColor.withAlphaComponent(0.55)
+        appearance.shadowColor = UIColor.separator.withAlphaComponent(0.28)
 
         let item = UITabBarItemAppearance()
         item.normal.iconColor = .secondaryLabel
         item.normal.titleTextAttributes = [
             .foregroundColor: UIColor.secondaryLabel,
-            .font: UIFont.systemFont(ofSize: 10, weight: .medium)
+            .font: ThemeManager.roundedFont(size: 10, weight: .medium)
         ]
         item.selected.iconColor = ThemeManager.shared.accentColor
         item.selected.titleTextAttributes = [
             .foregroundColor: ThemeManager.shared.accentColor,
-            .font: UIFont.systemFont(ofSize: 10, weight: .semibold)
+            .font: ThemeManager.roundedFont(size: 10, weight: .semibold)
         ]
         appearance.stackedLayoutAppearance = item
         appearance.inlineLayoutAppearance = item
@@ -105,12 +116,18 @@ final class TabBarController: UITabBarController {
 
     private func setupFloatingButton() {
         floatingButton.translatesAutoresizingMaskIntoConstraints = false
-        floatingButton.layer.cornerRadius = 28
+        floatingButton.layer.cornerRadius = 29
         floatingButton.layer.cornerCurve = .continuous
-        floatingButton.layer.shadowColor = UIColor.black.cgColor
-        floatingButton.layer.shadowOpacity = 0.26
-        floatingButton.layer.shadowRadius = 10
-        floatingButton.layer.shadowOffset = CGSize(width: 0, height: 5)
+        floatingButton.layer.shadowColor = ThemeManager.shared.accentColor.cgColor
+        floatingButton.layer.shadowOpacity = 0.40
+        floatingButton.layer.shadowRadius = 14
+        floatingButton.layer.shadowOffset = CGSize(width: 0, height: 7)
+        floatingButton.layer.borderWidth = 1.5
+        floatingButton.layer.borderColor = UIColor.white.withAlphaComponent(0.35).cgColor
+        floatingGradient.startPoint = CGPoint(x: 0.5, y: 0.0)
+        floatingGradient.endPoint = CGPoint(x: 0.5, y: 1.0)
+        floatingGradient.cornerRadius = 29
+        floatingButton.layer.insertSublayer(floatingGradient, at: 0)
         floatingButton.setImage(UIImage(systemName: "trash.fill",
                                         withConfiguration: UIImage.SymbolConfiguration(pointSize: 21, weight: .semibold)),
                                 for: .normal)
@@ -120,6 +137,19 @@ final class TabBarController: UITabBarController {
             ThemeManager.shared.selectionHaptic()
             self?.presentDeleteList()
         }, for: .touchUpInside)
+        floatingButton.addAction(UIAction { [weak self] _ in
+            guard ThemeManager.shared.animationsEnabled else { return }
+            UIView.animate(withDuration: 0.12, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction]) {
+                self?.floatingButton.transform = CGAffineTransform(scaleX: 0.92, y: 0.92)
+            }
+        }, for: .touchDown)
+        floatingButton.addAction(UIAction { [weak self] _ in
+            guard ThemeManager.shared.animationsEnabled else { return }
+            UIView.animate(withDuration: 0.32, delay: 0, usingSpringWithDamping: 0.6, initialSpringVelocity: 0.5,
+                           options: [.beginFromCurrentState, .allowUserInteraction]) {
+                self?.floatingButton.transform = .identity
+            }
+        }, for: [.touchUpInside, .touchUpOutside, .touchCancel, .touchDragExit])
         view.addSubview(floatingButton)
 
         badgeLabel.translatesAutoresizingMaskIntoConstraints = false
@@ -136,9 +166,9 @@ final class TabBarController: UITabBarController {
 
         NSLayoutConstraint.activate([
             floatingButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -18),
-            floatingButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16),
-            floatingButton.widthAnchor.constraint(equalToConstant: 56),
-            floatingButton.heightAnchor.constraint(equalToConstant: 56),
+            floatingButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -18),
+            floatingButton.widthAnchor.constraint(equalToConstant: 58),
+            floatingButton.heightAnchor.constraint(equalToConstant: 58),
 
             badgeLabel.centerXAnchor.constraint(equalTo: floatingButton.trailingAnchor, constant: -2),
             badgeLabel.centerYAnchor.constraint(equalTo: floatingButton.topAnchor, constant: 2),
@@ -149,7 +179,10 @@ final class TabBarController: UITabBarController {
     }
 
     private func updateFloatingButtonColors() {
-        floatingButton.backgroundColor = ThemeManager.shared.accentColor
+        floatingGradient.colors = ThemeManager.shared.accentGradientPair
+        floatingGradient.frame = floatingButton.bounds
+        floatingGradient.cornerRadius = floatingButton.layer.cornerRadius
+        floatingButton.layer.shadowColor = ThemeManager.shared.accentColor.cgColor
         badgeLabel.layer.borderColor = ThemeManager.shared.cardColor.resolvedColor(with: traitCollection).cgColor
         badgeLabel.backgroundColor = ThemeManager.shared.destructiveColor
     }
@@ -170,7 +203,7 @@ final class TabBarController: UITabBarController {
         if let sheet = nav.sheetPresentationController {
             sheet.detents = [.large()]
             sheet.prefersGrabberVisible = true
-            sheet.preferredCornerRadius = 24
+            sheet.preferredCornerRadius = 28
         }
         present(nav, animated: true)
     }

@@ -31,16 +31,16 @@ final class SwipeCardView: UIView, UIScrollViewDelegate {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        layer.shadowColor = UIColor.black.cgColor
-        layer.shadowOpacity = 0.16
-        layer.shadowRadius = 14
-        layer.shadowOffset = CGSize(width: 0, height: 8)
-        layer.cornerRadius = 24
+        layer.shadowColor = ThemeManager.shared.shadowColor.cgColor
+        layer.shadowOpacity = 1
+        layer.shadowRadius = 22
+        layer.shadowOffset = CGSize(width: 0, height: 12)
+        layer.cornerRadius = 28
         layer.cornerCurve = .continuous
-        backgroundColor = ThemeManager.shared.cardColor
+        backgroundColor = ThemeManager.shared.elevatedCardColor
         clipsToBounds = false
 
-        clipView.layer.cornerRadius = 24
+        clipView.layer.cornerRadius = 28
         clipView.layer.cornerCurve = .continuous
         clipView.clipsToBounds = true
         clipView.backgroundColor = ThemeManager.shared.cardColor
@@ -119,7 +119,7 @@ final class SwipeCardView: UIView, UIScrollViewDelegate {
 
     private func configureStamp(_ label: InsetLabel, text: String, color: UIColor, rotation: CGFloat) {
         label.text = text
-        label.font = ThemeManager.roundedFont(size: 26, weight: .heavy)
+        label.font = ThemeManager.roundedFont(size: 24, weight: .heavy)
         label.textColor = color
         label.textAlignment = .center
         label.backgroundColor = UIColor.black.withAlphaComponent(0.28)
@@ -204,6 +204,7 @@ final class SwipeCardView: UIView, UIScrollViewDelegate {
         }
         gradientLayer.frame = CGRect(x: 0, y: height * 0.66, width: width, height: height * 0.34)
 
+        layer.shadowPath = UIBezierPath(roundedRect: bounds, cornerRadius: layer.cornerRadius).cgPath
         let inset: CGFloat = 16
         let detailHeight = detailLabel.intrinsicContentSize.height
         let dateHeight = dateLabel.intrinsicContentSize.height

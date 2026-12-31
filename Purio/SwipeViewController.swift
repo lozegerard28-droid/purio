@@ -19,6 +19,10 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
     private let items: [MediaItem]
     private let mode: Mode
     private let sessionTitle: String
+    private let onFinish: (() -> Void)?
+    /// Appelé quand le balayage se ferme (terminé ou non).
+    var onDismiss: (() -> Void)?
+    private var didNotifyFinish = false
 
     private var index = 0
     private var decisions: [(item: MediaItem, kept: Bool)] = []
@@ -49,15 +53,20 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
     private let undoLabel = UILabel()
     private let deleteLabel = UILabel()
     private let keepLabel = UILabel()
+    private let undoGradient = CAGradientLayer()
+    private let deleteGradient = CAGradientLayer()
+    private let keepGradient = CAGradientLayer()
+    private let glowView = BackgroundGlowView()
 
     private var summaryOverlay: SwipeSummaryOverlay?
 
     // MARK: - Init
 
-    init(items: [MediaItem], mode: Mode, sessionTitle: String) {
+    init(items: [MediaItem], mode: Mode, sessionTitle: String, onFinish: (() -> Void)? = nil) {
         self.items = items
         self.mode = mode
         self.sessionTitle = sessionTitle
+        self.onFinish = onFinish
         super.init(nibName: nil, bundle: nil)
         modalPresentationStyle = .fullScreen
     }
@@ -69,6 +78,14 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = ThemeManager.shared.backgroundColor
+        view.addSubview(glowView)
+        view.sendSubviewToBack(glowView)
+        NSLayoutConstraint.activate([
+            glowView.topAnchor.constraint(equalTo: view.topAnchor),
+            glowView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            glowView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            glowView.trailingAnchor.constraint(equalTo: view.trailingAnchor)
+        ])
         setupTopBar()
         setupActions()
         setupCardArea()
@@ -88,6 +105,16 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
         if !isDragging && !isAnimating {
             positionCards()
         }
+        layoutButtonGradients()
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        if isBeingDismissed || presentingViewController == nil {
+            let callback = onDismiss
+            onDismiss = nil
+            callback?()
+        }
     }
 
     deinit {
@@ -98,25 +125,35 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
 
     private func setupTopBar() {
         closeButton.translatesAutoresizingMaskIntoConstraints = false
-        closeButton.backgroundColor = .tertiarySystemFill
-        closeButton.layer.cornerRadius = 19
-        closeButton.tintColor = .secondaryLabel
+        closeButton.backgroundColor = ThemeManager.shared.elevatedCardColor
+        closeButton.layer.cornerRadius = 21
+        closeButton.layer.cornerCurve = .continuous
+        closeButton.layer.borderWidth = 0.7
+        closeButton.layer.borderColor = ThemeManager.shared.cardBorderColor.resolvedColor(with: traitCollection).cgColor
+        closeButton.layer.shadowColor = ThemeManager.shared.shadowColor.cgColor
+        closeButton.layer.shadowOpacity = 1
+        closeButton.layer.shadowRadius = 10
+        closeButton.layer.shadowOffset = CGSize(width: 0, height: 4)
+        closeButton.tintColor = .label
         closeButton.setImage(UIImage(systemName: "xmark",
-                                     withConfiguration: UIImage.SymbolConfiguration(pointSize: 12, weight: .bold)),
+                                     withConfiguration: UIImage.SymbolConfiguration(pointSize: 13, weight: .bold)),
                              for: .normal)
         closeButton.accessibilityLabel = L("Fermer")
         closeButton.addAction(UIAction { [weak self] _ in self?.dismiss(animated: true) }, for: .touchUpInside)
+        addPressAnimation(to: closeButton)
         view.addSubview(closeButton)
 
         listButton.translatesAutoresizingMaskIntoConstraints = false
         listButton.backgroundColor = ThemeManager.shared.softAccentColor
-        listButton.layer.cornerRadius = 19
+        listButton.layer.cornerRadius = 21
+        listButton.layer.cornerCurve = .continuous
         listButton.tintColor = ThemeManager.shared.accentColor
         listButton.setImage(UIImage(systemName: "trash.fill",
                                     withConfiguration: UIImage.SymbolConfiguration(pointSize: 15, weight: .semibold)),
                             for: .normal)
         listButton.accessibilityLabel = L("Liste à supprimer")
         listButton.addAction(UIAction { [weak self] _ in self?.openDeleteList() }, for: .touchUpInside)
+        addPressAnimation(to: listButton)
         view.addSubview(listButton)
 
         listBadge.translatesAutoresizingMaskIntoConstraints = false
@@ -132,13 +169,14 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
         view.addSubview(listBadge)
 
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        titleLabel.font = ThemeManager.roundedFont(size: 16, weight: .semibold)
+        titleLabel.font = ThemeManager.roundedScaledFont(size: 15, weight: .semibold, textStyle: .subheadline)
+        titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.textColor = .label
         titleLabel.text = sessionTitle
         titleLabel.textAlignment = .center
-        titleLabel.numberOfLines = 1
-        titleLabel.adjustsFontSizeToFitWidth = true
-        titleLabel.minimumScaleFactor = 0.7
+        titleLabel.numberOfLines = 2
+        titleLabel.lineBreakMode = .byWordWrapping
+        titleLabel.setContentCompressionResistancePriority(.required, for: .vertical)
         view.addSubview(titleLabel)
 
         counterLabel.translatesAutoresizingMaskIntoConstraints = false
@@ -149,52 +187,78 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
 
         progressTrack.translatesAutoresizingMaskIntoConstraints = false
         progressTrack.backgroundColor = .tertiarySystemFill
-        progressTrack.layer.cornerRadius = 1.5
+        progressTrack.layer.cornerRadius = 2
         progressTrack.clipsToBounds = true
         view.addSubview(progressTrack)
 
         progressFill.translatesAutoresizingMaskIntoConstraints = false
         progressFill.backgroundColor = ThemeManager.shared.accentColor
-        progressFill.layer.cornerRadius = 1.5
+        progressFill.layer.cornerRadius = 2
         progressTrack.addSubview(progressFill)
 
         let fillWidth = progressFill.widthAnchor.constraint(equalToConstant: 0)
         progressWidth = fillWidth
 
         NSLayoutConstraint.activate([
-            closeButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 6),
-            closeButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
-            closeButton.widthAnchor.constraint(equalToConstant: 38),
-            closeButton.heightAnchor.constraint(equalToConstant: 38),
+            titleLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 10),
+            titleLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            titleLabel.leadingAnchor.constraint(greaterThanOrEqualTo: closeButton.trailingAnchor, constant: 8),
+            titleLabel.trailingAnchor.constraint(lessThanOrEqualTo: listButton.leadingAnchor, constant: -8),
 
-            listButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 6),
+            closeButton.centerYAnchor.constraint(equalTo: titleLabel.centerYAnchor),
+            closeButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
+            closeButton.widthAnchor.constraint(equalToConstant: 42),
+            closeButton.heightAnchor.constraint(equalToConstant: 42),
+
+            listButton.centerYAnchor.constraint(equalTo: titleLabel.centerYAnchor),
             listButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
-            listButton.widthAnchor.constraint(equalToConstant: 38),
-            listButton.heightAnchor.constraint(equalToConstant: 38),
+            listButton.widthAnchor.constraint(equalToConstant: 42),
+            listButton.heightAnchor.constraint(equalToConstant: 42),
 
             listBadge.centerXAnchor.constraint(equalTo: listButton.trailingAnchor, constant: -1),
             listBadge.centerYAnchor.constraint(equalTo: listButton.topAnchor, constant: 1),
             listBadge.heightAnchor.constraint(equalToConstant: 18),
             listBadge.widthAnchor.constraint(greaterThanOrEqualToConstant: 18),
 
-            titleLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            titleLabel.centerYAnchor.constraint(equalTo: closeButton.centerYAnchor, constant: -6),
-            titleLabel.leadingAnchor.constraint(greaterThanOrEqualTo: closeButton.trailingAnchor, constant: 8),
-            titleLabel.trailingAnchor.constraint(lessThanOrEqualTo: listButton.leadingAnchor, constant: -8),
-
             counterLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            counterLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 0),
+            counterLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 2),
 
-            progressTrack.topAnchor.constraint(equalTo: closeButton.bottomAnchor, constant: 12),
+            progressTrack.topAnchor.constraint(equalTo: counterLabel.bottomAnchor, constant: 10),
             progressTrack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             progressTrack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-            progressTrack.heightAnchor.constraint(equalToConstant: 3),
+            progressTrack.heightAnchor.constraint(equalToConstant: 4),
 
             progressFill.leadingAnchor.constraint(equalTo: progressTrack.leadingAnchor),
             progressFill.topAnchor.constraint(equalTo: progressTrack.topAnchor),
             progressFill.bottomAnchor.constraint(equalTo: progressTrack.bottomAnchor),
             fillWidth
         ])
+    }
+
+    /// Petit effet d'enfoncement au toucher, commun aux boutons du balayage.
+    private func addPressAnimation(to button: UIButton) {
+        let down = UIAction { [weak button] _ in
+            guard let button = button, ThemeManager.shared.animationsEnabled else { return }
+            UIView.animate(withDuration: 0.12, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction]) {
+                button.transform = CGAffineTransform(scaleX: 0.92, y: 0.92)
+            }
+        }
+        let up = UIAction { [weak button] _ in
+            guard let button = button, ThemeManager.shared.animationsEnabled else { return }
+            UIView.animate(withDuration: 0.3, delay: 0, usingSpringWithDamping: 0.6, initialSpringVelocity: 0.5,
+                           options: [.beginFromCurrentState, .allowUserInteraction]) {
+                button.transform = .identity
+            }
+        }
+        button.addAction(down, for: .touchDown)
+        button.addAction(up, for: [.touchUpInside, .touchUpOutside, .touchCancel, .touchDragExit])
+    }
+
+    private func layoutButtonGradients() {
+        for (button, layer) in [(undoButton, undoGradient), (deleteButton, deleteGradient), (keepButton, keepGradient)] {
+            layer.frame = button.bounds
+            layer.cornerRadius = button.layer.cornerRadius
+        }
     }
 
     private func setupCardArea() {
@@ -216,59 +280,96 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
     }
 
     private func setupActions() {
-        let config = UIImage.SymbolConfiguration(pointSize: 26, weight: .bold)
-        let smallConfig = UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold)
+        let config = UIImage.SymbolConfiguration(pointSize: 28, weight: .bold)
+        let smallConfig = UIImage.SymbolConfiguration(pointSize: 19, weight: .semibold)
 
         undoButton.translatesAutoresizingMaskIntoConstraints = false
-        undoButton.backgroundColor = ThemeManager.shared.fillColor
+        undoButton.backgroundColor = ThemeManager.shared.elevatedCardColor
         undoButton.tintColor = ThemeManager.shared.accentColor
-        undoButton.layer.cornerRadius = 25
+        undoButton.layer.cornerRadius = 27
+        undoButton.layer.cornerCurve = .continuous
+        undoButton.layer.borderWidth = 0.7
+        undoButton.layer.borderColor = ThemeManager.shared.cardBorderColor.resolvedColor(with: traitCollection).cgColor
+        undoButton.layer.shadowColor = ThemeManager.shared.shadowColor.cgColor
+        undoButton.layer.shadowOpacity = 1
+        undoButton.layer.shadowRadius = 10
+        undoButton.layer.shadowOffset = CGSize(width: 0, height: 4)
         undoButton.setImage(UIImage(systemName: "arrow.uturn.backward", withConfiguration: smallConfig), for: .normal)
         undoButton.accessibilityLabel = L("Annuler")
         undoButton.addAction(UIAction { [weak self] _ in self?.undoLast() }, for: .touchUpInside)
 
         deleteButton.translatesAutoresizingMaskIntoConstraints = false
-        deleteButton.backgroundColor = ThemeManager.shared.destructiveColor.withAlphaComponent(0.14)
-        deleteButton.tintColor = ThemeManager.shared.destructiveColor
-        deleteButton.layer.cornerRadius = 33
-        deleteButton.layer.borderWidth = 1
-        deleteButton.layer.borderColor = ThemeManager.shared.destructiveColor.withAlphaComponent(0.35).cgColor
+        deleteButton.backgroundColor = .clear
+        deleteButton.tintColor = .white
+        deleteButton.layer.cornerRadius = 36
+        deleteButton.layer.cornerCurve = .continuous
+        deleteButton.layer.shadowColor = ThemeManager.shared.destructiveColor.cgColor
+        deleteButton.layer.shadowOpacity = ThemeManager.shared.isDark ? 0.5 : 0.32
+        deleteButton.layer.shadowRadius = 14
+        deleteButton.layer.shadowOffset = CGSize(width: 0, height: 7)
+        deleteGradient.startPoint = CGPoint(x: 0.5, y: 0)
+        deleteGradient.endPoint = CGPoint(x: 0.5, y: 1)
+        deleteGradient.colors = [
+            ThemeManager.shared.destructiveColor.adjusted(by: 0.12).cgColor,
+            ThemeManager.shared.destructiveColor.cgColor,
+            ThemeManager.shared.destructiveColor.adjusted(by: -0.10).cgColor
+        ]
+        deleteGradient.cornerRadius = 36
+        deleteButton.layer.insertSublayer(deleteGradient, at: 0)
         deleteButton.setImage(UIImage(systemName: "xmark", withConfiguration: config), for: .normal)
         deleteButton.accessibilityLabel = L("Supprimer")
         deleteButton.addAction(UIAction { [weak self] _ in self?.decide(keep: false) }, for: .touchUpInside)
 
         keepButton.translatesAutoresizingMaskIntoConstraints = false
-        keepButton.backgroundColor = ThemeManager.shared.successColor.withAlphaComponent(0.14)
-        keepButton.tintColor = ThemeManager.shared.successColor
-        keepButton.layer.cornerRadius = 33
-        keepButton.layer.borderWidth = 1
-        keepButton.layer.borderColor = ThemeManager.shared.successColor.withAlphaComponent(0.35).cgColor
+        keepButton.backgroundColor = .clear
+        keepButton.tintColor = .white
+        keepButton.layer.cornerRadius = 36
+        keepButton.layer.cornerCurve = .continuous
+        keepButton.layer.shadowColor = ThemeManager.shared.successColor.cgColor
+        keepButton.layer.shadowOpacity = ThemeManager.shared.isDark ? 0.5 : 0.32
+        keepButton.layer.shadowRadius = 14
+        keepButton.layer.shadowOffset = CGSize(width: 0, height: 7)
+        keepGradient.startPoint = CGPoint(x: 0.5, y: 0)
+        keepGradient.endPoint = CGPoint(x: 0.5, y: 1)
+        keepGradient.colors = [
+            ThemeManager.shared.successColor.adjusted(by: 0.14).cgColor,
+            ThemeManager.shared.successColor.cgColor,
+            ThemeManager.shared.successColor.adjusted(by: -0.10).cgColor
+        ]
+        keepGradient.cornerRadius = 36
+        keepButton.layer.insertSublayer(keepGradient, at: 0)
         keepButton.setImage(UIImage(systemName: "checkmark", withConfiguration: config), for: .normal)
         keepButton.accessibilityLabel = L("Garder")
         keepButton.addAction(UIAction { [weak self] _ in self?.decide(keep: true) }, for: .touchUpInside)
 
         for (label, text) in [(undoLabel, L("Annuler")), (deleteLabel, L("Supprimer")), (keepLabel, L("Garder"))] {
             label.translatesAutoresizingMaskIntoConstraints = false
-            label.font = ThemeManager.roundedFont(size: 11, weight: .semibold)
+            label.font = ThemeManager.roundedScaledFont(size: 12, weight: .semibold, textStyle: .caption1)
+            label.adjustsFontForContentSizeCategory = true
             label.textColor = .secondaryLabel
             label.text = text
             label.textAlignment = .center
+            label.numberOfLines = 0
         }
+
+        addPressAnimation(to: undoButton)
+        addPressAnimation(to: deleteButton)
+        addPressAnimation(to: keepButton)
 
         let undoStack = UIStackView(arrangedSubviews: [undoButton, undoLabel])
         undoStack.axis = .vertical
         undoStack.alignment = .center
-        undoStack.spacing = 5
+        undoStack.spacing = 6
 
         let deleteStack = UIStackView(arrangedSubviews: [deleteButton, deleteLabel])
         deleteStack.axis = .vertical
         deleteStack.alignment = .center
-        deleteStack.spacing = 5
+        deleteStack.spacing = 6
 
         let keepStack = UIStackView(arrangedSubviews: [keepButton, keepLabel])
         keepStack.axis = .vertical
         keepStack.alignment = .center
-        keepStack.spacing = 5
+        keepStack.spacing = 6
 
         undoStack.translatesAutoresizingMaskIntoConstraints = false
         deleteStack.translatesAutoresizingMaskIntoConstraints = false
@@ -278,22 +379,24 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
         row.translatesAutoresizingMaskIntoConstraints = false
         row.axis = .horizontal
         row.alignment = .center
-        row.spacing = 26
+        row.spacing = 22
         view.addSubview(row)
 
         NSLayoutConstraint.activate([
-            undoButton.widthAnchor.constraint(equalToConstant: 50),
-            undoButton.heightAnchor.constraint(equalToConstant: 50),
-            deleteButton.widthAnchor.constraint(equalToConstant: 66),
-            deleteButton.heightAnchor.constraint(equalToConstant: 66),
-            keepButton.widthAnchor.constraint(equalToConstant: 66),
-            keepButton.heightAnchor.constraint(equalToConstant: 66),
+            undoButton.widthAnchor.constraint(equalToConstant: 54),
+            undoButton.heightAnchor.constraint(equalToConstant: 54),
+            deleteButton.widthAnchor.constraint(equalToConstant: 72),
+            deleteButton.heightAnchor.constraint(equalToConstant: 72),
+            keepButton.widthAnchor.constraint(equalToConstant: 72),
+            keepButton.heightAnchor.constraint(equalToConstant: 72),
 
             row.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             row.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -10),
-            undoButton.bottomAnchor.constraint(equalTo: undoLabel.topAnchor, constant: -5),
-            deleteButton.bottomAnchor.constraint(equalTo: deleteLabel.topAnchor, constant: -5),
-            keepButton.bottomAnchor.constraint(equalTo: keepLabel.topAnchor, constant: -5)
+            row.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 16),
+            row.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -16),
+            undoButton.bottomAnchor.constraint(equalTo: undoLabel.topAnchor, constant: -6),
+            deleteButton.bottomAnchor.constraint(equalTo: deleteLabel.topAnchor, constant: -6),
+            keepButton.bottomAnchor.constraint(equalTo: keepLabel.topAnchor, constant: -6)
         ])
     }
 
@@ -548,6 +651,10 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
 
     private func showSummary() {
         guard summaryOverlay == nil else { return }
+        if !didNotifyFinish {
+            didNotifyFinish = true
+            onFinish?()
+        }
         let keptCount = decisions.filter { $0.kept }.count
         let deletedCount = decisions.filter { !$0.kept }.count
         let overlay = SwipeSummaryOverlay(mode: mode,
@@ -582,11 +689,25 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
     // MARK: - Thème et notifications
 
     func applyTheme() {
+        glowView.applyTheme()
         progressFill.backgroundColor = ThemeManager.shared.accentColor
         listButton.backgroundColor = ThemeManager.shared.softAccentColor
         listButton.tintColor = ThemeManager.shared.accentColor
         undoButton.tintColor = ThemeManager.shared.accentColor
+        undoButton.backgroundColor = ThemeManager.shared.elevatedCardColor
+        undoButton.layer.borderColor = ThemeManager.shared.cardBorderColor.resolvedColor(with: traitCollection).cgColor
         progressTrack.backgroundColor = .tertiarySystemFill
+        deleteGradient.colors = [
+            ThemeManager.shared.destructiveColor.adjusted(by: 0.12).cgColor,
+            ThemeManager.shared.destructiveColor.cgColor,
+            ThemeManager.shared.destructiveColor.adjusted(by: -0.10).cgColor
+        ]
+        keepGradient.colors = [
+            ThemeManager.shared.successColor.adjusted(by: 0.14).cgColor,
+            ThemeManager.shared.successColor.cgColor,
+            ThemeManager.shared.successColor.adjusted(by: -0.10).cgColor
+        ]
+        layoutButtonGradients()
     }
 
     @objc private func handleStoreChange() {
@@ -696,10 +817,14 @@ private final class SwipeSummaryOverlay: UIView {
             let undoButton = UIButton(type: .system)
             undoButton.translatesAutoresizingMaskIntoConstraints = false
             undoButton.setTitle(L("Revenir au dernier élément"), for: .normal)
-            undoButton.titleLabel?.font = ThemeManager.roundedFont(size: 14, weight: .semibold)
+            undoButton.titleLabel?.font = ThemeManager.roundedScaledFont(size: 14, weight: .semibold, textStyle: .footnote)
+            undoButton.titleLabel?.numberOfLines = 0
+            undoButton.titleLabel?.textAlignment = .center
             undoButton.setTitleColor(ThemeManager.shared.accentColor, for: .normal)
+            undoButton.contentEdgeInsets = UIEdgeInsets(top: 8, left: 12, bottom: 8, right: 12)
             undoButton.addAction(UIAction { [weak self] _ in self?.onAction(.undo) }, for: .touchUpInside)
             stack.addArrangedSubview(undoButton)
+            constraints.append(undoButton.widthAnchor.constraint(equalTo: stack.widthAnchor))
         }
 
         constraints.append(stack.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -20))

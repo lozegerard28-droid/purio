@@ -24,26 +24,29 @@ final class PickerRow: UIControl {
     init(title: String, value: String) {
         super.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false
-        backgroundColor = ThemeManager.shared.cardColor
-        layer.cornerRadius = 14
+        backgroundColor = ThemeManager.shared.elevatedCardColor
+        layer.cornerRadius = 16
         layer.cornerCurve = .continuous
         layer.borderWidth = 0.7
 
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        titleLabel.font = ThemeManager.roundedFont(size: 15, weight: .semibold)
+        titleLabel.font = ThemeManager.roundedScaledFont(size: 15.5, weight: .semibold, textStyle: .subheadline)
+        titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.textColor = .label
         titleLabel.text = title
+        titleLabel.numberOfLines = 0
         titleLabel.setContentHuggingPriority(.required, for: .horizontal)
         titleLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
 
         valueLabel.translatesAutoresizingMaskIntoConstraints = false
         valueLabel.font = .preferredFont(forTextStyle: .subheadline)
+        valueLabel.adjustsFontForContentSizeCategory = true
         valueLabel.textColor = .secondaryLabel
         valueLabel.text = value
         valueLabel.textAlignment = .right
-        valueLabel.numberOfLines = 1
-        valueLabel.adjustsFontSizeToFitWidth = true
-        valueLabel.minimumScaleFactor = 0.75
+        valueLabel.numberOfLines = 0
+        valueLabel.lineBreakMode = .byWordWrapping
+        valueLabel.setContentCompressionResistancePriority(.required, for: .vertical)
 
         chevron.translatesAutoresizingMaskIntoConstraints = false
         chevron.tintColor = .tertiaryLabel
@@ -56,18 +59,25 @@ final class PickerRow: UIControl {
         addSubview(chevron)
 
         NSLayoutConstraint.activate([
-            heightAnchor.constraint(greaterThanOrEqualToConstant: 52),
-            titleLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 14),
+            heightAnchor.constraint(greaterThanOrEqualToConstant: 56),
+            titleLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
             titleLabel.centerYAnchor.constraint(equalTo: centerYAnchor),
+            titleLabel.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: 12),
+            titleLabel.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -12),
             valueLabel.leadingAnchor.constraint(greaterThanOrEqualTo: titleLabel.trailingAnchor, constant: 10),
             valueLabel.trailingAnchor.constraint(equalTo: chevron.leadingAnchor, constant: -8),
             valueLabel.centerYAnchor.constraint(equalTo: centerYAnchor),
-            chevron.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -14),
-            chevron.centerYAnchor.constraint(equalTo: centerYAnchor)
+            valueLabel.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: 10),
+            valueLabel.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -10),
+            chevron.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
+            chevron.centerYAnchor.constraint(equalTo: centerYAnchor),
+            chevron.widthAnchor.constraint(equalToConstant: 10)
         ])
 
         isAccessibilityElement = true
         accessibilityTraits = .button
+        accessibilityLabel = title
+        accessibilityValue = value
         refreshStyle()
     }
 
@@ -75,11 +85,10 @@ final class PickerRow: UIControl {
 
     func setValue(_ text: String) {
         valueLabel.text = text
-        accessibilityLabel = titleLabel.text
         accessibilityValue = text
     }
 
-    private func refreshStyle() {
+    func refreshStyle() {
         let accent = ThemeManager.shared.accentColor
         layer.borderWidth = isActive ? 1.6 : 0.7
         layer.borderColor = (isActive ? accent : ThemeManager.shared.cardBorderColor).resolvedColor(with: traitCollection).cgColor
@@ -87,7 +96,7 @@ final class PickerRow: UIControl {
     }
 
     override var isHighlighted: Bool {
-        didSet { alpha = isHighlighted ? 0.8 : 1.0 }
+        didSet { alpha = isHighlighted ? 0.75 : 1.0 }
     }
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
@@ -103,7 +112,7 @@ final class MonthPickerViewController: UIViewController, UITableViewDataSource, 
     private let months: [PhotoAnalyzer.MonthInfo]
     private let selectedKey: Int?
     private let onSelect: (PhotoAnalyzer.MonthInfo) -> Void
-    private let tableView = UITableView(frame: .zero, style: .insetGrouped)
+    private let tableView = UITableView(frame: .zero, style: .plain)
     private let titleLabel = UILabel()
     private let closeButton = UIButton(type: .system)
 
@@ -116,7 +125,7 @@ final class MonthPickerViewController: UIViewController, UITableViewDataSource, 
         if let sheet = sheetPresentationController {
             sheet.detents = [.large()]
             sheet.prefersGrabberVisible = true
-            sheet.preferredCornerRadius = 24
+            sheet.preferredCornerRadius = 28
         }
     }
 
@@ -127,16 +136,17 @@ final class MonthPickerViewController: UIViewController, UITableViewDataSource, 
         view.backgroundColor = ThemeManager.shared.backgroundColor
 
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        titleLabel.font = ThemeManager.roundedFont(size: 22, weight: .bold)
+        titleLabel.font = ThemeManager.roundedScaledFont(size: 24, weight: .bold, textStyle: .title2)
+        titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.textColor = .label
         titleLabel.text = L("Choisir un mois")
-        titleLabel.adjustsFontSizeToFitWidth = true
-        titleLabel.minimumScaleFactor = 0.7
+        titleLabel.numberOfLines = 0
         view.addSubview(titleLabel)
 
         closeButton.translatesAutoresizingMaskIntoConstraints = false
-        closeButton.backgroundColor = .tertiarySystemFill
-        closeButton.layer.cornerRadius = 16
+        closeButton.backgroundColor = ThemeManager.shared.fillColor
+        closeButton.layer.cornerRadius = 18
+        closeButton.layer.cornerCurve = .continuous
         closeButton.tintColor = .secondaryLabel
         closeButton.setImage(UIImage(systemName: "xmark",
                                      withConfiguration: UIImage.SymbolConfiguration(pointSize: 12, weight: .bold)),
@@ -147,23 +157,25 @@ final class MonthPickerViewController: UIViewController, UITableViewDataSource, 
 
         tableView.translatesAutoresizingMaskIntoConstraints = false
         tableView.backgroundColor = .clear
+        tableView.separatorStyle = .none
         tableView.dataSource = self
         tableView.delegate = self
-        tableView.separatorStyle = .none
-        tableView.contentInset.bottom = 20
+        tableView.rowHeight = 76
+        tableView.contentInset = UIEdgeInsets(top: 6, left: 0, bottom: 24, right: 0)
+        tableView.register(MonthPickerCell.self, forCellReuseIdentifier: MonthPickerCell.reuseIdentifier)
         view.addSubview(tableView)
 
         NSLayoutConstraint.activate([
-            titleLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 16),
+            titleLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 18),
             titleLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             titleLabel.trailingAnchor.constraint(lessThanOrEqualTo: closeButton.leadingAnchor, constant: -12),
 
             closeButton.centerYAnchor.constraint(equalTo: titleLabel.centerYAnchor),
             closeButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
-            closeButton.widthAnchor.constraint(equalToConstant: 32),
-            closeButton.heightAnchor.constraint(equalToConstant: 32),
+            closeButton.widthAnchor.constraint(equalToConstant: 36),
+            closeButton.heightAnchor.constraint(equalToConstant: 36),
 
-            tableView.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 8),
+            tableView.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 10),
             tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
@@ -176,27 +188,12 @@ final class MonthPickerViewController: UIViewController, UITableViewDataSource, 
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let month = months[indexPath.row]
-        let cell = UITableViewCell(style: .default, reuseIdentifier: nil)
-        cell.backgroundColor = ThemeManager.shared.cardColor
-        cell.selectionStyle = .default
-        var content = UIListContentConfiguration.subtitleCell()
+        let cell = tableView.dequeueReusableCell(withIdentifier: MonthPickerCell.reuseIdentifier, for: indexPath) as! MonthPickerCell
         let raw = Localizer.shared.monthYearText(year: month.year, month: month.month)
-        content.text = String(raw.prefix(1)).uppercased() + String(raw.dropFirst())
+        let title = String(raw.prefix(1)).uppercased() + String(raw.dropFirst())
         let bytes = ByteCountFormatter.string(fromByteCount: month.bytes, countStyle: .file)
-        content.secondaryText = "\(LCount("%d élément", "%d éléments", month.count)) · \(bytes)"
-        content.textProperties.font = ThemeManager.roundedFont(size: 16, weight: .semibold)
-        content.textProperties.color = .label
-        content.secondaryTextProperties.font = .preferredFont(forTextStyle: .footnote)
-        content.secondaryTextProperties.color = .secondaryLabel
-        cell.contentConfiguration = content
-        if month.key == selectedKey {
-            let check = UIImageView(image: UIImage(systemName: "checkmark.circle.fill",
-                                                   withConfiguration: UIImage.SymbolConfiguration(pointSize: 20, weight: .semibold)))
-            check.tintColor = ThemeManager.shared.accentColor
-            cell.accessoryView = check
-        } else {
-            cell.accessoryView = nil
-        }
+        let detail = "\(LCount("%d élément", "%d éléments", month.count)) · \(bytes)"
+        cell.configure(title: title, detail: detail, selected: month.key == selectedKey)
         return cell
     }
 
@@ -207,6 +204,90 @@ final class MonthPickerViewController: UIViewController, UITableViewDataSource, 
         dismiss(animated: true) { [onSelect] in
             onSelect(month)
         }
+    }
+}
+
+// MARK: - Cellule de mois
+
+private final class MonthPickerCell: UITableViewCell {
+
+    static let reuseIdentifier = "MonthPickerCell"
+
+    private let card = UIView()
+    private let titleLabel = UILabel()
+    private let detailLabel = UILabel()
+    private let check = UIImageView()
+
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+        backgroundColor = .clear
+        contentView.backgroundColor = .clear
+        selectionStyle = .none
+
+        card.translatesAutoresizingMaskIntoConstraints = false
+        card.backgroundColor = ThemeManager.shared.elevatedCardColor
+        card.layer.cornerRadius = 18
+        card.layer.cornerCurve = .continuous
+        card.layer.borderWidth = 0.7
+        card.layer.borderColor = ThemeManager.shared.cardBorderColor.resolvedColor(with: traitCollection).cgColor
+        contentView.addSubview(card)
+
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        titleLabel.font = ThemeManager.roundedScaledFont(size: 16, weight: .semibold, textStyle: .headline)
+        titleLabel.adjustsFontForContentSizeCategory = true
+        titleLabel.textColor = .label
+        titleLabel.numberOfLines = 0
+
+        detailLabel.translatesAutoresizingMaskIntoConstraints = false
+        detailLabel.font = .preferredFont(forTextStyle: .footnote)
+        detailLabel.adjustsFontForContentSizeCategory = true
+        detailLabel.textColor = .secondaryLabel
+        detailLabel.numberOfLines = 0
+
+        let textStack = UIStackView(arrangedSubviews: [titleLabel, detailLabel])
+        textStack.translatesAutoresizingMaskIntoConstraints = false
+        textStack.axis = .vertical
+        textStack.spacing = 2
+
+        check.translatesAutoresizingMaskIntoConstraints = false
+        check.image = UIImage(systemName: "checkmark.circle.fill",
+                              withConfiguration: UIImage.SymbolConfiguration(pointSize: 21, weight: .semibold))
+        check.contentMode = .center
+        check.setContentHuggingPriority(.required, for: .horizontal)
+        check.setContentCompressionResistancePriority(.required, for: .horizontal)
+
+        card.addSubview(textStack)
+        card.addSubview(check)
+        NSLayoutConstraint.activate([
+            card.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 4),
+            card.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -4),
+            card.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
+            card.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
+
+            textStack.topAnchor.constraint(equalTo: card.topAnchor, constant: 12),
+            textStack.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -12),
+            textStack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 16),
+            textStack.trailingAnchor.constraint(lessThanOrEqualTo: check.leadingAnchor, constant: -10),
+
+            check.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -14),
+            check.centerYAnchor.constraint(equalTo: card.centerYAnchor),
+            check.widthAnchor.constraint(equalToConstant: 26)
+        ])
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    func configure(title: String, detail: String, selected: Bool) {
+        titleLabel.text = title
+        detailLabel.text = detail
+        let accent = ThemeManager.shared.accentColor
+        check.isHidden = !selected
+        check.tintColor = accent
+        card.layer.borderColor = (selected ? accent : ThemeManager.shared.cardBorderColor).resolvedColor(with: traitCollection).cgColor
+        card.layer.borderWidth = selected ? 1.5 : 0.7
+        card.backgroundColor = selected ? ThemeManager.shared.softAccentColor : ThemeManager.shared.elevatedCardColor
+        accessibilityTraits = selected ? [.button, .selected] : .button
+        accessibilityLabel = "\(title), \(detail)"
     }
 }
 
@@ -228,8 +309,9 @@ final class DayMonthPickerViewController: UIViewController, UIPickerViewDataSour
     private let titleLabel = UILabel()
     private let closeButton = UIButton(type: .system)
     private let rowsStack = UIStackView()
+    private let pickerCard = CardView(radius: 22)
     private let pickerView = UIPickerView()
-    private let validateButton = ActionButton(style: .primary, title: L("Valider"), height: 50)
+    private let validateButton = ActionButton(style: .primary, title: L("Valider"), height: 52)
     private var startRow: PickerRow?
     private var endRow: PickerRow?
 
@@ -243,7 +325,7 @@ final class DayMonthPickerViewController: UIViewController, UIPickerViewDataSour
         if let sheet = sheetPresentationController {
             sheet.detents = [.large()]
             sheet.prefersGrabberVisible = true
-            sheet.preferredCornerRadius = 24
+            sheet.preferredCornerRadius = 28
         }
     }
 
@@ -265,16 +347,17 @@ final class DayMonthPickerViewController: UIViewController, UIPickerViewDataSour
         view.backgroundColor = ThemeManager.shared.backgroundColor
 
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        titleLabel.font = ThemeManager.roundedFont(size: 22, weight: .bold)
+        titleLabel.font = ThemeManager.roundedScaledFont(size: 24, weight: .bold, textStyle: .title2)
+        titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.textColor = .label
         titleLabel.text = mode == .single ? L("Choisir un jour") : L("Choisir une plage")
-        titleLabel.adjustsFontSizeToFitWidth = true
-        titleLabel.minimumScaleFactor = 0.7
+        titleLabel.numberOfLines = 0
         view.addSubview(titleLabel)
 
         closeButton.translatesAutoresizingMaskIntoConstraints = false
-        closeButton.backgroundColor = .tertiarySystemFill
-        closeButton.layer.cornerRadius = 16
+        closeButton.backgroundColor = ThemeManager.shared.fillColor
+        closeButton.layer.cornerRadius = 18
+        closeButton.layer.cornerCurve = .continuous
         closeButton.tintColor = .secondaryLabel
         closeButton.setImage(UIImage(systemName: "xmark",
                                      withConfiguration: UIImage.SymbolConfiguration(pointSize: 12, weight: .bold)),
@@ -285,7 +368,7 @@ final class DayMonthPickerViewController: UIViewController, UIPickerViewDataSour
 
         rowsStack.translatesAutoresizingMaskIntoConstraints = false
         rowsStack.axis = .vertical
-        rowsStack.spacing = 8
+        rowsStack.spacing = 10
         view.addSubview(rowsStack)
 
         if mode == .single {
@@ -317,9 +400,9 @@ final class DayMonthPickerViewController: UIViewController, UIPickerViewDataSour
         pickerView.translatesAutoresizingMaskIntoConstraints = false
         pickerView.dataSource = self
         pickerView.delegate = self
-        view.addSubview(pickerView)
+        pickerCard.addSubview(pickerView)
+        view.addSubview(pickerCard)
 
-        view.addSubview(validateButton)
         validateButton.addAction(UIAction { [weak self] _ in
             guard let self = self else { return }
             ThemeManager.shared.selectionHaptic()
@@ -329,18 +412,19 @@ final class DayMonthPickerViewController: UIViewController, UIPickerViewDataSour
                 self.onPick(pickedStart, pickedEnd)
             }
         }, for: .touchUpInside)
+        view.addSubview(validateButton)
 
         NSLayoutConstraint.activate([
-            titleLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 16),
+            titleLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 18),
             titleLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             titleLabel.trailingAnchor.constraint(lessThanOrEqualTo: closeButton.leadingAnchor, constant: -12),
 
             closeButton.centerYAnchor.constraint(equalTo: titleLabel.centerYAnchor),
             closeButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
-            closeButton.widthAnchor.constraint(equalToConstant: 32),
-            closeButton.heightAnchor.constraint(equalToConstant: 32),
+            closeButton.widthAnchor.constraint(equalToConstant: 36),
+            closeButton.heightAnchor.constraint(equalToConstant: 36),
 
-            rowsStack.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 14),
+            rowsStack.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 16),
             rowsStack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             rowsStack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
 
@@ -348,12 +432,17 @@ final class DayMonthPickerViewController: UIViewController, UIPickerViewDataSour
             hint.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 24),
             hint.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -24),
 
-            pickerView.topAnchor.constraint(equalTo: hint.bottomAnchor, constant: 4),
-            pickerView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 12),
-            pickerView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -12),
-            pickerView.heightAnchor.constraint(equalToConstant: 190),
+            pickerCard.topAnchor.constraint(equalTo: hint.bottomAnchor, constant: 8),
+            pickerCard.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            pickerCard.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            pickerCard.heightAnchor.constraint(equalToConstant: 196),
 
-            validateButton.topAnchor.constraint(equalTo: pickerView.bottomAnchor, constant: 8),
+            pickerView.topAnchor.constraint(equalTo: pickerCard.topAnchor, constant: 4),
+            pickerView.bottomAnchor.constraint(equalTo: pickerCard.bottomAnchor, constant: -4),
+            pickerView.leadingAnchor.constraint(equalTo: pickerCard.leadingAnchor, constant: 8),
+            pickerView.trailingAnchor.constraint(equalTo: pickerCard.trailingAnchor, constant: -8),
+
+            validateButton.topAnchor.constraint(equalTo: pickerCard.bottomAnchor, constant: 14),
             validateButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
             validateButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
             validateButton.bottomAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -12)

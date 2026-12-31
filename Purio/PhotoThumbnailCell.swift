@@ -35,7 +35,7 @@ final class PhotoThumbnailCell: UICollectionViewCell {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        contentView.layer.cornerRadius = 12
+        contentView.layer.cornerRadius = 16
         contentView.layer.cornerCurve = .continuous
         contentView.clipsToBounds = true
         contentView.backgroundColor = .tertiarySystemFill
@@ -61,15 +61,20 @@ final class PhotoThumbnailCell: UICollectionViewCell {
         contentView.addSubview(bottomOverlay)
 
         for label in [sizeLabel, durationLabel] {
-            label.font = ThemeManager.roundedFont(size: 10, weight: .semibold)
+            label.font = ThemeManager.roundedFont(size: 10.5, weight: .semibold)
             label.textColor = .white
             label.textAlignment = .center
+            label.layer.shadowColor = UIColor.black.cgColor
+            label.layer.shadowOpacity = 0.7
+            label.layer.shadowRadius = 2
+            label.layer.shadowOffset = CGSize(width: 0, height: 1)
         }
         bottomOverlay.addSubview(sizeLabel)
         bottomOverlay.addSubview(durationLabel)
 
-        kindBadge.backgroundColor = UIColor.black.withAlphaComponent(0.5)
-        kindBadge.layer.cornerRadius = 11
+        kindBadge.backgroundColor = UIColor.black.withAlphaComponent(0.46)
+        kindBadge.layer.cornerRadius = 8
+        kindBadge.layer.cornerCurve = .continuous
         kindBadge.isUserInteractionEnabled = false
         kindIcon.tintColor = .white
         kindIcon.contentMode = .center
@@ -210,10 +215,10 @@ final class PhotoThumbnailCell: UICollectionViewCell {
         sizeLabel.frame = CGRect(x: 6, y: bottomOverlay.bounds.height - sizeHeight - 3, width: sizeLabel.bounds.width, height: sizeHeight)
         durationLabel.frame = CGRect(x: bottomOverlay.bounds.width - durationWidth - 6, y: bottomOverlay.bounds.height - sizeHeight - 3, width: durationWidth, height: sizeHeight)
 
-        kindBadge.frame = CGRect(x: 6, y: 6, width: 22, height: 22)
-        kindIcon.frame = CGRect(x: 0, y: 0, width: 22, height: 22)
-        selectionCircle.frame = CGRect(x: width - 30, y: 6, width: 24, height: 24)
-        selectionCheck.frame = CGRect(x: 0, y: 0, width: 24, height: 24)
-        removeButton.frame = CGRect(x: width - 32, y: 6, width: 26, height: 26)
+        kindBadge.frame = CGRect(x: 7, y: 7, width: 24, height: 24)
+        kindIcon.frame = CGRect(x: 0, y: 0, width: 24, height: 24)
+        selectionCircle.frame = CGRect(x: width - 33, y: 7, width: 26, height: 26)
+        selectionCheck.frame = CGRect(x: 0, y: 0, width: 26, height: 26)
+        removeButton.frame = CGRect(x: width - 35, y: 7, width: 28, height: 28)
     }
 }

@@ -14,7 +14,7 @@ final class DeleteListViewController: UIViewController, ThemeRefreshable,
 
     private var items: [MediaItem] = []
 
-    private let summaryCard = CardView(radius: 20)
+    private let summaryCard = CardView(radius: 24)
     private let summaryBadge = IconBadgeView(symbol: "trash.fill", tint: .systemRed, size: 44)
     private let countLabel = UILabel()
     private let sizeLabel = UILabel()
@@ -25,9 +25,9 @@ final class DeleteListViewController: UIViewController, ThemeRefreshable,
 
     override init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
         let layout = UICollectionViewFlowLayout()
-        layout.minimumInteritemSpacing = 6
-        layout.minimumLineSpacing = 6
-        layout.sectionInset = UIEdgeInsets(top: 8, left: 16, bottom: 16, right: 16)
+        layout.minimumInteritemSpacing = 8
+        layout.minimumLineSpacing = 8
+        layout.sectionInset = UIEdgeInsets(top: 10, left: 16, bottom: 16, right: 16)
         self.collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
         self.deleteButton = ActionButton(style: .destructive, title: L("Supprimer"), symbol: "trash.fill", height: 50)
         self.emptyView = EmptyStateView(symbol: "trash",
@@ -129,12 +129,12 @@ final class DeleteListViewController: UIViewController, ThemeRefreshable,
         view.addSubview(collectionView)
 
         bottomBar.translatesAutoresizingMaskIntoConstraints = false
-        bottomBar.backgroundColor = ThemeManager.shared.cardColor
+        bottomBar.backgroundColor = ThemeManager.shared.elevatedCardColor
         view.addSubview(bottomBar)
 
         let hairline = UIView()
         hairline.translatesAutoresizingMaskIntoConstraints = false
-        hairline.backgroundColor = UIColor.separator.withAlphaComponent(0.35)
+        hairline.backgroundColor = UIColor.separator.withAlphaComponent(0.28)
         bottomBar.addSubview(hairline)
 
         bottomBar.addSubview(deleteButton)
@@ -227,7 +227,7 @@ final class DeleteListViewController: UIViewController, ThemeRefreshable,
         guard width > 0 else { return CGSize(width: 100, height: 100) }
         let columns: CGFloat = width > 600 ? 5 : 3
         let inset: CGFloat = 16
-        let spacing: CGFloat = 6
+        let spacing: CGFloat = 8
         let side = floor((width - inset * 2 - spacing * (columns - 1)) / columns)
         return CGSize(width: side, height: side)
     }
@@ -310,6 +310,8 @@ final class DeleteListViewController: UIViewController, ThemeRefreshable,
     func applyTheme() {
         deleteButton.applyStyle()
         summaryBadge.setTint(.systemRed)
+        bottomBar.backgroundColor = ThemeManager.shared.elevatedCardColor
+        emptyView.applyTheme()
         configureNavigationBar()
     }
 

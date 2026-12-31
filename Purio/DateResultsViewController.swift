@@ -21,7 +21,10 @@ final class DateResultsViewController: UIViewController, ThemeRefreshable,
     private let heading: String
     private let sections: [YearSection]
 
-    private let summaryLabel = UILabel()
+    private let summaryCard = CardView(radius: 20)
+    private let summaryBadge = IconBadgeView(symbol: "calendar", tint: ThemeManager.shared.accentColor, size: 44)
+    private let summaryTitle = UILabel()
+    private let summaryDetail = UILabel()
     private let collectionView: UICollectionView
     private let bottomBar = UIView()
     private let swipeButton: ActionButton
@@ -48,11 +51,11 @@ final class DateResultsViewController: UIViewController, ThemeRefreshable,
         }
 
         let layout = UICollectionViewFlowLayout()
-        layout.minimumInteritemSpacing = 6
-        layout.minimumLineSpacing = 6
-        layout.sectionInset = UIEdgeInsets(top: 8, left: 16, bottom: 16, right: 16)
+        layout.minimumInteritemSpacing = 8
+        layout.minimumLineSpacing = 8
+        layout.sectionInset = UIEdgeInsets(top: 10, left: 16, bottom: 16, right: 16)
         self.collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
-        self.swipeButton = ActionButton(style: .primary, title: L("Balayer"), symbol: "hand.draw.fill", height: 50)
+        self.swipeButton = ActionButton(style: .primary, title: L("Balayer"), symbol: "hand.draw.fill", height: 52)
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -86,13 +89,33 @@ final class DateResultsViewController: UIViewController, ThemeRefreshable,
     }
 
     private func setupLayout() {
-        summaryLabel.translatesAutoresizingMaskIntoConstraints = false
-        summaryLabel.font = .preferredFont(forTextStyle: .footnote)
-        summaryLabel.textColor = .secondaryLabel
-        summaryLabel.numberOfLines = 0
         let totalBytes = items.reduce(Int64(0)) { $0 + $1.fileSize }
-        summaryLabel.text = "\(LCount("%d élément", "%d éléments", items.count)) · \(heading) · \(ByteCountFormatter.string(fromByteCount: totalBytes, countStyle: .file))"
-        view.addSubview(summaryLabel)
+
+        summaryTitle.translatesAutoresizingMaskIntoConstraints = false
+        summaryTitle.font = ThemeManager.roundedScaledFont(size: 18, weight: .bold, textStyle: .headline)
+        summaryTitle.adjustsFontForContentSizeCategory = true
+        summaryTitle.textColor = .label
+        summaryTitle.numberOfLines = 0
+        summaryTitle.text = LCount("%d élément trouvé", "%d éléments trouvés", items.count)
+
+        summaryDetail.translatesAutoresizingMaskIntoConstraints = false
+        summaryDetail.font = .preferredFont(forTextStyle: .footnote)
+        summaryDetail.textColor = .secondaryLabel
+        summaryDetail.numberOfLines = 0
+        summaryDetail.text = "\(heading) · \(ByteCountFormatter.string(fromByteCount: totalBytes, countStyle: .file))"
+
+        let textStack = UIStackView(arrangedSubviews: [summaryTitle, summaryDetail])
+        textStack.translatesAutoresizingMaskIntoConstraints = false
+        textStack.axis = .vertical
+        textStack.spacing = 2
+
+        let row = UIStackView(arrangedSubviews: [summaryBadge, textStack])
+        row.translatesAutoresizingMaskIntoConstraints = false
+        row.axis = .horizontal
+        row.alignment = .center
+        row.spacing = 12
+        summaryCard.addSubview(row)
+        view.addSubview(summaryCard)
 
         collectionView.translatesAutoresizingMaskIntoConstraints = false
         collectionView.backgroundColor = .clear
@@ -106,22 +129,27 @@ final class DateResultsViewController: UIViewController, ThemeRefreshable,
         view.addSubview(collectionView)
 
         bottomBar.translatesAutoresizingMaskIntoConstraints = false
-        bottomBar.backgroundColor = ThemeManager.shared.cardColor
+        bottomBar.backgroundColor = ThemeManager.shared.elevatedCardColor
         view.addSubview(bottomBar)
         let hairline = UIView()
         hairline.translatesAutoresizingMaskIntoConstraints = false
-        hairline.backgroundColor = UIColor.separator.withAlphaComponent(0.35)
+        hairline.backgroundColor = UIColor.separator.withAlphaComponent(0.28)
         bottomBar.addSubview(hairline)
         bottomBar.addSubview(swipeButton)
         swipeButton.setTitleText(LF("Balayer (%d)", items.count))
         swipeButton.addAction(UIAction { [weak self] _ in self?.swipeTapped() }, for: .touchUpInside)
 
         NSLayoutConstraint.activate([
-            summaryLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),
-            summaryLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            summaryLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            summaryCard.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),
+            summaryCard.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            summaryCard.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
 
-            collectionView.topAnchor.constraint(equalTo: summaryLabel.bottomAnchor, constant: 4),
+            row.topAnchor.constraint(equalTo: summaryCard.topAnchor, constant: 14),
+            row.bottomAnchor.constraint(equalTo: summaryCard.bottomAnchor, constant: -14),
+            row.leadingAnchor.constraint(equalTo: summaryCard.leadingAnchor, constant: 14),
+            row.trailingAnchor.constraint(equalTo: summaryCard.trailingAnchor, constant: -14),
+
+            collectionView.topAnchor.constraint(equalTo: summaryCard.bottomAnchor, constant: 2),
             collectionView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             collectionView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             collectionView.bottomAnchor.constraint(equalTo: bottomBar.topAnchor),
@@ -176,14 +204,14 @@ final class DateResultsViewController: UIViewController, ThemeRefreshable,
         guard width > 0 else { return CGSize(width: 100, height: 100) }
         let columns: CGFloat = width > 600 ? 5 : 3
         let inset: CGFloat = 16
-        let spacing: CGFloat = 6
+        let spacing: CGFloat = 8
         let side = floor((width - inset * 2 - spacing * (columns - 1)) / columns)
         return CGSize(width: side, height: side)
     }
 
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout,
                         referenceSizeForHeaderInSection section: Int) -> CGSize {
-        CGSize(width: collectionView.bounds.width, height: 34)
+        CGSize(width: collectionView.bounds.width, height: 38)
     }
 
     // MARK: - Actions
@@ -198,6 +226,8 @@ final class DateResultsViewController: UIViewController, ThemeRefreshable,
 
     func applyTheme() {
         swipeButton.applyStyle()
+        summaryBadge.setTint(ThemeManager.shared.accentColor)
+        bottomBar.backgroundColor = ThemeManager.shared.elevatedCardColor
     }
 
     @objc private func handleSettingsChange() {
@@ -216,16 +246,16 @@ private final class DateSectionHeaderView: UICollectionReusableView {
         super.init(frame: frame)
         backgroundColor = .clear
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        titleLabel.font = ThemeManager.roundedFont(size: 14, weight: .bold)
+        titleLabel.font = ThemeManager.roundedScaledFont(size: 15, weight: .bold, textStyle: .headline)
+        titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.textColor = .label
-        titleLabel.numberOfLines = 1
-        titleLabel.adjustsFontSizeToFitWidth = true
-        titleLabel.minimumScaleFactor = 0.7
+        titleLabel.numberOfLines = 0
         addSubview(titleLabel)
         NSLayoutConstraint.activate([
             titleLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 20),
             titleLabel.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -20),
-            titleLabel.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -6)
+            titleLabel.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -6),
+            titleLabel.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: 4)
         ])
     }
 

@@ -13,6 +13,7 @@ extension Notification.Name {
     static let libraryDidChange = Notification.Name("purio.libraryDidChange")
     static let libraryStoreDidChange = Notification.Name("purio.libraryStoreDidChange")
     static let openDeleteListRequested = Notification.Name("purio.openDeleteListRequested")
+    static let dailyTriageDidChange = Notification.Name("purio.dailyTriageDidChange")
 }
 
 final class AppSettings {
@@ -61,13 +62,20 @@ final class AppSettings {
         static let hapticsEnabled = "purio.hapticsEnabled"
         static let onboardingDone = "purio.onboardingDone"
         static let launchCount = "purio.launchCount"
+        static let dailyReminderEnabled = "purio.dailyReminderEnabled"
+        static let dailyReminderHour = "purio.dailyReminderHour"
+        static let dailyReminderMinute = "purio.dailyReminderMinute"
+        static let dailyTriageLastDone = "purio.dailyTriageLastDone"
     }
 
     private init() {
         defaults.register(defaults: [
             Keys.accentChoice: AccentChoice.sky.rawValue,
             Keys.hapticsEnabled: true,
-            Keys.onboardingDone: false
+            Keys.onboardingDone: false,
+            Keys.dailyReminderEnabled: false,
+            Keys.dailyReminderHour: 11,
+            Keys.dailyReminderMinute: 0
         ])
     }
 
@@ -103,5 +111,77 @@ final class AppSettings {
     var hasCompletedOnboarding: Bool {
         get { defaults.bool(forKey: Keys.onboardingDone) }
         set { defaults.set(newValue, forKey: Keys.onboardingDone) }
+    }
+
+    // MARK: - Rappel quotidien et tri du jour
+
+    /// Rappel quotidien activé (notification locale à l'heure choisie, 11:00 par défaut).
+    var dailyReminderEnabled: Bool {
+        get { defaults.bool(forKey: Keys.dailyReminderEnabled) }
+        set {
+            defaults.set(newValue, forKey: Keys.dailyReminderEnabled)
+            notifyChanged()
+        }
+    }
+
+    /// Heure du rappel (0 à 23).
+    var dailyReminderHour: Int {
+        get {
+            if defaults.object(forKey: Keys.dailyReminderHour) == nil { return 11 }
+            return min(max(defaults.integer(forKey: Keys.dailyReminderHour), 0), 23)
+        }
+        set {
+            defaults.set(min(max(newValue, 0), 23), forKey: Keys.dailyReminderHour)
+            notifyChanged()
+        }
+    }
+
+    /// Minute du rappel (0 à 59).
+    var dailyReminderMinute: Int {
+        get { min(max(defaults.integer(forKey: Keys.dailyReminderMinute), 0), 59) }
+        set {
+            defaults.set(min(max(newValue, 0), 59), forKey: Keys.dailyReminderMinute)
+            notifyChanged()
+        }
+    }
+
+    /// Heure du rappel formatée selon la locale (par exemple « 11:00 »).
+    var dailyReminderTimeText: String {
+        var comps = DateComponents()
+        comps.hour = dailyReminderHour
+        comps.minute = dailyReminderMinute
+        let date = Calendar.current.date(from: comps) ?? Date()
+        let formatter = DateFormatter()
+        formatter.locale = Locale.current
+        formatter.dateStyle = .none
+        formatter.timeStyle = .short
+        return formatter.string(from: date)
+    }
+
+    /// Clé du jour courant (année-mois-jour, calendrier local).
+    var todayKey: String {
+        let comps = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+        return String(format: "%04d-%02d-%02d", comps.year ?? 0, comps.month ?? 0, comps.day ?? 0)
+    }
+
+    /// Le tri du jour (même jour, années précédentes) a-t-il été fait aujourd'hui ?
+    var hasTriagedToday: Bool {
+        defaults.string(forKey: Keys.dailyTriageLastDone) == todayKey
+    }
+
+    /// Marque le tri du jour comme fait pour aujourd'hui.
+    func markTriagedToday() {
+        defaults.set(todayKey, forKey: Keys.dailyTriageLastDone)
+        DispatchQueue.main.async {
+            NotificationCenter.default.post(name: .dailyTriageDidChange, object: nil)
+        }
+    }
+
+    /// Réinitialise l'état du tri du jour (utilisé par « Réinitialiser les choix »).
+    func resetDailyTriageState() {
+        defaults.removeObject(forKey: Keys.dailyTriageLastDone)
+        DispatchQueue.main.async {
+            NotificationCenter.default.post(name: .dailyTriageDidChange, object: nil)
+        }
     }
 }

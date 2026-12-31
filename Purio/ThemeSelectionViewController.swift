@@ -24,7 +24,7 @@ final class ThemeSelectionViewController: UIViewController {
         if let sheet = sheetPresentationController {
             sheet.detents = [.large()]
             sheet.prefersGrabberVisible = true
-            sheet.preferredCornerRadius = 24
+            sheet.preferredCornerRadius = 28
         }
         setupLayout()
         refreshSelection()
@@ -50,14 +50,17 @@ final class ThemeSelectionViewController: UIViewController {
         scrollView.addSubview(contentStack)
 
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        titleLabel.font = ThemeManager.roundedFont(size: 24, weight: .bold)
+        titleLabel.font = ThemeManager.roundedScaledFont(size: 28, weight: .bold, textStyle: .title1)
+        titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.textColor = .label
         titleLabel.text = L("Apparence")
+        titleLabel.numberOfLines = 0
         view.addSubview(titleLabel)
 
         closeButton.translatesAutoresizingMaskIntoConstraints = false
-        closeButton.backgroundColor = .tertiarySystemFill
-        closeButton.layer.cornerRadius = 16
+        closeButton.backgroundColor = ThemeManager.shared.fillColor
+        closeButton.layer.cornerRadius = 18
+        closeButton.layer.cornerCurve = .continuous
         closeButton.tintColor = .secondaryLabel
         closeButton.setImage(UIImage(systemName: "xmark",
                                      withConfiguration: UIImage.SymbolConfiguration(pointSize: 12, weight: .bold)),
@@ -80,10 +83,10 @@ final class ThemeSelectionViewController: UIViewController {
 
             closeButton.centerYAnchor.constraint(equalTo: titleLabel.centerYAnchor),
             closeButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
-            closeButton.widthAnchor.constraint(equalToConstant: 32),
-            closeButton.heightAnchor.constraint(equalToConstant: 32),
+            closeButton.widthAnchor.constraint(equalToConstant: 36),
+            closeButton.heightAnchor.constraint(equalToConstant: 36),
 
-            contentStack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 66),
+            contentStack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 78),
             contentStack.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -28),
             contentStack.leadingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.leadingAnchor, constant: 20),
             contentStack.trailingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.trailingAnchor, constant: -20)
@@ -182,8 +185,8 @@ private final class ThemeOptionCard: UIControl {
         self.mode = mode
         super.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false
-        backgroundColor = ThemeManager.shared.cardColor
-        layer.cornerRadius = 16
+        backgroundColor = ThemeManager.shared.elevatedCardColor
+        layer.cornerRadius = 20
         layer.cornerCurve = .continuous
         layer.borderWidth = 0.7
 
@@ -237,15 +240,18 @@ private final class ThemeOptionCard: UIControl {
         ])
 
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        titleLabel.font = ThemeManager.roundedFont(size: 16, weight: .semibold)
+        titleLabel.font = ThemeManager.roundedScaledFont(size: 16, weight: .semibold, textStyle: .headline)
+        titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.textColor = .label
         titleLabel.text = mode.label
+        titleLabel.numberOfLines = 0
 
         subtitleLabel.translatesAutoresizingMaskIntoConstraints = false
         subtitleLabel.font = .preferredFont(forTextStyle: .caption1)
+        subtitleLabel.adjustsFontForContentSizeCategory = true
         subtitleLabel.textColor = .secondaryLabel
         subtitleLabel.text = mode.detail
-        subtitleLabel.numberOfLines = 2
+        subtitleLabel.numberOfLines = 0
 
         radio.translatesAutoresizingMaskIntoConstraints = false
         radio.layer.cornerRadius = 11
@@ -266,7 +272,7 @@ private final class ThemeOptionCard: UIControl {
         addSubview(radio)
 
         NSLayoutConstraint.activate([
-            heightAnchor.constraint(equalToConstant: 66),
+            heightAnchor.constraint(greaterThanOrEqualToConstant: 74),
             previewChip.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
             previewChip.centerYAnchor.constraint(equalTo: centerYAnchor),
 
@@ -276,7 +282,8 @@ private final class ThemeOptionCard: UIControl {
 
             subtitleLabel.leadingAnchor.constraint(equalTo: titleLabel.leadingAnchor),
             subtitleLabel.trailingAnchor.constraint(equalTo: titleLabel.trailingAnchor),
-            subtitleLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 1),
+            subtitleLabel.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 2),
+            subtitleLabel.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -10),
 
             radio.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -14),
             radio.centerYAnchor.constraint(equalTo: centerYAnchor),
@@ -334,8 +341,8 @@ private final class AccentColorCell: UIControl {
         self.choice = choice
         super.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false
-        backgroundColor = ThemeManager.shared.cardColor
-        layer.cornerRadius = 14
+        backgroundColor = ThemeManager.shared.elevatedCardColor
+        layer.cornerRadius = 18
         layer.cornerCurve = .continuous
         layer.borderWidth = 0.7
 
@@ -357,27 +364,28 @@ private final class AccentColorCell: UIControl {
         circle.addSubview(check)
 
         nameLabel.translatesAutoresizingMaskIntoConstraints = false
-        nameLabel.font = ThemeManager.roundedFont(size: 12, weight: .semibold)
+        nameLabel.font = ThemeManager.roundedScaledFont(size: 12, weight: .semibold, textStyle: .caption1)
+        nameLabel.adjustsFontForContentSizeCategory = true
         nameLabel.textColor = .secondaryLabel
         nameLabel.textAlignment = .center
         nameLabel.text = choice.label
-        nameLabel.adjustsFontSizeToFitWidth = true
-        nameLabel.minimumScaleFactor = 0.7
+        nameLabel.numberOfLines = 0
 
         addSubview(circle)
         addSubview(nameLabel)
 
         NSLayoutConstraint.activate([
-            heightAnchor.constraint(equalToConstant: 86),
-            circle.topAnchor.constraint(equalTo: topAnchor, constant: 10),
+            heightAnchor.constraint(greaterThanOrEqualToConstant: 94),
+            circle.topAnchor.constraint(equalTo: topAnchor, constant: 12),
             circle.centerXAnchor.constraint(equalTo: centerXAnchor),
-            circle.widthAnchor.constraint(equalToConstant: 44),
-            circle.heightAnchor.constraint(equalToConstant: 44),
+            circle.widthAnchor.constraint(equalToConstant: 46),
+            circle.heightAnchor.constraint(equalToConstant: 46),
             check.centerXAnchor.constraint(equalTo: circle.centerXAnchor),
             check.centerYAnchor.constraint(equalTo: circle.centerYAnchor),
             nameLabel.topAnchor.constraint(equalTo: circle.bottomAnchor, constant: 6),
             nameLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 4),
-            nameLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4)
+            nameLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4),
+            nameLabel.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -8)
         ])
 
         isAccessibilityElement = true

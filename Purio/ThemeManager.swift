@@ -3,10 +3,36 @@
 //  Purio
 //
 //  Thème (Auto / Clair / Sombre), couleur d'accent, polices arrondies,
-//  haptique et respect de « Réduire les animations ».
+//  dégradés de marque, haptique et respect de « Réduire les animations ».
 //
 
 import UIKit
+
+extension UIColor {
+
+    /// Variante plus claire ou plus sombre d'une couleur (pour les dégradés et la profondeur).
+    func adjusted(by amount: CGFloat) -> UIColor {
+        var hue: CGFloat = 0
+        var saturation: CGFloat = 0
+        var brightness: CGFloat = 0
+        var alpha: CGFloat = 1
+        guard getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha) else {
+            return self
+        }
+        let newBrightness = min(max(brightness + amount, 0), 1)
+        return UIColor(hue: hue, saturation: saturation, brightness: newBrightness, alpha: alpha)
+    }
+
+    /// Couleur lisible pour un texte ou une icône posés sur cette couleur.
+    var readableForeground: UIColor {
+        var white: CGFloat = 0
+        var alpha: CGFloat = 1
+        if getWhite(&white, alpha: &alpha) {
+            return white > 0.62 ? UIColor(white: 0.09, alpha: 1) : .white
+        }
+        return .white
+    }
+}
 
 final class ThemeManager {
 
@@ -65,15 +91,49 @@ final class ThemeManager {
 
     var backgroundColor: UIColor { .systemGroupedBackground }
     var cardColor: UIColor { .secondarySystemGroupedBackground }
-    var cardBorderColor: UIColor { UIColor.separator.withAlphaComponent(0.28) }
+    var elevatedCardColor: UIColor {
+        UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(red: 0.13, green: 0.14, blue: 0.17, alpha: 1)
+                : UIColor(red: 1.0, green: 1.0, blue: 1.0, alpha: 1)
+        }
+    }
+    var cardBorderColor: UIColor { UIColor.separator.withAlphaComponent(0.22) }
     var labelColor: UIColor { .label }
     var secondaryLabelColor: UIColor { .secondaryLabel }
     var accentColor: UIColor { AppSettings.shared.accentChoice.color }
+    var accentLightColor: UIColor { accentColor.adjusted(by: isDark ? 0.12 : 0.10) }
+    var accentDeepColor: UIColor { accentColor.adjusted(by: isDark ? -0.10 : -0.14) }
     var accentForegroundColor: UIColor { .white }
-    var softAccentColor: UIColor { accentColor.withAlphaComponent(isDark ? 0.24 : 0.13) }
+    var softAccentColor: UIColor { accentColor.withAlphaComponent(isDark ? 0.26 : 0.13) }
     var destructiveColor: UIColor { .systemRed }
     var successColor: UIColor { .systemGreen }
     var fillColor: UIColor { .tertiarySystemFill }
+
+    /// Dégradé de la couleur d'accent (clair → profond).
+    var accentGradientColors: [CGColor] {
+        [accentLightColor.cgColor, accentColor.cgColor, accentDeepColor.cgColor]
+    }
+
+    /// Dégradé descendant classique pour les boutons et pastilles.
+    var accentGradientPair: [CGColor] {
+        [accentLightColor.cgColor, accentColor.cgColor]
+    }
+
+    var brandGradientPair: [CGColor] {
+        [
+            UIColor(red: 0.36, green: 0.76, blue: 1.00, alpha: 1).cgColor,
+            UIColor(red: 0.10, green: 0.55, blue: 0.98, alpha: 1).cgColor
+        ]
+    }
+
+    var shadowColor: UIColor {
+        UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(white: 0, alpha: 0.55)
+                : UIColor(red: 0.05, green: 0.16, blue: 0.30, alpha: 0.16)
+        }
+    }
 
     // MARK: - Polices
 
@@ -83,6 +143,12 @@ final class ThemeManager {
             return UIFont(descriptor: descriptor, size: size)
         }
         return base
+    }
+
+    /// Police arrondie qui suit Dynamic Type.
+    static func roundedScaledFont(size: CGFloat, weight: UIFont.Weight, textStyle: UIFont.TextStyle = .body) -> UIFont {
+        let font = roundedFont(size: size, weight: weight)
+        return UIFontMetrics(forTextStyle: textStyle).scaledFont(for: font)
     }
 
     var animationsEnabled: Bool {

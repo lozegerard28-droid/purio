@@ -3,8 +3,8 @@
 //  Purio
 //
 //  Grille de nettoyage d'un outil (doublons, similaires, captures, floues,
-//  Live, vidéos) : sélection multiple, sélection suggérée et ajout groupé
-//  à la liste « À supprimer ».
+//  Live, vidéos) : sélection multiple, sélection suggérée, bouton « Balayer »
+//  pour trier la liste façon Tinder et ajout groupé à la liste « À supprimer ».
 //
 
 import UIKit
@@ -20,9 +20,10 @@ final class ReviewGridViewController: UIViewController, ThemeRefreshable,
 
     private let summaryBar = UIView()
     private let summaryLabel = UILabel()
-    private let selectAllButton = UIButton(type: .system)
+    private let selectAllButton = ChipButton(title: L("Tout sélectionner"), symbol: "checkmark.circle")
     private let collectionView: UICollectionView
     private let bottomBar = UIView()
+    private let swipeButton: ActionButton
     private let addButton: ActionButton
     private let emptyView: EmptyStateView
 
@@ -41,10 +42,11 @@ final class ReviewGridViewController: UIViewController, ThemeRefreshable,
         self.selection = initialSelection
 
         let layout = UICollectionViewFlowLayout()
-        layout.minimumInteritemSpacing = 6
-        layout.minimumLineSpacing = 6
-        layout.sectionInset = UIEdgeInsets(top: 8, left: 16, bottom: 16, right: 16)
+        layout.minimumInteritemSpacing = 8
+        layout.minimumLineSpacing = 8
+        layout.sectionInset = UIEdgeInsets(top: 10, left: 16, bottom: 16, right: 16)
         self.collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
+        self.swipeButton = ActionButton(style: .tonal, title: L("Balayer"), symbol: "hand.draw.fill", height: 50)
         self.addButton = ActionButton(style: .primary, title: L("Ajouter à la liste"), symbol: "trash", height: 50)
         self.emptyView = EmptyStateView(symbol: "checkmark.seal.fill",
                                         title: L("Rien à nettoyer ici"),
@@ -98,30 +100,34 @@ final class ReviewGridViewController: UIViewController, ThemeRefreshable,
 
         summaryLabel.translatesAutoresizingMaskIntoConstraints = false
         summaryLabel.font = .preferredFont(forTextStyle: .footnote)
+        summaryLabel.adjustsFontForContentSizeCategory = true
         summaryLabel.textColor = .secondaryLabel
-        summaryLabel.numberOfLines = 1
-        summaryLabel.adjustsFontSizeToFitWidth = true
-        summaryLabel.minimumScaleFactor = 0.7
+        summaryLabel.numberOfLines = 0
         summaryBar.addSubview(summaryLabel)
 
-        selectAllButton.translatesAutoresizingMaskIntoConstraints = false
-        selectAllButton.titleLabel?.font = ThemeManager.roundedFont(size: 13, weight: .semibold)
-        selectAllButton.setTitleColor(ThemeManager.shared.accentColor, for: .normal)
         selectAllButton.setContentHuggingPriority(.required, for: .horizontal)
         selectAllButton.setContentCompressionResistancePriority(.required, for: .horizontal)
         selectAllButton.addAction(UIAction { [weak self] _ in self?.selectAllTapped() }, for: .touchUpInside)
         summaryBar.addSubview(selectAllButton)
 
         bottomBar.translatesAutoresizingMaskIntoConstraints = false
-        bottomBar.backgroundColor = ThemeManager.shared.cardColor
+        bottomBar.backgroundColor = ThemeManager.shared.elevatedCardColor
         view.addSubview(bottomBar)
 
         let hairline = UIView()
         hairline.translatesAutoresizingMaskIntoConstraints = false
-        hairline.backgroundColor = UIColor.separator.withAlphaComponent(0.35)
+        hairline.backgroundColor = UIColor.separator.withAlphaComponent(0.28)
         bottomBar.addSubview(hairline)
 
-        bottomBar.addSubview(addButton)
+        let buttons = UIStackView(arrangedSubviews: [swipeButton, addButton])
+        buttons.translatesAutoresizingMaskIntoConstraints = false
+        buttons.axis = .horizontal
+        buttons.spacing = 10
+        buttons.distribution = .fillEqually
+        buttons.alignment = .fill
+        bottomBar.addSubview(buttons)
+
+        swipeButton.addAction(UIAction { [weak self] _ in self?.swipeTapped() }, for: .touchUpInside)
         addButton.addAction(UIAction { [weak self] _ in self?.addTapped() }, for: .touchUpInside)
 
         NSLayoutConstraint.activate([
@@ -129,14 +135,14 @@ final class ReviewGridViewController: UIViewController, ThemeRefreshable,
             summaryBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             summaryBar.trailingAnchor.constraint(equalTo: view.trailingAnchor),
 
-            summaryLabel.leadingAnchor.constraint(equalTo: summaryBar.leadingAnchor, constant: 20),
             summaryLabel.topAnchor.constraint(equalTo: summaryBar.topAnchor, constant: 8),
-            summaryLabel.bottomAnchor.constraint(equalTo: summaryBar.bottomAnchor, constant: -6),
-            summaryLabel.trailingAnchor.constraint(lessThanOrEqualTo: selectAllButton.leadingAnchor, constant: -10),
+            summaryLabel.leadingAnchor.constraint(equalTo: summaryBar.leadingAnchor, constant: 20),
+            summaryLabel.trailingAnchor.constraint(equalTo: summaryBar.trailingAnchor, constant: -20),
 
-            selectAllButton.trailingAnchor.constraint(equalTo: summaryBar.trailingAnchor, constant: -20),
-            selectAllButton.centerYAnchor.constraint(equalTo: summaryLabel.centerYAnchor),
-            selectAllButton.heightAnchor.constraint(equalToConstant: 34),
+            selectAllButton.topAnchor.constraint(equalTo: summaryLabel.bottomAnchor, constant: 8),
+            selectAllButton.leadingAnchor.constraint(equalTo: summaryBar.leadingAnchor, constant: 20),
+            selectAllButton.trailingAnchor.constraint(lessThanOrEqualTo: summaryBar.trailingAnchor, constant: -20),
+            selectAllButton.bottomAnchor.constraint(equalTo: summaryBar.bottomAnchor, constant: -6),
 
             bottomBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             bottomBar.trailingAnchor.constraint(equalTo: view.trailingAnchor),
@@ -147,10 +153,10 @@ final class ReviewGridViewController: UIViewController, ThemeRefreshable,
             hairline.trailingAnchor.constraint(equalTo: bottomBar.trailingAnchor),
             hairline.heightAnchor.constraint(equalToConstant: 0.7),
 
-            addButton.topAnchor.constraint(equalTo: bottomBar.topAnchor, constant: 10),
-            addButton.leadingAnchor.constraint(equalTo: bottomBar.leadingAnchor, constant: 20),
-            addButton.trailingAnchor.constraint(equalTo: bottomBar.trailingAnchor, constant: -20),
-            addButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -8)
+            buttons.topAnchor.constraint(equalTo: bottomBar.topAnchor, constant: 10),
+            buttons.leadingAnchor.constraint(equalTo: bottomBar.leadingAnchor, constant: 20),
+            buttons.trailingAnchor.constraint(equalTo: bottomBar.trailingAnchor, constant: -20),
+            buttons.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -8)
         ])
     }
 
@@ -236,7 +242,7 @@ final class ReviewGridViewController: UIViewController, ThemeRefreshable,
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout,
                         referenceSizeForHeaderInSection section: Int) -> CGSize {
         guard showsGroupHeaders, visibleGroups.count > 1 else { return .zero }
-        return CGSize(width: collectionView.bounds.width, height: 34)
+        return CGSize(width: collectionView.bounds.width, height: 38)
     }
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
@@ -256,7 +262,7 @@ final class ReviewGridViewController: UIViewController, ThemeRefreshable,
         guard width > 0 else { return CGSize(width: 100, height: 100) }
         let columns: CGFloat = width > 600 ? 5 : 3
         let inset: CGFloat = 16
-        let spacing: CGFloat = 6
+        let spacing: CGFloat = 8
         let side = floor((width - inset * 2 - spacing * (columns - 1)) / columns)
         return CGSize(width: side, height: side)
     }
@@ -274,6 +280,16 @@ final class ReviewGridViewController: UIViewController, ThemeRefreshable,
         }
         collectionView.reloadData()
         updateSummary()
+    }
+
+    /// Balayage façon Tinder sur toute la liste affichée, dans l'ordre de la grille.
+    private func swipeTapped() {
+        let items = allItems
+        guard !items.isEmpty else { return }
+        ThemeManager.shared.selectionHaptic()
+        let controller = SwipeViewController(items: items, mode: .normal, sessionTitle: screenTitle)
+        controller.modalPresentationStyle = .fullScreen
+        present(controller, animated: true)
     }
 
     private func addTapped() {
@@ -316,11 +332,13 @@ final class ReviewGridViewController: UIViewController, ThemeRefreshable,
         }
 
         let allSelected = !items.isEmpty && items.allSatisfy { selection.contains($0.id) }
-        selectAllButton.setTitle(allSelected ? L("Tout désélectionner") : L("Tout sélectionner"), for: .normal)
+        selectAllButton.setChipTitle(allSelected ? L("Tout désélectionner") : L("Tout sélectionner"))
         selectAllButton.isHidden = items.isEmpty
 
         addButton.setTitleText(selectedItems.isEmpty ? L("Ajouter à la liste") : LF("Ajouter à la liste (%d)", selectedItems.count))
         addButton.isEnabled = !selectedItems.isEmpty
+        swipeButton.setTitleText(LF("Balayer (%d)", items.count))
+        swipeButton.isEnabled = !items.isEmpty
         emptyView.isHidden = !items.isEmpty
         collectionView.isHidden = items.isEmpty
     }
@@ -329,8 +347,12 @@ final class ReviewGridViewController: UIViewController, ThemeRefreshable,
 
     func applyTheme() {
         addButton.applyStyle()
-        selectAllButton.setTitleColor(ThemeManager.shared.accentColor, for: .normal)
+        swipeButton.applyStyle()
+        selectAllButton.refreshStyle()
+        summaryLabel.textColor = .secondaryLabel
+        bottomBar.backgroundColor = ThemeManager.shared.elevatedCardColor
         collectionView.reloadData()
+        emptyView.applyTheme()
     }
 
     @objc private func handleStoreChange() {
@@ -353,16 +375,16 @@ private final class SectionHeaderView: UICollectionReusableView {
         super.init(frame: frame)
         backgroundColor = .clear
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        titleLabel.font = ThemeManager.roundedFont(size: 13, weight: .semibold)
+        titleLabel.font = ThemeManager.roundedScaledFont(size: 13, weight: .semibold, textStyle: .footnote)
+        titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.textColor = .secondaryLabel
-        titleLabel.numberOfLines = 1
-        titleLabel.adjustsFontSizeToFitWidth = true
-        titleLabel.minimumScaleFactor = 0.7
+        titleLabel.numberOfLines = 0
         addSubview(titleLabel)
         NSLayoutConstraint.activate([
             titleLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 20),
             titleLabel.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -20),
-            titleLabel.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -6)
+            titleLabel.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -6),
+            titleLabel.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: 4)
         ])
     }
 

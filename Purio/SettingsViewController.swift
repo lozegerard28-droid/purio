@@ -2,8 +2,9 @@
 //  SettingsViewController.swift
 //  Purio
 //
-//  Onglet « Réglages » : apparence (thème, accent), langue, haptique, accès
-//  aux photos, photos gardées, liste à supprimer, réinitialisation, à propos.
+//  Onglet « Réglages » : tri du jour et rappel quotidien, apparence (thème,
+//  accent), langue, haptique, accès aux photos, photos gardées, liste à
+//  supprimer, réinitialisation, à propos.
 //
 
 import UIKit
@@ -11,9 +12,12 @@ import Photos
 
 final class SettingsViewController: UIViewController, ThemeRefreshable {
 
+    private let glowView = BackgroundGlowView()
     private let scrollView = UIScrollView()
     private let contentStack = UIStackView()
 
+    private var dailyRow: SettingsRowView?
+    private var timeRow: SettingsRowView?
     private var themeRow: SettingsRowView?
     private var accentRow: SettingsRowView?
     private var languageRow: SettingsRowView?
@@ -24,6 +28,10 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
     private var versionRow: SettingsRowView?
     private var sourceRow: SettingsRowView?
     private let hapticsSwitch = UISwitch()
+    private let reminderSwitch = UISwitch()
+    private var hapticsBadge: IconBadgeView?
+    private var reminderBadge: IconBadgeView?
+    private var isUpdatingSwitch = false
 
     // MARK: - Cycle de vie
 
@@ -36,6 +44,7 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
         let center = NotificationCenter.default
         center.addObserver(self, selector: #selector(handleChange), name: .libraryStoreDidChange, object: nil)
         center.addObserver(self, selector: #selector(handleChange), name: .libraryDidChange, object: nil)
+        center.addObserver(self, selector: #selector(handleChange), name: .dailyTriageDidChange, object: nil)
         center.addObserver(self, selector: #selector(handleSettingsChange), name: .didUpdateAppSettings, object: nil)
         center.addObserver(self, selector: #selector(handleChange), name: UIApplication.willEnterForegroundNotification, object: nil)
     }
@@ -53,10 +62,11 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
     // MARK: - Disposition
 
     private func setupLayout() {
+        view.addSubview(glowView)
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         scrollView.alwaysBounceVertical = true
         scrollView.showsVerticalScrollIndicator = false
-        scrollView.contentInset.bottom = 92
+        scrollView.contentInset.bottom = 104
         view.addSubview(scrollView)
 
         contentStack.translatesAutoresizingMaskIntoConstraints = false
@@ -65,13 +75,18 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
         scrollView.addSubview(contentStack)
 
         NSLayoutConstraint.activate([
+            glowView.topAnchor.constraint(equalTo: view.topAnchor),
+            glowView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            glowView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            glowView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+
             scrollView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
 
-            contentStack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 10),
-            contentStack.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -20),
+            contentStack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 8),
+            contentStack.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -24),
             contentStack.leadingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.leadingAnchor, constant: 20),
             contentStack.trailingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.trailingAnchor, constant: -20)
         ])
@@ -83,8 +98,31 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
         header.axis = .vertical
         header.spacing = 2
         contentStack.addArrangedSubview(header)
+        contentStack.setCustomSpacing(20, after: header)
 
-        // Apparence
+        // MARK: Tri du jour et rappel
+        let daily = SettingsRowView(symbol: "calendar.badge.clock", title: L("Trier les photos du jour"), showChevron: true)
+        daily.addAction(UIAction { [weak self] _ in self?.openDailyTriage() }, for: .touchUpInside)
+        dailyRow = daily
+
+        let reminderRow = makeSwitchRow(title: L("Rappel quotidien"),
+                                        symbol: "bell.badge.fill",
+                                        toggle: reminderSwitch)
+        reminderSwitch.addAction(UIAction { [weak self] _ in self?.reminderSwitchChanged() }, for: .valueChanged)
+        reminderBadge = reminderRow.badge
+
+        let time = SettingsRowView(symbol: "clock.fill", title: L("Heure du rappel"), showChevron: true)
+        time.addAction(UIAction { [weak self] _ in self?.presentTimePicker() }, for: .touchUpInside)
+        timeRow = time
+
+        contentStack.addArrangedSubview(makeSection(title: L("Rappels"), rows: [daily, reminderRow.view, time]))
+
+        let reminderNote = UIFactory.captionLabel(L("Une notification par jour pour trier les photos du jour, les années d'avant."))
+        reminderNote.textAlignment = .center
+        contentStack.setCustomSpacing(8, after: contentStack.arrangedSubviews.last!)
+        contentStack.addArrangedSubview(reminderNote)
+
+        // MARK: Apparence
         let theme = SettingsRowView(symbol: "paintbrush.fill", title: L("Thème"), showChevron: true)
         theme.addAction(UIAction { [weak self] _ in self?.presentAppearance() }, for: .touchUpInside)
         themeRow = theme
@@ -100,11 +138,16 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
         }, for: .touchUpInside)
         languageRow = language
 
-        let hapticsRow = makeHapticsRow()
-        contentStack.addArrangedSubview(makeSection(title: L("Apparence"),
-                                                    rows: [theme, accent, language, hapticsRow]))
+        let haptics = makeSwitchRow(title: L("Retour haptique"), symbol: "hand.tap.fill", toggle: hapticsSwitch)
+        hapticsSwitch.addAction(UIAction { [weak self] _ in
+            guard let self = self, !self.isUpdatingSwitch else { return }
+            AppSettings.shared.hapticsEnabled = self.hapticsSwitch.isOn
+        }, for: .valueChanged)
+        hapticsBadge = haptics.badge
 
-        // Photothèque
+        contentStack.addArrangedSubview(makeSection(title: L("Apparence"), rows: [theme, accent, language, haptics.view]))
+
+        // MARK: Photothèque
         let access = SettingsRowView(symbol: "photo.on.rectangle", title: L("Accès aux photos"), showChevron: true)
         access.addAction(UIAction { [weak self] _ in self?.accessTapped() }, for: .touchUpInside)
         accessRow = access
@@ -132,7 +175,7 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
         contentStack.addArrangedSubview(makeSection(title: L("Photothèque"),
                                                     rows: [access, kept, delete, reset]))
 
-        // À propos
+        // MARK: À propos
         let version = SettingsRowView(symbol: "info.circle.fill", title: L("Version"), showChevron: false)
         versionRow = version
 
@@ -149,12 +192,13 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
 
     private func makeSection(title: String, rows: [UIView]) -> UIView {
         let container = UIStackView()
+        container.translatesAutoresizingMaskIntoConstraints = false
         container.axis = .vertical
         container.spacing = 8
-        let label = UIFactory.sectionLabel(title)
+        let label = UIFactory.eyebrowLabel(title.uppercased())
         container.addArrangedSubview(label)
 
-        let card = CardView(radius: 16)
+        let card = CardView(radius: 22)
         let stack = UIStackView()
         stack.translatesAutoresizingMaskIntoConstraints = false
         stack.axis = .vertical
@@ -181,57 +225,55 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
         container.translatesAutoresizingMaskIntoConstraints = false
         let line = UIView()
         line.translatesAutoresizingMaskIntoConstraints = false
-        line.backgroundColor = UIColor.separator.withAlphaComponent(0.35)
+        line.backgroundColor = UIColor.separator.withAlphaComponent(0.26)
         container.addSubview(line)
         NSLayoutConstraint.activate([
             container.heightAnchor.constraint(equalToConstant: 0.7),
-            line.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 14),
-            line.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -14),
+            line.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 16),
+            line.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -16),
             line.topAnchor.constraint(equalTo: container.topAnchor),
             line.bottomAnchor.constraint(equalTo: container.bottomAnchor)
         ])
         return container
     }
 
-    private func makeHapticsRow() -> UIView {
-        let container = UIView()
-        container.translatesAutoresizingMaskIntoConstraints = false
-        let badge = IconBadgeView(symbol: "hand.tap.fill", tint: ThemeManager.shared.accentColor, size: 32)
+    private func makeSwitchRow(title: String, symbol: String, toggle: UISwitch) -> (view: UIView, badge: IconBadgeView) {
+        let badge = IconBadgeView(symbol: symbol, tint: ThemeManager.shared.accentColor, size: 34)
         let label = UILabel()
         label.translatesAutoresizingMaskIntoConstraints = false
-        label.font = ThemeManager.roundedFont(size: 16, weight: .medium)
+        label.font = ThemeManager.roundedScaledFont(size: 16, weight: .medium, textStyle: .body)
+        label.adjustsFontForContentSizeCategory = true
         label.textColor = .label
-        label.text = L("Retour haptique")
+        label.text = title
         label.numberOfLines = 0
+        label.setContentCompressionResistancePriority(.required, for: .vertical)
 
-        hapticsSwitch.translatesAutoresizingMaskIntoConstraints = false
-        hapticsSwitch.onTintColor = ThemeManager.shared.accentColor
-        hapticsSwitch.addAction(UIAction { [weak self] _ in
-            guard let self = self else { return }
-            AppSettings.shared.hapticsEnabled = self.hapticsSwitch.isOn
-        }, for: .valueChanged)
+        toggle.translatesAutoresizingMaskIntoConstraints = false
+        toggle.onTintColor = ThemeManager.shared.accentColor
+        toggle.setContentHuggingPriority(.required, for: .horizontal)
+        toggle.setContentCompressionResistancePriority(.required, for: .horizontal)
 
-        container.addSubview(badge)
-        container.addSubview(label)
-        container.addSubview(hapticsSwitch)
-        NSLayoutConstraint.activate([
-            container.heightAnchor.constraint(greaterThanOrEqualToConstant: 52),
-            badge.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 14),
-            badge.centerYAnchor.constraint(equalTo: container.centerYAnchor),
-            label.leadingAnchor.constraint(equalTo: badge.trailingAnchor, constant: 10),
-            label.centerYAnchor.constraint(equalTo: container.centerYAnchor),
-            label.topAnchor.constraint(greaterThanOrEqualTo: container.topAnchor, constant: 10),
-            label.bottomAnchor.constraint(lessThanOrEqualTo: container.bottomAnchor, constant: -10),
-            label.trailingAnchor.constraint(lessThanOrEqualTo: hapticsSwitch.leadingAnchor, constant: -8),
-            hapticsSwitch.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -14),
-            hapticsSwitch.centerYAnchor.constraint(equalTo: container.centerYAnchor)
-        ])
-        return container
+        let container = UIStackView(arrangedSubviews: [badge, label, toggle])
+        container.translatesAutoresizingMaskIntoConstraints = false
+        container.axis = .horizontal
+        container.alignment = .center
+        container.spacing = 12
+        container.isLayoutMarginsRelativeArrangement = true
+        container.layoutMargins = UIEdgeInsets(top: 13, left: 16, bottom: 13, right: 16)
+        container.heightAnchor.constraint(greaterThanOrEqualToConstant: 60).isActive = true
+        return (container, badge)
     }
 
     // MARK: - Valeurs
 
     private func refreshValues() {
+        dailyRow?.setValue(AppSettings.shared.hasTriagedToday ? L("Fait aujourd'hui") : L("À faire aujourd'hui"))
+        timeRow?.setValue(AppSettings.shared.dailyReminderTimeText)
+        reminderSwitch.isOn = AppSettings.shared.dailyReminderEnabled
+        reminderSwitch.onTintColor = ThemeManager.shared.accentColor
+        reminderBadge?.setTint(ThemeManager.shared.accentColor)
+        timeRow?.alpha = AppSettings.shared.dailyReminderEnabled ? 1.0 : 0.55
+
         themeRow?.setValue(ThemeManager.shared.mode.label)
         accentRow?.setValue(AppSettings.shared.accentChoice.label)
 
@@ -242,8 +284,11 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
             languageRow?.setValue(stored.nativeName)
         }
 
+        isUpdatingSwitch = true
         hapticsSwitch.isOn = AppSettings.shared.hapticsEnabled
         hapticsSwitch.onTintColor = ThemeManager.shared.accentColor
+        isUpdatingSwitch = false
+        hapticsBadge?.setTint(ThemeManager.shared.accentColor)
 
         let status = PhotoLibraryService.shared.status
         let statusText: String
@@ -259,13 +304,71 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
         keptRow?.setValue(LCount("%d photo", "%d photos", LibraryStore.shared.keptCount))
         deleteRow?.setValue(LCount("%d élément", "%d éléments", LibraryStore.shared.pendingCount))
 
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0"
-        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "1"
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.1.0"
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "2"
         versionRow?.setValue("\(version) (\(build))")
         versionRow?.accessibilityValue = "\(version) (\(build))"
     }
 
     // MARK: - Actions
+
+    private func openDailyTriage() {
+        ThemeManager.shared.selectionHaptic()
+        guard presentedViewController == nil else { return }
+        let controller = DailyTriageViewController()
+        controller.modalPresentationStyle = .fullScreen
+        present(controller, animated: true)
+    }
+
+    private func reminderSwitchChanged() {
+        guard !isUpdatingSwitch else { return }
+        ThemeManager.shared.selectionHaptic()
+        if reminderSwitch.isOn {
+            DailyReminderManager.shared.requestAuthorizationIfNeeded { [weak self] granted in
+                guard let self = self else { return }
+                if granted {
+                    AppSettings.shared.dailyReminderEnabled = true
+                    DailyReminderManager.shared.syncSchedule()
+                } else {
+                    AppSettings.shared.dailyReminderEnabled = false
+                    DailyReminderManager.shared.cancelSchedule()
+                    self.reminderSwitch.setOn(false, animated: true)
+                    self.showNotificationsDeniedAlert()
+                }
+                self.refreshValues()
+            }
+        } else {
+            AppSettings.shared.dailyReminderEnabled = false
+            DailyReminderManager.shared.cancelSchedule()
+            refreshValues()
+        }
+    }
+
+    private func showNotificationsDeniedAlert() {
+        let alert = UIAlertController(title: L("Notifications désactivées"),
+                                      message: L("Autorisez les notifications dans les Réglages de l'iPhone pour recevoir le rappel quotidien."),
+                                      preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: L("Annuler"), style: .cancel))
+        alert.addAction(UIAlertAction(title: L("Ouvrir les Réglages"), style: .default) { _ in
+            if let url = URL(string: UIApplication.openSettingsURLString) {
+                UIApplication.shared.open(url)
+            }
+        })
+        present(alert, animated: true)
+    }
+
+    private func presentTimePicker() {
+        ThemeManager.shared.selectionHaptic()
+        guard presentedViewController == nil else { return }
+        let picker = ReminderTimePickerViewController(hour: AppSettings.shared.dailyReminderHour,
+                                                      minute: AppSettings.shared.dailyReminderMinute) { [weak self] hour, minute in
+            AppSettings.shared.dailyReminderHour = hour
+            AppSettings.shared.dailyReminderMinute = minute
+            DailyReminderManager.shared.syncSchedule()
+            self?.refreshValues()
+        }
+        present(picker, animated: true)
+    }
 
     private func presentAppearance() {
         ThemeManager.shared.selectionHaptic()
@@ -326,6 +429,9 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
     // MARK: - Thème et notifications
 
     func applyTheme() {
+        glowView.applyTheme()
+        dailyRow?.applyTheme()
+        timeRow?.applyTheme()
         themeRow?.applyTheme()
         accentRow?.applyTheme()
         languageRow?.applyTheme()
@@ -336,7 +442,9 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
         versionRow?.applyTheme()
         sourceRow?.applyTheme()
         hapticsSwitch.onTintColor = ThemeManager.shared.accentColor
-        // La pastille du switch (badge) n'est pas référencée : recréer la couleur au prochain chargement.
+        reminderSwitch.onTintColor = ThemeManager.shared.accentColor
+        hapticsBadge?.setTint(ThemeManager.shared.accentColor)
+        reminderBadge?.setTint(ThemeManager.shared.accentColor)
         refreshValues()
     }
 
@@ -365,7 +473,7 @@ final class SettingsRowView: UIControl {
         self.badgeTint = tint
         self.destructive = destructive
         if let symbol = symbol {
-            self.badge = IconBadgeView(symbol: symbol, tint: destructive ? .systemRed : tint, size: 32)
+            self.badge = IconBadgeView(symbol: symbol, tint: destructive ? .systemRed : tint, size: 34)
         } else {
             self.badge = nil
         }
@@ -373,7 +481,8 @@ final class SettingsRowView: UIControl {
         translatesAutoresizingMaskIntoConstraints = false
 
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        titleLabel.font = ThemeManager.roundedFont(size: 16, weight: .medium)
+        titleLabel.font = ThemeManager.roundedScaledFont(size: 16, weight: .medium, textStyle: .body)
+        titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.textColor = destructive ? ThemeManager.shared.destructiveColor : .label
         titleLabel.text = title
         titleLabel.numberOfLines = 0
@@ -382,11 +491,11 @@ final class SettingsRowView: UIControl {
 
         valueLabel.translatesAutoresizingMaskIntoConstraints = false
         valueLabel.font = .preferredFont(forTextStyle: .footnote)
+        valueLabel.adjustsFontForContentSizeCategory = true
         valueLabel.textColor = .secondaryLabel
         valueLabel.textAlignment = .right
-        valueLabel.numberOfLines = 1
-        valueLabel.adjustsFontSizeToFitWidth = true
-        valueLabel.minimumScaleFactor = 0.7
+        valueLabel.numberOfLines = 2
+        valueLabel.lineBreakMode = .byWordWrapping
         valueLabel.setContentHuggingPriority(.required, for: .horizontal)
         valueLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         valueLabel.text = value
@@ -408,11 +517,13 @@ final class SettingsRowView: UIControl {
         }
 
         var constraints: [NSLayoutConstraint] = [
-            heightAnchor.constraint(greaterThanOrEqualToConstant: 52),
+            heightAnchor.constraint(greaterThanOrEqualToConstant: 58),
             titleLabel.centerYAnchor.constraint(equalTo: centerYAnchor),
-            titleLabel.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: 10),
-            titleLabel.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -10),
+            titleLabel.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: 12),
+            titleLabel.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -12),
             valueLabel.centerYAnchor.constraint(equalTo: centerYAnchor),
+            valueLabel.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: 10),
+            valueLabel.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -10),
             valueLabel.leadingAnchor.constraint(greaterThanOrEqualTo: titleLabel.trailingAnchor, constant: 8),
             chevron.centerYAnchor.constraint(equalTo: centerYAnchor),
             chevron.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -14)
@@ -420,18 +531,19 @@ final class SettingsRowView: UIControl {
 
         if let badge = badge {
             constraints.append(contentsOf: [
-                badge.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 14),
+                badge.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
                 badge.centerYAnchor.constraint(equalTo: centerYAnchor),
-                titleLabel.leadingAnchor.constraint(equalTo: badge.trailingAnchor, constant: 10)
+                titleLabel.leadingAnchor.constraint(equalTo: badge.trailingAnchor, constant: 12)
             ])
         } else {
-            constraints.append(titleLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 14))
+            constraints.append(titleLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16))
         }
 
         if showChevron {
+            constraints.append(chevron.widthAnchor.constraint(equalToConstant: 10))
             constraints.append(valueLabel.trailingAnchor.constraint(equalTo: chevron.leadingAnchor, constant: -8))
         } else {
-            constraints.append(valueLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -14))
+            constraints.append(valueLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16))
         }
 
         NSLayoutConstraint.activate(constraints)
@@ -455,6 +567,111 @@ final class SettingsRowView: UIControl {
     }
 
     override var isHighlighted: Bool {
-        didSet { alpha = isHighlighted ? 0.75 : 1.0 }
+        didSet {
+            guard ThemeManager.shared.animationsEnabled else {
+                alpha = isHighlighted ? 0.75 : 1.0
+                return
+            }
+            UIView.animate(withDuration: 0.12, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction]) {
+                self.alpha = self.isHighlighted ? 0.72 : 1.0
+            }
+        }
+    }
+}
+
+// MARK: - Feuille : heure du rappel
+
+final class ReminderTimePickerViewController: UIViewController {
+
+    private let hour: Int
+    private let minute: Int
+    private let onValidate: (Int, Int) -> Void
+    private let titleLabel = UILabel()
+    private let closeButton = UIButton(type: .system)
+    private let datePicker = UIDatePicker()
+    private let validateButton = ActionButton(style: .primary, title: L("Valider"), height: 50)
+
+    init(hour: Int, minute: Int, onValidate: @escaping (Int, Int) -> Void) {
+        self.hour = hour
+        self.minute = minute
+        self.onValidate = onValidate
+        super.init(nibName: nil, bundle: nil)
+        modalPresentationStyle = .pageSheet
+        if let sheet = sheetPresentationController {
+            sheet.detents = [.medium(), .large()]
+            sheet.prefersGrabberVisible = true
+            sheet.preferredCornerRadius = 28
+        }
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = ThemeManager.shared.backgroundColor
+
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        titleLabel.font = ThemeManager.roundedScaledFont(size: 22, weight: .bold, textStyle: .title2)
+        titleLabel.adjustsFontForContentSizeCategory = true
+        titleLabel.textColor = .label
+        titleLabel.text = L("Heure du rappel")
+        titleLabel.numberOfLines = 0
+        view.addSubview(titleLabel)
+
+        closeButton.translatesAutoresizingMaskIntoConstraints = false
+        closeButton.backgroundColor = ThemeManager.shared.fillColor
+        closeButton.layer.cornerRadius = 17
+        closeButton.tintColor = .secondaryLabel
+        closeButton.setImage(UIImage(systemName: "xmark",
+                                     withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: .bold)),
+                             for: .normal)
+        closeButton.accessibilityLabel = L("Fermer")
+        closeButton.addAction(UIAction { [weak self] _ in self?.dismiss(animated: true) }, for: .touchUpInside)
+        view.addSubview(closeButton)
+
+        datePicker.translatesAutoresizingMaskIntoConstraints = false
+        datePicker.datePickerMode = .time
+        datePicker.preferredDatePickerStyle = .wheels
+        datePicker.locale = Locale.current
+        var comps = DateComponents()
+        comps.hour = hour
+        comps.minute = minute
+        if let date = Calendar.current.date(from: comps) {
+            datePicker.date = date
+        }
+        view.addSubview(datePicker)
+
+        validateButton.addAction(UIAction { [weak self] _ in
+            guard let self = self else { return }
+            ThemeManager.shared.selectionHaptic()
+            let picked = Calendar.current.dateComponents([.hour, .minute], from: self.datePicker.date)
+            let h = picked.hour ?? self.hour
+            let m = picked.minute ?? self.minute
+            self.dismiss(animated: true) {
+                self.onValidate(h, m)
+            }
+        }, for: .touchUpInside)
+        view.addSubview(validateButton)
+
+        NSLayoutConstraint.activate([
+            titleLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 18),
+            titleLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            titleLabel.trailingAnchor.constraint(lessThanOrEqualTo: closeButton.leadingAnchor, constant: -12),
+
+            closeButton.centerYAnchor.constraint(equalTo: titleLabel.centerYAnchor),
+            closeButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
+            closeButton.widthAnchor.constraint(equalToConstant: 34),
+            closeButton.heightAnchor.constraint(equalToConstant: 34),
+
+            datePicker.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 4),
+            datePicker.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 12),
+            datePicker.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -12),
+            datePicker.heightAnchor.constraint(equalToConstant: 180),
+
+            validateButton.topAnchor.constraint(equalTo: datePicker.bottomAnchor, constant: 8),
+            validateButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
+            validateButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+            validateButton.bottomAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -12)
+        ])
     }
 }

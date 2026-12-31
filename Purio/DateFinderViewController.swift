@@ -20,17 +20,17 @@ final class DateFinderViewController: UIViewController, ThemeRefreshable {
     private var startDay: DayMonth
     private var endDay: DayMonth
 
+    private let glowView = BackgroundGlowView()
     private let scrollView = UIScrollView()
     private let contentStack = UIStackView()
-    private let toggleContainer = UIView()
-    private let sameDayToggle = UIButton(type: .system)
-    private let rangeToggle = UIButton(type: .system)
+    private var toggle: SegmentedToggleView?
     private let rowsContainer = UIStackView()
     private var dayRow: PickerRow?
     private var rangeStartRow: PickerRow?
     private var rangeEndRow: PickerRow?
 
-    private let previewBadge = IconBadgeView(symbol: "calendar", tint: ThemeManager.shared.accentColor, size: 42)
+    private let previewCard = GradientCardView(radius: 24)
+    private let previewBadge = IconBadgeView(symbol: "calendar", tint: .white, background: UIColor.white.withAlphaComponent(0.22), size: 44)
     private let previewTitle = UILabel()
     private let previewDetail = UILabel()
     private let searchButton = ActionButton(style: .primary, title: L("Voir les photos"),
@@ -56,6 +56,7 @@ final class DateFinderViewController: UIViewController, ThemeRefreshable {
         view.backgroundColor = ThemeManager.shared.backgroundColor
         setupLayout()
         refreshDetail()
+        updatePreview()
 
         let center = NotificationCenter.default
         center.addObserver(self, selector: #selector(handleChange), name: .libraryDidChange, object: nil)
@@ -76,10 +77,11 @@ final class DateFinderViewController: UIViewController, ThemeRefreshable {
     // MARK: - Disposition
 
     private func setupLayout() {
+        view.addSubview(glowView)
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         scrollView.alwaysBounceVertical = true
         scrollView.showsVerticalScrollIndicator = false
-        scrollView.contentInset.bottom = 92
+        scrollView.contentInset.bottom = 104
         view.addSubview(scrollView)
 
         contentStack.translatesAutoresizingMaskIntoConstraints = false
@@ -88,13 +90,18 @@ final class DateFinderViewController: UIViewController, ThemeRefreshable {
         scrollView.addSubview(contentStack)
 
         NSLayoutConstraint.activate([
+            glowView.topAnchor.constraint(equalTo: view.topAnchor),
+            glowView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            glowView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            glowView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+
             scrollView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
 
-            contentStack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 10),
-            contentStack.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -20),
+            contentStack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 8),
+            contentStack.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -24),
             contentStack.leadingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.leadingAnchor, constant: 20),
             contentStack.trailingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.trailingAnchor, constant: -20)
         ])
@@ -106,48 +113,24 @@ final class DateFinderViewController: UIViewController, ThemeRefreshable {
         header.axis = .vertical
         header.spacing = 2
         contentStack.addArrangedSubview(header)
+        contentStack.setCustomSpacing(18, after: header)
 
         // Bascule Même jour / Plage
-        toggleContainer.translatesAutoresizingMaskIntoConstraints = false
-        toggleContainer.backgroundColor = .tertiarySystemFill
-        toggleContainer.layer.cornerRadius = 16
-        toggleContainer.layer.cornerCurve = .continuous
-        contentStack.addArrangedSubview(toggleContainer)
-
-        for (button, title, symbol) in [(sameDayToggle, L("Même jour"), "sun.max"),
-                                        (rangeToggle, L("Plage de jours"), "arrow.left.and.right")] {
-            button.translatesAutoresizingMaskIntoConstraints = false
-            button.setTitle(title, for: .normal)
-            button.titleLabel?.font = ThemeManager.roundedFont(size: 14, weight: .semibold)
-            let config = UIImage.SymbolConfiguration(pointSize: 12, weight: .semibold)
-            button.setImage(UIImage(systemName: symbol, withConfiguration: config), for: .normal)
-            button.tintColor = .label
-            button.layer.cornerRadius = 13
-            button.layer.cornerCurve = .continuous
-            button.contentEdgeInsets = UIEdgeInsets(top: 0, left: 10, bottom: 0, right: 10)
-            button.imageEdgeInsets = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 6)
-            button.titleEdgeInsets = UIEdgeInsets(top: 0, left: 6, bottom: 0, right: 0)
-            toggleContainer.addSubview(button)
+        let segmented = SegmentedToggleView(items: [
+            .init(title: L("Même jour"), symbol: "sun.max"),
+            .init(title: L("Plage de jours"), symbol: "arrow.left.and.right")
+        ], selectedIndex: 0)
+        segmented.onChange = { [weak self] index in
+            self?.setMode(index == 0 ? .sameDay : .range)
         }
-        sameDayToggle.addAction(UIAction { [weak self] _ in self?.setMode(.sameDay) }, for: .touchUpInside)
-        rangeToggle.addAction(UIAction { [weak self] _ in self?.setMode(.range) }, for: .touchUpInside)
-        NSLayoutConstraint.activate([
-            toggleContainer.heightAnchor.constraint(equalToConstant: 46),
-            sameDayToggle.topAnchor.constraint(equalTo: toggleContainer.topAnchor, constant: 4),
-            sameDayToggle.bottomAnchor.constraint(equalTo: toggleContainer.bottomAnchor, constant: -4),
-            sameDayToggle.leadingAnchor.constraint(equalTo: toggleContainer.leadingAnchor, constant: 4),
-            sameDayToggle.widthAnchor.constraint(equalTo: rangeToggle.widthAnchor),
-            rangeToggle.topAnchor.constraint(equalTo: toggleContainer.topAnchor, constant: 4),
-            rangeToggle.bottomAnchor.constraint(equalTo: toggleContainer.bottomAnchor, constant: -4),
-            rangeToggle.trailingAnchor.constraint(equalTo: toggleContainer.trailingAnchor, constant: -4),
-            rangeToggle.leadingAnchor.constraint(equalTo: sameDayToggle.trailingAnchor, constant: 4)
-        ])
+        toggle = segmented
+        contentStack.addArrangedSubview(segmented)
 
         // Carte du jour ou de la plage
-        let card = CardView(radius: 16)
+        let card = CardView(radius: 22)
         rowsContainer.translatesAutoresizingMaskIntoConstraints = false
         rowsContainer.axis = .vertical
-        rowsContainer.spacing = 8
+        rowsContainer.spacing = 10
         card.addSubview(rowsContainer)
         NSLayoutConstraint.activate([
             rowsContainer.topAnchor.constraint(equalTo: card.topAnchor, constant: 16),
@@ -157,13 +140,14 @@ final class DateFinderViewController: UIViewController, ThemeRefreshable {
         ])
         contentStack.addArrangedSubview(card)
 
-        // Aperçu
-        let previewCard = CardView(radius: 16)
-        previewTitle.font = ThemeManager.roundedFont(size: 16, weight: .semibold)
-        previewTitle.textColor = .label
+        // Aperçu en dégradé
+        previewTitle.font = ThemeManager.roundedScaledFont(size: 18, weight: .bold, textStyle: .headline)
+        previewTitle.adjustsFontForContentSizeCategory = true
+        previewTitle.textColor = .white
         previewTitle.numberOfLines = 0
         previewDetail.font = .preferredFont(forTextStyle: .footnote)
-        previewDetail.textColor = .secondaryLabel
+        previewDetail.adjustsFontForContentSizeCategory = true
+        previewDetail.textColor = UIColor.white.withAlphaComponent(0.9)
         previewDetail.numberOfLines = 0
         let previewText = UIStackView(arrangedSubviews: [previewTitle, previewDetail])
         previewText.axis = .vertical
@@ -175,15 +159,15 @@ final class DateFinderViewController: UIViewController, ThemeRefreshable {
         previewRow.spacing = 12
         previewCard.addSubview(previewRow)
         NSLayoutConstraint.activate([
-            previewRow.topAnchor.constraint(equalTo: previewCard.topAnchor, constant: 14),
-            previewRow.bottomAnchor.constraint(equalTo: previewCard.bottomAnchor, constant: -14),
-            previewRow.leadingAnchor.constraint(equalTo: previewCard.leadingAnchor, constant: 14),
-            previewRow.trailingAnchor.constraint(equalTo: previewCard.trailingAnchor, constant: -14)
+            previewRow.topAnchor.constraint(equalTo: previewCard.topAnchor, constant: 16),
+            previewRow.bottomAnchor.constraint(equalTo: previewCard.bottomAnchor, constant: -16),
+            previewRow.leadingAnchor.constraint(equalTo: previewCard.leadingAnchor, constant: 16),
+            previewRow.trailingAnchor.constraint(equalTo: previewCard.trailingAnchor, constant: -16)
         ])
         contentStack.addArrangedSubview(previewCard)
 
-        contentStack.addArrangedSubview(searchButton)
         searchButton.addAction(UIAction { [weak self] _ in self?.searchTapped() }, for: .touchUpInside)
+        contentStack.addArrangedSubview(searchButton)
 
         emptyHint.font = .preferredFont(forTextStyle: .footnote)
         emptyHint.textColor = .secondaryLabel
@@ -196,35 +180,15 @@ final class DateFinderViewController: UIViewController, ThemeRefreshable {
         let tip = UIFactory.captionLabel(L("Astuce : dans les résultats, touchez « Balayer » pour trier ces photos une par une, façon Tinder."))
         tip.textAlignment = .center
         contentStack.addArrangedSubview(tip)
-
-        refreshToggle()
     }
 
     // MARK: - Mode et lignes
 
     private func setMode(_ mode: DayMode) {
         guard mode != dayMode else { return }
-        ThemeManager.shared.selectionHaptic()
         dayMode = mode
-        refreshToggle()
         refreshDetail()
         updatePreview()
-    }
-
-    private func refreshToggle() {
-        let accent = ThemeManager.shared.accentColor
-        let buttons: [(UIButton, Bool)] = [(sameDayToggle, dayMode == .sameDay), (rangeToggle, dayMode == .range)]
-        for (button, selected) in buttons {
-            if selected {
-                button.backgroundColor = accent
-                button.setTitleColor(.white, for: .normal)
-                button.tintColor = .white
-            } else {
-                button.backgroundColor = .clear
-                button.setTitleColor(.label, for: .normal)
-                button.tintColor = ThemeManager.shared.accentColor
-            }
-        }
     }
 
     private func refreshDetail() {
@@ -301,7 +265,6 @@ final class DateFinderViewController: UIViewController, ThemeRefreshable {
         let items = matchingItems()
         let count = items.count
         let bytes = items.reduce(Int64(0)) { $0 + $1.fileSize }
-        previewBadge.setTint(ThemeManager.shared.accentColor)
         previewTitle.text = count == 0
             ? L("Aucune photo à cette date")
             : LCount("%d élément trouvé", "%d éléments trouvés", count)
@@ -325,9 +288,11 @@ final class DateFinderViewController: UIViewController, ThemeRefreshable {
     // MARK: - Thème et notifications
 
     func applyTheme() {
-        refreshToggle()
-        previewBadge.setTint(ThemeManager.shared.accentColor)
+        glowView.applyTheme()
+        toggle?.applyTheme()
+        previewCard.applyTheme()
         searchButton.applyStyle()
+        updatePreview()
     }
 
     @objc private func handleChange() {

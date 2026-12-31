@@ -42,21 +42,23 @@ final class SwipeSetupViewController: UIViewController, ThemeRefreshable {
     private var startDay: DayMonth
     private var endDay: DayMonth
 
+    private let glowView = BackgroundGlowView()
     private let scrollView = UIScrollView()
     private let contentStack = UIStackView()
     private var mediaChips: [MediaFilter: ChipButton] = [:]
-    private var periodChips: [String: ChipButton] = [:]
+    private var periodTiles: [Period: PeriodTile] = [:]
     private let periodDetailStack = UIStackView()
     private var monthRow: PickerRow?
     private var sameDayRow: PickerRow?
     private var rangeStartRow: PickerRow?
     private var rangeEndRow: PickerRow?
 
-    private let previewBadge = IconBadgeView(symbol: "square.grid.2x2.fill", tint: ThemeManager.shared.accentColor, size: 42)
+    private let previewCard = GradientCardView(radius: 24)
+    private let previewBadge = IconBadgeView(symbol: "square.grid.2x2.fill", tint: .white, background: UIColor.white.withAlphaComponent(0.22), size: 44)
     private let previewTitle = UILabel()
     private let previewDetail = UILabel()
     private let startButton = ActionButton(style: .primary, title: L("Commencer le balayage"),
-                                           symbol: "hand.draw.fill", height: 54)
+                                           symbol: "hand.draw.fill", height: 56)
     private let emptyHint = UILabel()
 
     // MARK: - Init
@@ -98,10 +100,11 @@ final class SwipeSetupViewController: UIViewController, ThemeRefreshable {
     // MARK: - Disposition
 
     private func setupLayout() {
+        view.addSubview(glowView)
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         scrollView.alwaysBounceVertical = true
         scrollView.showsVerticalScrollIndicator = false
-        scrollView.contentInset.bottom = 92
+        scrollView.contentInset.bottom = 104
         view.addSubview(scrollView)
 
         contentStack.translatesAutoresizingMaskIntoConstraints = false
@@ -110,13 +113,18 @@ final class SwipeSetupViewController: UIViewController, ThemeRefreshable {
         scrollView.addSubview(contentStack)
 
         NSLayoutConstraint.activate([
+            glowView.topAnchor.constraint(equalTo: view.topAnchor),
+            glowView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            glowView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            glowView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+
             scrollView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
 
-            contentStack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 10),
-            contentStack.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -20),
+            contentStack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 8),
+            contentStack.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -24),
             contentStack.leadingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.leadingAnchor, constant: 20),
             contentStack.trailingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.trailingAnchor, constant: -20)
         ])
@@ -128,6 +136,7 @@ final class SwipeSetupViewController: UIViewController, ThemeRefreshable {
         header.axis = .vertical
         header.spacing = 2
         contentStack.addArrangedSubview(header)
+        contentStack.setCustomSpacing(18, after: header)
 
         // Que trier ?
         var mediaButtons: [UIButton] = []
@@ -140,29 +149,48 @@ final class SwipeSetupViewController: UIViewController, ThemeRefreshable {
         }
         contentStack.addArrangedSubview(makeCard(title: L("Que voulez-vous trier ?"), content: makeChipScroll(mediaButtons)))
 
-        // Période
-        var periodButtons: [UIButton] = []
-        for value in Period.allCases {
-            let chip = ChipButton(title: value.title, symbol: value.symbol)
-            chip.isSelected = value == period
-            chip.addAction(UIAction { [weak self] _ in self?.selectPeriod(value) }, for: .touchUpInside)
-            periodChips[value.title] = chip
-            periodButtons.append(chip)
-        }
-        let periodCard = CardView(radius: 16)
+        // Période : grille de tuiles
+        let periodCard = CardView(radius: 22)
         let periodStack = UIStackView()
         periodStack.translatesAutoresizingMaskIntoConstraints = false
         periodStack.axis = .vertical
-        periodStack.spacing = 10
+        periodStack.spacing = 12
         let periodTitle = UILabel()
-        periodTitle.font = ThemeManager.roundedFont(size: 16, weight: .bold)
+        periodTitle.font = ThemeManager.roundedScaledFont(size: 17, weight: .bold, textStyle: .headline)
+        periodTitle.adjustsFontForContentSizeCategory = true
         periodTitle.textColor = .label
+        periodTitle.numberOfLines = 0
         periodTitle.text = L("Période")
         periodStack.addArrangedSubview(periodTitle)
-        periodStack.addArrangedSubview(makeChipScroll(periodButtons))
+
+        let periods = Period.allCases
+        let rows = UIStackView()
+        rows.axis = .vertical
+        rows.spacing = 10
+        var index = 0
+        while index < periods.count {
+            let row = UIStackView()
+            row.axis = .horizontal
+            row.spacing = 10
+            row.distribution = .fillEqually
+            row.alignment = .fill
+            for offset in 0..<2 {
+                if index + offset < periods.count {
+                    let value = periods[index + offset]
+                    let tile = PeriodTile(title: value.title, symbol: value.symbol)
+                    tile.isSelected = value == period
+                    tile.addAction(UIAction { [weak self] _ in self?.selectPeriod(value) }, for: .touchUpInside)
+                    periodTiles[value] = tile
+                    row.addArrangedSubview(tile)
+                }
+            }
+            rows.addArrangedSubview(row)
+            index += 2
+        }
+        periodStack.addArrangedSubview(rows)
 
         periodDetailStack.axis = .vertical
-        periodDetailStack.spacing = 8
+        periodDetailStack.spacing = 10
         periodStack.addArrangedSubview(periodDetailStack)
 
         periodCard.addSubview(periodStack)
@@ -174,13 +202,14 @@ final class SwipeSetupViewController: UIViewController, ThemeRefreshable {
         ])
         contentStack.addArrangedSubview(periodCard)
 
-        // Aperçu
-        let previewCard = CardView(radius: 16)
-        previewTitle.font = ThemeManager.roundedFont(size: 16, weight: .semibold)
-        previewTitle.textColor = .label
+        // Aperçu en dégradé
+        previewTitle.font = ThemeManager.roundedScaledFont(size: 19, weight: .bold, textStyle: .headline)
+        previewTitle.adjustsFontForContentSizeCategory = true
+        previewTitle.textColor = .white
         previewTitle.numberOfLines = 0
         previewDetail.font = .preferredFont(forTextStyle: .footnote)
-        previewDetail.textColor = .secondaryLabel
+        previewDetail.adjustsFontForContentSizeCategory = true
+        previewDetail.textColor = UIColor.white.withAlphaComponent(0.9)
         previewDetail.numberOfLines = 0
         let previewText = UIStackView(arrangedSubviews: [previewTitle, previewDetail])
         previewText.axis = .vertical
@@ -192,15 +221,15 @@ final class SwipeSetupViewController: UIViewController, ThemeRefreshable {
         previewRow.spacing = 12
         previewCard.addSubview(previewRow)
         NSLayoutConstraint.activate([
-            previewRow.topAnchor.constraint(equalTo: previewCard.topAnchor, constant: 14),
-            previewRow.bottomAnchor.constraint(equalTo: previewCard.bottomAnchor, constant: -14),
-            previewRow.leadingAnchor.constraint(equalTo: previewCard.leadingAnchor, constant: 14),
-            previewRow.trailingAnchor.constraint(equalTo: previewCard.trailingAnchor, constant: -14)
+            previewRow.topAnchor.constraint(equalTo: previewCard.topAnchor, constant: 16),
+            previewRow.bottomAnchor.constraint(equalTo: previewCard.bottomAnchor, constant: -16),
+            previewRow.leadingAnchor.constraint(equalTo: previewCard.leadingAnchor, constant: 16),
+            previewRow.trailingAnchor.constraint(equalTo: previewCard.trailingAnchor, constant: -16)
         ])
         contentStack.addArrangedSubview(previewCard)
 
-        contentStack.addArrangedSubview(startButton)
         startButton.addAction(UIAction { [weak self] _ in self?.startTapped() }, for: .touchUpInside)
+        contentStack.addArrangedSubview(startButton)
 
         emptyHint.font = .preferredFont(forTextStyle: .footnote)
         emptyHint.textColor = .secondaryLabel
@@ -227,20 +256,22 @@ final class SwipeSetupViewController: UIViewController, ThemeRefreshable {
             stack.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
             stack.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor),
             stack.heightAnchor.constraint(equalTo: scroll.frameLayoutGuide.heightAnchor),
-            scroll.heightAnchor.constraint(equalToConstant: 38)
+            scroll.heightAnchor.constraint(equalToConstant: 44)
         ])
         return scroll
     }
 
     private func makeCard(title: String, content: UIView) -> UIView {
-        let card = CardView(radius: 16)
+        let card = CardView(radius: 22)
         let stack = UIStackView()
         stack.translatesAutoresizingMaskIntoConstraints = false
         stack.axis = .vertical
-        stack.spacing = 10
+        stack.spacing = 12
         let label = UILabel()
-        label.font = ThemeManager.roundedFont(size: 16, weight: .bold)
+        label.font = ThemeManager.roundedScaledFont(size: 17, weight: .bold, textStyle: .headline)
+        label.adjustsFontForContentSizeCategory = true
         label.textColor = .label
+        label.numberOfLines = 0
         label.text = title
         stack.addArrangedSubview(label)
         stack.addArrangedSubview(content)
@@ -270,10 +301,8 @@ final class SwipeSetupViewController: UIViewController, ThemeRefreshable {
     private func selectPeriod(_ value: Period) {
         ThemeManager.shared.selectionHaptic()
         period = value
-        for (title, chip) in periodChips {
-            let match = title == value.title
-            chip.isSelected = match
-            chip.refreshStyle()
+        for (key, tile) in periodTiles {
+            tile.isSelected = key == value
         }
         refreshPeriodDetail()
         updatePreview()
@@ -416,7 +445,6 @@ final class SwipeSetupViewController: UIViewController, ThemeRefreshable {
 
     private func updatePreview() {
         let count = matchingItems().count
-        previewBadge.setTint(ThemeManager.shared.accentColor)
         previewTitle.text = LCount("%d élément prêt à être trié", "%d éléments prêts à être triés", count)
         previewDetail.text = "\(mediaFilter.title) · \(periodDetailText())"
         startButton.isEnabled = count > 0
@@ -439,11 +467,13 @@ final class SwipeSetupViewController: UIViewController, ThemeRefreshable {
     // MARK: - Thème et notifications
 
     func applyTheme() {
+        glowView.applyTheme()
         mediaChips.values.forEach { $0.refreshStyle() }
-        periodChips.values.forEach { $0.refreshStyle() }
-        previewBadge.setTint(ThemeManager.shared.accentColor)
+        periodTiles.values.forEach { $0.applyTheme() }
+        previewCard.applyTheme()
         startButton.applyStyle()
         monthRow?.isActive = false
+        updatePreview()
     }
 
     @objc private func handleChange() {
@@ -452,5 +482,122 @@ final class SwipeSetupViewController: UIViewController, ThemeRefreshable {
 
     @objc private func handleSettingsChange() {
         applyTheme()
+    }
+}
+
+// MARK: - Tuile de période
+
+private final class PeriodTile: UIControl {
+
+    private let iconView = UIImageView()
+    private let captionLabel = UILabel()
+    private let gradientLayer = CAGradientLayer()
+    private let stack = UIStackView()
+
+    override var isSelected: Bool {
+        didSet { refreshStyle() }
+    }
+
+    init(title: String, symbol: String) {
+        super.init(frame: .zero)
+        translatesAutoresizingMaskIntoConstraints = false
+        layer.cornerRadius = 16
+        layer.cornerCurve = .continuous
+        layer.masksToBounds = true
+        layer.borderWidth = 0.7
+        gradientLayer.startPoint = CGPoint(x: 0.1, y: 0)
+        gradientLayer.endPoint = CGPoint(x: 0.9, y: 1)
+        gradientLayer.cornerRadius = 16
+        gradientLayer.masksToBounds = true
+        layer.insertSublayer(gradientLayer, at: 0)
+
+        iconView.translatesAutoresizingMaskIntoConstraints = false
+        iconView.contentMode = .center
+        iconView.image = UIImage(systemName: symbol,
+                                 withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold))
+            ?? UIImage(systemName: "sparkles", withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold))
+
+        captionLabel.translatesAutoresizingMaskIntoConstraints = false
+        captionLabel.font = ThemeManager.roundedScaledFont(size: 14, weight: .semibold, textStyle: .subheadline)
+        captionLabel.adjustsFontForContentSizeCategory = true
+        captionLabel.text = title
+        captionLabel.textAlignment = .center
+        captionLabel.numberOfLines = 0
+        captionLabel.setContentCompressionResistancePriority(.required, for: .vertical)
+
+        stack.addArrangedSubview(iconView)
+        stack.addArrangedSubview(captionLabel)
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        stack.axis = .vertical
+        stack.alignment = .center
+        stack.spacing = 6
+        stack.isUserInteractionEnabled = false
+        addSubview(stack)
+
+        NSLayoutConstraint.activate([
+            heightAnchor.constraint(greaterThanOrEqualToConstant: 78),
+            stack.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: 10),
+            stack.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -10),
+            stack.centerYAnchor.constraint(equalTo: centerYAnchor),
+            stack.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 8),
+            stack.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -8)
+        ])
+
+        isAccessibilityElement = true
+        accessibilityTraits = .button
+        accessibilityLabel = title
+        refreshStyle()
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override var intrinsicContentSize: CGSize {
+        let fit = stack.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize)
+        return CGSize(width: UIView.noIntrinsicMetric, height: max(78, fit.height + 20))
+    }
+
+    func refreshStyle() {
+        let theme = ThemeManager.shared
+        if isSelected {
+            backgroundColor = .clear
+            gradientLayer.isHidden = false
+            gradientLayer.colors = theme.accentGradientPair
+            iconView.tintColor = .white
+            captionLabel.textColor = .white
+            layer.borderWidth = 0
+            layer.shadowColor = theme.accentColor.cgColor
+            layer.shadowOpacity = theme.isDark ? 0.4 : 0.24
+            layer.shadowRadius = 10
+            layer.shadowOffset = CGSize(width: 0, height: 4)
+            accessibilityTraits = [.button, .selected]
+        } else {
+            backgroundColor = theme.fillColor
+            gradientLayer.isHidden = true
+            iconView.tintColor = theme.accentColor
+            captionLabel.textColor = .label
+            layer.borderWidth = 0.7
+            layer.borderColor = theme.cardBorderColor.resolvedColor(with: traitCollection).cgColor
+            layer.shadowOpacity = 0
+            accessibilityTraits = .button
+        }
+    }
+
+    func applyTheme() {
+        refreshStyle()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        gradientLayer.frame = bounds
+        gradientLayer.cornerRadius = layer.cornerRadius
+    }
+
+    override var isHighlighted: Bool {
+        didSet {
+            guard ThemeManager.shared.animationsEnabled else { return }
+            UIView.animate(withDuration: 0.14, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction]) {
+                self.transform = self.isHighlighted ? CGAffineTransform(scaleX: 0.96, y: 0.96) : .identity
+            }
+        }
     }
 }

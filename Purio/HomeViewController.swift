@@ -2,8 +2,10 @@
 //  HomeViewController.swift
 //  Purio
 //
-//  Onglet « Nettoyer » : poids de la photothèque et outils de nettoyage
-//  (doublons, similaires, captures, floues, Live, vidéos).
+//  Onglet « Nettoyer » : tri du jour, poids de la photothèque et outils de
+//  nettoyage (doublons, similaires, captures, floues, Live, vidéos).
+//  Chaque outil propose aussi un bouton « Balayer » qui lance le tri façon
+//  Tinder directement sur sa liste.
 //
 
 import UIKit
@@ -43,6 +45,11 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
         }
     }
 
+    private enum AnalysisDestination {
+        case review
+        case swipe
+    }
+
     private final class CancelToken {
         private let lock = NSLock()
         private var cancelled = false
@@ -62,13 +69,17 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
 
     // MARK: - Vues
 
+    private let glowView = BackgroundGlowView()
     private let scrollView = UIScrollView()
     private let contentStack = UIStackView()
     private let sizeLabel = UILabel()
     private let countLabel = UILabel()
+    private var photosPill: PillTagView?
+    private var videosPill: PillTagView?
     private var storageBadge: IconBadgeView?
     private var limitedCard: LimitedAccessCard?
     private var toolCards: [Tool: ToolCardView] = [:]
+    private let dailyCard = DailyHeroCard()
 
     // MARK: - Analyse
 
@@ -106,42 +117,58 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
     // MARK: - Disposition
 
     private func setupLayout() {
+        view.addSubview(glowView)
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         scrollView.alwaysBounceVertical = true
         scrollView.showsVerticalScrollIndicator = false
-        scrollView.contentInset.bottom = 92
+        scrollView.contentInset.bottom = 104
         view.addSubview(scrollView)
 
         contentStack.translatesAutoresizingMaskIntoConstraints = false
         contentStack.axis = .vertical
-        contentStack.spacing = 12
+        contentStack.spacing = 14
         scrollView.addSubview(contentStack)
 
         NSLayoutConstraint.activate([
+            glowView.topAnchor.constraint(equalTo: view.topAnchor),
+            glowView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            glowView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            glowView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+
             scrollView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
 
-            contentStack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 10),
-            contentStack.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -20),
+            contentStack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 8),
+            contentStack.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -24),
             contentStack.leadingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.leadingAnchor, constant: 20),
             contentStack.trailingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.trailingAnchor, constant: -20)
         ])
 
-        // En-tête
-        let headerStack = UIStackView(arrangedSubviews: [
-            UIFactory.titleLabel("Purio"),
-            UIFactory.subtitleLabel(L("Nettoyez vos photos, gardez l'essentiel."))
-        ])
-        headerStack.axis = .vertical
-        headerStack.spacing = 2
-        contentStack.addArrangedSubview(headerStack)
-        contentStack.setCustomSpacing(16, after: headerStack)
+        // En-tête de marque
+        let mark = AppIconTileView(size: 46, image: PurioAssets.logo, symbol: "sparkles")
+        let titleLabel = UIFactory.titleLabel("Purio")
+        let subtitleLabel = UIFactory.subtitleLabel(L("Nettoyez vos photos, gardez l'essentiel."))
+        let titleStack = UIStackView(arrangedSubviews: [titleLabel, subtitleLabel])
+        titleStack.axis = .vertical
+        titleStack.spacing = 1
+        let headerRow = UIStackView(arrangedSubviews: [mark, titleStack])
+        headerRow.translatesAutoresizingMaskIntoConstraints = false
+        headerRow.axis = .horizontal
+        headerRow.alignment = .center
+        headerRow.spacing = 12
+        contentStack.addArrangedSubview(headerRow)
+        contentStack.setCustomSpacing(18, after: headerRow)
+
+        // Carte « Aujourd'hui, avant »
+        dailyCard.addAction(UIAction { [weak self] _ in self?.openDailyTriage() }, for: .touchUpInside)
+        contentStack.addArrangedSubview(dailyCard)
+        contentStack.setCustomSpacing(14, after: dailyCard)
 
         // Carte photothèque
         contentStack.addArrangedSubview(makeStorageCard())
-        contentStack.setCustomSpacing(16, after: contentStack.arrangedSubviews.last!)
+        contentStack.setCustomSpacing(14, after: contentStack.arrangedSubviews.last!)
 
         // Bannière accès limité
         let limited = LimitedAccessCard()
@@ -151,21 +178,36 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
 
         // Outils
         let toolsTitle = UIFactory.sectionLabel(L("Nettoyer"))
-        contentStack.setCustomSpacing(18, after: contentStack.arrangedSubviews.last!)
+        contentStack.setCustomSpacing(22, after: contentStack.arrangedSubviews.last!)
         contentStack.addArrangedSubview(toolsTitle)
-        contentStack.setCustomSpacing(8, after: toolsTitle)
+        contentStack.setCustomSpacing(12, after: toolsTitle)
 
-        let toolsStack = UIStackView()
-        toolsStack.axis = .vertical
-        toolsStack.spacing = 10
-        for tool in Tool.allCases {
-            let card = ToolCardView(symbol: tool.symbol, title: tool.title)
-            card.addAction(UIAction { [weak self] _ in self?.openTool(tool) }, for: .touchUpInside)
-            toolCards[tool] = card
-            toolsStack.addArrangedSubview(card)
+        let tools = Tool.allCases
+        let rowsStack = UIStackView()
+        rowsStack.axis = .vertical
+        rowsStack.spacing = 12
+        var index = 0
+        while index < tools.count {
+            let row = UIStackView()
+            row.axis = .horizontal
+            row.spacing = 12
+            row.distribution = .fillEqually
+            row.alignment = .fill
+            for offset in 0..<2 {
+                if index + offset < tools.count {
+                    let tool = tools[index + offset]
+                    let card = ToolCardView(symbol: tool.symbol, title: tool.title)
+                    card.addAction(UIAction { [weak self] _ in self?.openTool(tool) }, for: .touchUpInside)
+                    card.onSwipe = { [weak self] in self?.swipeTool(tool) }
+                    toolCards[tool] = card
+                    row.addArrangedSubview(card)
+                }
+            }
+            rowsStack.addArrangedSubview(row)
+            index += 2
         }
-        contentStack.addArrangedSubview(toolsStack)
-        contentStack.setCustomSpacing(16, after: toolsStack)
+        contentStack.addArrangedSubview(rowsStack)
+        contentStack.setCustomSpacing(20, after: rowsStack)
 
         let footer = UIFactory.captionLabel(L("Tout se passe sur votre iPhone. Aucune photo n'est envoyée."))
         footer.textAlignment = .center
@@ -173,37 +215,55 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
     }
 
     private func makeStorageCard() -> UIView {
-        let card = CardView(radius: 20)
-        let badge = IconBadgeView(symbol: "internaldrive.fill", tint: ThemeManager.shared.accentColor, size: 46)
+        let card = CardView(radius: 24)
+        let badge = IconBadgeView(symbol: "internaldrive.fill", tint: ThemeManager.shared.accentColor, size: 50)
         storageBadge = badge
 
         sizeLabel.translatesAutoresizingMaskIntoConstraints = false
-        sizeLabel.font = ThemeManager.roundedFont(size: 28, weight: .bold)
+        sizeLabel.font = ThemeManager.roundedScaledFont(size: 30, weight: .bold, textStyle: .title1)
+        sizeLabel.adjustsFontForContentSizeCategory = true
         sizeLabel.textColor = .label
         sizeLabel.text = "—"
         sizeLabel.adjustsFontSizeToFitWidth = true
-        sizeLabel.minimumScaleFactor = 0.7
+        sizeLabel.minimumScaleFactor = 0.6
 
         countLabel.translatesAutoresizingMaskIntoConstraints = false
         countLabel.font = .preferredFont(forTextStyle: .footnote)
+        countLabel.adjustsFontForContentSizeCategory = true
         countLabel.textColor = .secondaryLabel
+        countLabel.numberOfLines = 0
 
         let textStack = UIStackView(arrangedSubviews: [sizeLabel, countLabel])
         textStack.axis = .vertical
         textStack.spacing = 1
 
-        let row = UIStackView(arrangedSubviews: [badge, textStack])
-        row.translatesAutoresizingMaskIntoConstraints = false
-        row.axis = .horizontal
-        row.alignment = .center
-        row.spacing = 14
-        card.addSubview(row)
+        let topRow = UIStackView(arrangedSubviews: [badge, textStack])
+        topRow.translatesAutoresizingMaskIntoConstraints = false
+        topRow.axis = .horizontal
+        topRow.alignment = .center
+        topRow.spacing = 14
 
+        let photoPill = PillTagView(symbol: "photo.fill", text: "—")
+        photosPill = photoPill
+        let videoPill = PillTagView(symbol: "video.fill", text: "—")
+        videosPill = videoPill
+        let pillsRow = UIStackView(arrangedSubviews: [photoPill, videoPill])
+        pillsRow.translatesAutoresizingMaskIntoConstraints = false
+        pillsRow.axis = .horizontal
+        pillsRow.spacing = 8
+        pillsRow.alignment = .center
+
+        card.addSubview(topRow)
+        card.addSubview(pillsRow)
         NSLayoutConstraint.activate([
-            row.topAnchor.constraint(equalTo: card.topAnchor, constant: 18),
-            row.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -18),
-            row.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 16),
-            row.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -16)
+            topRow.topAnchor.constraint(equalTo: card.topAnchor, constant: 18),
+            topRow.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 16),
+            topRow.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -16),
+
+            pillsRow.topAnchor.constraint(equalTo: topRow.bottomAnchor, constant: 14),
+            pillsRow.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 16),
+            pillsRow.trailingAnchor.constraint(lessThanOrEqualTo: card.trailingAnchor, constant: -16),
+            pillsRow.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -16)
         ])
         return card
     }
@@ -215,6 +275,7 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
         center.addObserver(self, selector: #selector(handleLibraryChange), name: .libraryDidChange, object: nil)
         center.addObserver(self, selector: #selector(handleStoreChange), name: .libraryStoreDidChange, object: nil)
         center.addObserver(self, selector: #selector(handleSettingsChange), name: .didUpdateAppSettings, object: nil)
+        center.addObserver(self, selector: #selector(handleStoreChange), name: .dailyTriageDidChange, object: nil)
     }
 
     @objc private func handleLibraryChange() {
@@ -226,6 +287,7 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
 
     @objc private func handleStoreChange() {
         updateToolSubtitles()
+        updateDailyCard()
     }
 
     @objc private func handleSettingsChange() {
@@ -233,12 +295,21 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
     }
 
     func applyTheme() {
+        glowView.applyTheme()
         storageBadge?.setTint(ThemeManager.shared.accentColor)
         limitedCard?.applyTheme()
         toolCards.values.forEach { $0.applyTheme() }
+        dailyCard.applyTheme()
+        updateDailyCard()
     }
 
     // MARK: - Résumés
+
+    private func updateDailyCard() {
+        let done = AppSettings.shared.hasTriagedToday
+        let items = DailyReminderManager.todayItems()
+        dailyCard.configure(done: done, count: items.count, dateText: DailyReminderManager.todayDateText())
+    }
 
     private func refreshSubtitles() {
         let service = PhotoLibraryService.shared
@@ -247,6 +318,9 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
         guard service.isLoaded else {
             sizeLabel.text = "—"
             countLabel.text = L("Chargement de la photothèque…")
+            photosPill?.setText("—")
+            videosPill?.setText("—")
+            updateDailyCard()
             return
         }
 
@@ -258,6 +332,8 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
         countLabel.text = items.isEmpty
             ? L("Aucune photo ni vidéo")
             : "\(LCount("%d photo", "%d photos", photosCount)) · \(LCount("%d vidéo", "%d vidéos", videosCount))"
+        photosPill?.setText(LCount("%d photo", "%d photos", photosCount))
+        videosPill?.setText(LCount("%d vidéo", "%d vidéos", videosCount))
 
         let visible = items.filter { !LibraryStore.shared.isExcluded($0.id) }
         refreshGeneration += 1
@@ -271,6 +347,7 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
             }
         }
         updateToolSubtitles()
+        updateDailyCard()
     }
 
     private func updateToolSubtitles() {
@@ -335,7 +412,31 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
         }
     }
 
+    // MARK: - Tri du jour
+
+    private func openDailyTriage() {
+        ThemeManager.shared.selectionHaptic()
+        guard presentedViewController == nil else { return }
+        let controller = DailyTriageViewController()
+        controller.modalPresentationStyle = .fullScreen
+        present(controller, animated: true)
+    }
+
     // MARK: - Outils
+
+    private func toolItems(_ tool: Tool, groups: [PhotoAnalyzer.Group]) -> [MediaItem] {
+        switch tool {
+        case .screenshots:
+            return PhotoLibraryService.shared.items.filter { !LibraryStore.shared.isExcluded($0.id) && $0.isScreenshot }
+        case .live:
+            return PhotoLibraryService.shared.items.filter { !LibraryStore.shared.isExcluded($0.id) && $0.isLivePhoto }
+        case .videos:
+            return PhotoLibraryService.shared.items.filter { !LibraryStore.shared.isExcluded($0.id) && $0.isVideo }
+                .sorted { $0.fileSize > $1.fileSize }
+        case .duplicates, .similar, .blurry:
+            return groups.flatMap { $0.items }
+        }
+    }
 
     private func openTool(_ tool: Tool) {
         ThemeManager.shared.selectionHaptic()
@@ -363,16 +464,77 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
             if let cache = similarCache {
                 pushReview(tool: tool, groups: filterGroups(cache))
             } else {
-                runSimilarAnalysis()
+                runSimilarAnalysis(destination: .review)
             }
         case .blurry:
             if let cache = blurryCache {
                 let items = cache.filter { !store.isExcluded($0.id) }
                 pushReview(tool: tool, groups: [PhotoAnalyzer.Group(items: items, preselectedIDs: [])])
             } else {
-                runBlurryAnalysis()
+                runBlurryAnalysis(destination: .review)
             }
         }
+    }
+
+    /// Lance le balayage façon Tinder directement sur la liste d'un outil.
+    private func swipeTool(_ tool: Tool) {
+        ThemeManager.shared.selectionHaptic()
+        let store = LibraryStore.shared
+        let visible = PhotoLibraryService.shared.items.filter { !store.isExcluded($0.id) }
+
+        switch tool {
+        case .screenshots, .live, .videos:
+            let items = toolItems(tool, groups: [])
+            presentSwipe(items: items, title: tool.title, tool: tool)
+        case .duplicates:
+            analysisQueue.async { [weak self] in
+                let groups = PhotoAnalyzer.duplicates(in: visible)
+                DispatchQueue.main.async {
+                    guard let self = self else { return }
+                    let filtered = self.filterGroups(groups)
+                    let items = filtered.flatMap { $0.items }
+                    self.presentSwipe(items: items, title: tool.title, tool: tool)
+                }
+            }
+        case .similar:
+            if let cache = similarCache {
+                let items = filterGroups(cache).flatMap { $0.items }
+                presentSwipe(items: items, title: tool.title, tool: tool)
+            } else {
+                runSimilarAnalysis(destination: .swipe)
+            }
+        case .blurry:
+            if let cache = blurryCache {
+                let items = cache.filter { !store.isExcluded($0.id) }
+                presentSwipe(items: items, title: tool.title, tool: tool)
+            } else {
+                runBlurryAnalysis(destination: .swipe)
+            }
+        }
+    }
+
+    private func presentSwipe(items: [MediaItem], title: String, tool: Tool?) {
+        guard !items.isEmpty else {
+            if let tool = tool {
+                let message: String
+                switch tool {
+                case .duplicates: message = L("Aucun doublon")
+                case .similar: message = L("Aucune photo similaire")
+                case .blurry: message = L("Aucune photo floue")
+                case .screenshots: message = L("Aucune capture d'écran")
+                case .live: message = L("Aucune Live Photo")
+                case .videos: message = L("Aucune vidéo")
+                }
+                Toast.show(message, in: view)
+            } else {
+                Toast.show(L("Aucun élément ne correspond dans votre photothèque."), in: view)
+            }
+            return
+        }
+        guard presentedViewController == nil else { return }
+        let controller = SwipeViewController(items: items, mode: .normal, sessionTitle: title)
+        controller.modalPresentationStyle = .fullScreen
+        present(controller, animated: true)
     }
 
     private func pushReview(tool: Tool, groups: [PhotoAnalyzer.Group]) {
@@ -383,7 +545,7 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
         navigationController?.pushViewController(vc, animated: true)
     }
 
-    private func runSimilarAnalysis() {
+    private func runSimilarAnalysis(destination: AnalysisDestination) {
         let token = CancelToken()
         let visible = PhotoLibraryService.shared.items.filter { !LibraryStore.shared.isExcluded($0.id) }
         let overlay = ProgressOverlay.show(in: view,
@@ -400,13 +562,19 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
                 overlay.dismiss()
                 guard let self = self, !token.isCancelled else { return }
                 self.similarCache = groups
+                let filtered = self.filterGroups(groups)
                 self.updateToolSubtitles()
-                self.pushReview(tool: .similar, groups: groups)
+                switch destination {
+                case .review:
+                    self.pushReview(tool: .similar, groups: filtered)
+                case .swipe:
+                    self.presentSwipe(items: filtered.flatMap { $0.items }, title: Tool.similar.title, tool: .similar)
+                }
             }
         }
     }
 
-    private func runBlurryAnalysis() {
+    private func runBlurryAnalysis(destination: AnalysisDestination) {
         let token = CancelToken()
         let visible = PhotoLibraryService.shared.items.filter { !LibraryStore.shared.isExcluded($0.id) }
         let overlay = ProgressOverlay.show(in: view,
@@ -424,7 +592,12 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
                 guard let self = self, !token.isCancelled else { return }
                 self.blurryCache = items
                 self.updateToolSubtitles()
-                self.pushReview(tool: .blurry, groups: [PhotoAnalyzer.Group(items: items, preselectedIDs: [])])
+                switch destination {
+                case .review:
+                    self.pushReview(tool: .blurry, groups: [PhotoAnalyzer.Group(items: items, preselectedIDs: [])])
+                case .swipe:
+                    self.presentSwipe(items: items, title: Tool.blurry.title, tool: .blurry)
+                }
             }
         }
     }
@@ -437,45 +610,61 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
     }
 }
 
-// MARK: - Carte outil
+// MARK: - Carte « Aujourd'hui, avant »
 
-private final class ToolCardView: UIControl {
+private final class DailyHeroCard: UIControl {
 
-    private let badge: IconBadgeView
+    private let gradientCard = GradientCardView(radius: 24)
+    private let badge = IconBadgeView(symbol: "calendar.badge.clock", tint: .white, background: UIColor.white.withAlphaComponent(0.22), size: 46)
+    private let eyebrowLabel = UILabel()
     private let titleLabel = UILabel()
-    private let subtitleLabel = UILabel()
+    private let detailLabel = UILabel()
+    private let chevron = UIImageView()
 
-    init(symbol: String, title: String) {
-        badge = IconBadgeView(symbol: symbol, tint: ThemeManager.shared.accentColor, size: 40)
+    init() {
         super.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false
-        backgroundColor = ThemeManager.shared.cardColor
-        layer.cornerRadius = 16
-        layer.cornerCurve = .continuous
-        layer.borderWidth = 0.7
+        gradientCard.isUserInteractionEnabled = false
+        addSubview(gradientCard)
+        NSLayoutConstraint.activate([
+            gradientCard.topAnchor.constraint(equalTo: topAnchor),
+            gradientCard.bottomAnchor.constraint(equalTo: bottomAnchor),
+            gradientCard.leadingAnchor.constraint(equalTo: leadingAnchor),
+            gradientCard.trailingAnchor.constraint(equalTo: trailingAnchor)
+        ])
 
-        titleLabel.font = ThemeManager.roundedFont(size: 16, weight: .semibold)
-        titleLabel.textColor = .label
-        titleLabel.text = title
-        titleLabel.numberOfLines = 1
+        eyebrowLabel.translatesAutoresizingMaskIntoConstraints = false
+        eyebrowLabel.font = ThemeManager.roundedScaledFont(size: 12, weight: .bold, textStyle: .caption1)
+        eyebrowLabel.adjustsFontForContentSizeCategory = true
+        eyebrowLabel.textColor = UIColor.white.withAlphaComponent(0.86)
+        eyebrowLabel.text = L("Tri du jour")
+        eyebrowLabel.numberOfLines = 0
+
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        titleLabel.font = ThemeManager.roundedScaledFont(size: 21, weight: .bold, textStyle: .title3)
         titleLabel.adjustsFontForContentSizeCategory = true
+        titleLabel.textColor = .white
+        titleLabel.text = L("Aujourd'hui, avant")
+        titleLabel.numberOfLines = 0
 
-        subtitleLabel.font = .preferredFont(forTextStyle: .footnote)
-        subtitleLabel.textColor = .secondaryLabel
-        subtitleLabel.text = L("Chargement…")
-        subtitleLabel.numberOfLines = 2
-        subtitleLabel.adjustsFontForContentSizeCategory = true
+        detailLabel.translatesAutoresizingMaskIntoConstraints = false
+        detailLabel.font = .preferredFont(forTextStyle: .footnote)
+        detailLabel.adjustsFontForContentSizeCategory = true
+        detailLabel.textColor = UIColor.white.withAlphaComponent(0.90)
+        detailLabel.numberOfLines = 0
 
-        let textStack = UIStackView(arrangedSubviews: [titleLabel, subtitleLabel])
-        textStack.axis = .vertical
-        textStack.spacing = 1
-
-        let chevron = UIImageView(image: UIImage(systemName: "chevron.right",
-                                                 withConfiguration: UIImage.SymbolConfiguration(pointSize: 12, weight: .semibold)))
-        chevron.tintColor = .tertiaryLabel
+        chevron.translatesAutoresizingMaskIntoConstraints = false
+        chevron.image = UIImage(systemName: "chevron.right",
+                                withConfiguration: UIImage.SymbolConfiguration(pointSize: 14, weight: .bold))
+        chevron.tintColor = UIColor.white.withAlphaComponent(0.9)
         chevron.contentMode = .center
         chevron.setContentHuggingPriority(.required, for: .horizontal)
         chevron.setContentCompressionResistancePriority(.required, for: .horizontal)
+
+        let textStack = UIStackView(arrangedSubviews: [eyebrowLabel, titleLabel, detailLabel])
+        textStack.translatesAutoresizingMaskIntoConstraints = false
+        textStack.axis = .vertical
+        textStack.spacing = 2
 
         let row = UIStackView(arrangedSubviews: [badge, textStack, chevron])
         row.translatesAutoresizingMaskIntoConstraints = false
@@ -483,13 +672,135 @@ private final class ToolCardView: UIControl {
         row.alignment = .center
         row.spacing = 12
         row.isUserInteractionEnabled = false
-        addSubview(row)
+        gradientCard.addSubview(row)
+        NSLayoutConstraint.activate([
+            row.topAnchor.constraint(equalTo: gradientCard.topAnchor, constant: 16),
+            row.bottomAnchor.constraint(equalTo: gradientCard.bottomAnchor, constant: -16),
+            row.leadingAnchor.constraint(equalTo: gradientCard.leadingAnchor, constant: 16),
+            row.trailingAnchor.constraint(equalTo: gradientCard.trailingAnchor, constant: -16)
+        ])
+
+        isAccessibilityElement = true
+        accessibilityTraits = .button
+        configure(done: AppSettings.shared.hasTriagedToday, count: DailyReminderManager.todayItems().count,
+                  dateText: DailyReminderManager.todayDateText())
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    func configure(done: Bool, count: Int, dateText: String) {
+        if done {
+            titleLabel.text = L("C'est fait pour aujourd'hui")
+            detailLabel.text = L("Revenez demain pour les souvenirs d'un autre jour.")
+            eyebrowLabel.text = L("Tri du jour")
+        } else if count == 0 {
+            titleLabel.text = L("Aujourd'hui, avant")
+            detailLabel.text = LF("Aucune photo du %@, les années précédentes.", dateText)
+            eyebrowLabel.text = L("Tri du jour")
+        } else {
+            titleLabel.text = L("Aujourd'hui, avant")
+            detailLabel.text = count == 1
+                ? LF("%d photo du %@, les années précédentes", 1, dateText)
+                : LF("%d photos du %@, les années précédentes", count, dateText)
+            eyebrowLabel.text = L("Tri du jour")
+        }
+        accessibilityLabel = "\(eyebrowLabel.text ?? "") : \(titleLabel.text ?? ""). \(detailLabel.text ?? "")"
+    }
+
+    func applyTheme() {
+        gradientCard.applyTheme()
+    }
+
+    override var isHighlighted: Bool {
+        didSet {
+            guard ThemeManager.shared.animationsEnabled else { return }
+            UIView.animate(withDuration: 0.16, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction, .curveEaseOut]) {
+                self.transform = self.isHighlighted ? CGAffineTransform(scaleX: 0.975, y: 0.975) : .identity
+            }
+        }
+    }
+}
+
+// MARK: - Carte outil (grille)
+
+private final class ToolCardView: UIControl {
+
+    var onSwipe: (() -> Void)?
+    private let badge: IconBadgeView
+    private let titleLabel = UILabel()
+    private let subtitleLabel = UILabel()
+    private let chevron = UIImageView()
+    private let swipeButton = SwipePillButton(frame: .zero)
+
+    init(symbol: String, title: String) {
+        badge = IconBadgeView(symbol: symbol, tint: ThemeManager.shared.accentColor, size: 42)
+        super.init(frame: .zero)
+        translatesAutoresizingMaskIntoConstraints = false
+        backgroundColor = ThemeManager.shared.elevatedCardColor
+        layer.cornerRadius = 22
+        layer.cornerCurve = .continuous
+        layer.borderWidth = 0.7
+        layer.shadowColor = ThemeManager.shared.shadowColor.cgColor
+        layer.shadowOpacity = 1
+        layer.shadowRadius = 14
+        layer.shadowOffset = CGSize(width: 0, height: 6)
+
+        titleLabel.font = ThemeManager.roundedScaledFont(size: 15.5, weight: .semibold, textStyle: .headline)
+        titleLabel.adjustsFontForContentSizeCategory = true
+        titleLabel.textColor = .label
+        titleLabel.text = title
+        titleLabel.numberOfLines = 0
+        titleLabel.setContentCompressionResistancePriority(.required, for: .vertical)
+        titleLabel.setContentHuggingPriority(.required, for: .vertical)
+
+        subtitleLabel.font = .preferredFont(forTextStyle: .footnote)
+        subtitleLabel.adjustsFontForContentSizeCategory = true
+        subtitleLabel.textColor = .secondaryLabel
+        subtitleLabel.text = L("Chargement…")
+        subtitleLabel.numberOfLines = 0
+
+        chevron.image = UIImage(systemName: "chevron.right",
+                                withConfiguration: UIImage.SymbolConfiguration(pointSize: 12, weight: .semibold))
+        chevron.tintColor = .tertiaryLabel
+        chevron.contentMode = .center
+        chevron.setContentHuggingPriority(.required, for: .horizontal)
+        chevron.setContentCompressionResistancePriority(.required, for: .horizontal)
+        chevron.translatesAutoresizingMaskIntoConstraints = false
+
+        let topRow = UIStackView(arrangedSubviews: [badge, chevron])
+        topRow.translatesAutoresizingMaskIntoConstraints = false
+        topRow.axis = .horizontal
+        topRow.alignment = .center
+        topRow.distribution = .equalSpacing
+        topRow.isUserInteractionEnabled = false
+
+        let textStack = UIStackView(arrangedSubviews: [titleLabel, subtitleLabel])
+        textStack.translatesAutoresizingMaskIntoConstraints = false
+        textStack.axis = .vertical
+        textStack.spacing = 2
+        textStack.isUserInteractionEnabled = false
+
+        swipeButton.addAction(UIAction { [weak self] _ in self?.onSwipe?() }, for: .touchUpInside)
+        swipeButton.accessibilityLabel = "\(L("Balayer cette liste")) : \(title)"
+
+        addSubview(topRow)
+        addSubview(textStack)
+        addSubview(swipeButton)
 
         NSLayoutConstraint.activate([
-            row.topAnchor.constraint(equalTo: topAnchor, constant: 12),
-            row.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -12),
-            row.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 14),
-            row.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -14)
+            topRow.topAnchor.constraint(equalTo: topAnchor, constant: 14),
+            topRow.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 14),
+            topRow.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -14),
+
+            textStack.topAnchor.constraint(equalTo: topRow.bottomAnchor, constant: 10),
+            textStack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 14),
+            textStack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -14),
+
+            swipeButton.topAnchor.constraint(equalTo: textStack.bottomAnchor, constant: 10),
+            swipeButton.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 14),
+            swipeButton.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -14),
+            swipeButton.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -14),
+            swipeButton.heightAnchor.constraint(equalToConstant: 32)
         ])
 
         isAccessibilityElement = true
@@ -506,15 +817,17 @@ private final class ToolCardView: UIControl {
 
     func applyTheme() {
         badge.setTint(ThemeManager.shared.accentColor)
+        swipeButton.applyTheme()
+        layer.shadowColor = ThemeManager.shared.shadowColor.resolvedColor(with: traitCollection).cgColor
     }
 
     override var isHighlighted: Bool {
         didSet {
-            UIView.animate(withDuration: 0.12, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction]) {
+            guard ThemeManager.shared.animationsEnabled else { return }
+            UIView.animate(withDuration: 0.16, delay: 0, options: [.beginFromCurrentState, .allowUserInteraction, .curveEaseOut]) {
                 self.transform = self.isHighlighted
-                    ? CGAffineTransform(scaleX: 0.985, y: 0.985)
+                    ? CGAffineTransform(scaleX: 0.97, y: 0.97)
                     : .identity
-                self.alpha = self.isHighlighted ? 0.9 : 1.0
             }
         }
     }
@@ -522,6 +835,8 @@ private final class ToolCardView: UIControl {
     override func layoutSubviews() {
         super.layoutSubviews()
         layer.borderColor = ThemeManager.shared.cardBorderColor.resolvedColor(with: traitCollection).cgColor
+        layer.shadowColor = ThemeManager.shared.shadowColor.resolvedColor(with: traitCollection).cgColor
+        layer.shadowPath = UIBezierPath(roundedRect: bounds, cornerRadius: layer.cornerRadius).cgPath
     }
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
@@ -530,23 +845,79 @@ private final class ToolCardView: UIControl {
     }
 }
 
+// MARK: - Petit bouton « Balayer »
+
+final class SwipePillButton: UIButton {
+
+    private let captionLabel = UILabel()
+    private let iconView = UIImageView()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        translatesAutoresizingMaskIntoConstraints = false
+        layer.cornerRadius = 16
+        layer.cornerCurve = .continuous
+
+        iconView.translatesAutoresizingMaskIntoConstraints = false
+        iconView.image = UIImage(systemName: "hand.draw.fill",
+                                 withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: .bold))
+        iconView.contentMode = .center
+        iconView.setContentHuggingPriority(.required, for: .horizontal)
+        iconView.setContentCompressionResistancePriority(.required, for: .horizontal)
+
+        captionLabel.translatesAutoresizingMaskIntoConstraints = false
+        captionLabel.font = ThemeManager.roundedScaledFont(size: 12.5, weight: .bold, textStyle: .caption1)
+        captionLabel.adjustsFontForContentSizeCategory = true
+        captionLabel.text = L("Balayer")
+        captionLabel.numberOfLines = 1
+        captionLabel.adjustsFontSizeToFitWidth = true
+        captionLabel.minimumScaleFactor = 0.8
+
+        let stack = UIStackView(arrangedSubviews: [iconView, captionLabel])
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        stack.axis = .horizontal
+        stack.alignment = .center
+        stack.spacing = 5
+        stack.isUserInteractionEnabled = false
+        addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.centerYAnchor.constraint(equalTo: centerYAnchor),
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 11),
+            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12)
+        ])
+        applyTheme()
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    func applyTheme() {
+        backgroundColor = ThemeManager.shared.softAccentColor
+        captionLabel.textColor = ThemeManager.shared.accentColor
+        iconView.tintColor = ThemeManager.shared.accentColor
+    }
+
+    override var isHighlighted: Bool {
+        didSet { alpha = isHighlighted ? 0.65 : 1.0 }
+    }
+}
+
 // MARK: - Bannière accès limité
 
 private final class LimitedAccessCard: UIControl {
 
-    private let badge = IconBadgeView(symbol: "exclamationmark.triangle.fill", tint: .systemOrange, size: 38)
+    private let badge = IconBadgeView(symbol: "exclamationmark.triangle.fill", tint: .white, background: UIColor.systemOrange, size: 38)
 
     init() {
         super.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false
-        backgroundColor = ThemeManager.shared.cardColor
-        layer.cornerRadius = 16
+        backgroundColor = ThemeManager.shared.elevatedCardColor
+        layer.cornerRadius = 20
         layer.cornerCurve = .continuous
-        layer.borderWidth = 0.7
+        layer.borderWidth = 0.8
         layer.borderColor = UIColor.systemOrange.withAlphaComponent(0.45).cgColor
 
         let title = UILabel()
-        title.font = ThemeManager.roundedFont(size: 15, weight: .semibold)
+        title.font = ThemeManager.roundedScaledFont(size: 15, weight: .semibold, textStyle: .subheadline)
         title.textColor = .label
         title.text = L("Accès limité aux photos")
         title.numberOfLines = 0
@@ -576,8 +947,8 @@ private final class LimitedAccessCard: UIControl {
         addSubview(row)
 
         NSLayoutConstraint.activate([
-            row.topAnchor.constraint(equalTo: topAnchor, constant: 12),
-            row.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -12),
+            row.topAnchor.constraint(equalTo: topAnchor, constant: 14),
+            row.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -14),
             row.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 14),
             row.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -14)
         ])
@@ -591,7 +962,7 @@ private final class LimitedAccessCard: UIControl {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     func applyTheme() {
-        badge.setTint(.systemOrange)
+        badge.setTint(.white, background: .systemOrange)
     }
 
     override var isHighlighted: Bool {

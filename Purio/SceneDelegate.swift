@@ -2,12 +2,19 @@
 //  SceneDelegate.swift
 //  Purio
 //
+//  Démarrage : animation du logo qui zoome en révélant l'app (uniquement au
+//  lancement à froid), puis page « Aujourd'hui, avant » si le tri du jour n'a
+//  pas encore été fait aujourd'hui.
+//
 
 import UIKit
 
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     var window: UIWindow?
+
+    private var didShowLaunchExperience = false
+    private var didPresentDailyTriage = false
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene else { return }
@@ -25,6 +32,17 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                                                name: .didUpdateAppSettings, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleBecomeActive),
                                                name: UIApplication.didBecomeActiveNotification, object: nil)
+
+        // Le rappel quotidien est toujours recalé sur les réglages actuels.
+        DailyReminderManager.shared.syncSchedule()
+
+        // Animation de lancement : une seule fois, au démarrage à froid.
+        if !didShowLaunchExperience {
+            didShowLaunchExperience = true
+            LaunchSplashView.present(in: window) { [weak self] in
+                self?.presentDailyTriageIfNeeded()
+            }
+        }
     }
 
     func sceneDidDisconnect(_ scene: UIScene) {}
@@ -41,7 +59,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     func sceneDidEnterBackground(_ scene: UIScene) {}
 
-    // MARK: - Events
+    // MARK: - Événements
 
     @objc private func handleLanguageChange() {
         AppRouter.setRoot(AppRouter.makeRoot(), animated: true)
@@ -56,6 +74,25 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         refreshRootIfNeeded()
         refreshLibraryIfNeeded()
     }
+
+    // MARK: - Tri du jour au démarrage
+
+    /// Affiche la page « Aujourd'hui, avant » au démarrage si le tri du jour
+    /// n'a pas été fait aujourd'hui. Ne fait rien sinon.
+    private func presentDailyTriageIfNeeded() {
+        guard !didPresentDailyTriage else { return }
+        guard AppSettings.shared.hasCompletedOnboarding else { return }
+        guard PhotoLibraryService.shared.hasAnyAccess else { return }
+        guard !AppSettings.shared.hasTriagedToday else { return }
+        guard let window = window, let root = window.rootViewController as? TabBarController,
+              root.presentedViewController == nil else { return }
+        didPresentDailyTriage = true
+        let controller = DailyTriageViewController()
+        controller.modalPresentationStyle = .fullScreen
+        root.present(controller, animated: true)
+    }
+
+    // MARK: - Racine
 
     private func refreshRootIfNeeded() {
         guard let window = window else { return }

@@ -50,7 +50,7 @@ final class LanguageSelectionViewController: UIViewController, UITableViewDataSo
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let language = languages[indexPath.row]
         let cell = tableView.dequeueReusableCell(withIdentifier: "LanguageCell", for: indexPath)
-        cell.backgroundColor = ThemeManager.shared.cardColor
+        cell.backgroundColor = ThemeManager.shared.elevatedCardColor
         var content = UIListContentConfiguration.subtitleCell()
         content.text = language.nativeName
         if language == .system {
@@ -58,7 +58,7 @@ final class LanguageSelectionViewController: UIViewController, UITableViewDataSo
         } else {
             content.secondaryText = nil
         }
-        content.textProperties.font = ThemeManager.roundedFont(size: 16, weight: .medium)
+        content.textProperties.font = ThemeManager.roundedScaledFont(size: 16, weight: .medium, textStyle: .body)
         content.textProperties.color = .label
         content.secondaryTextProperties.font = .preferredFont(forTextStyle: .footnote)
         content.secondaryTextProperties.color = .secondaryLabel
