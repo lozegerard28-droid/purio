@@ -1,0 +1,69 @@
+name: Build Purio IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: "macOS runner (macos-15-intel, macos-15, macos-26)"
+        default: "macos-15-intel"
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  ipa:
+    runs-on: ${{ github.event.inputs.runner || 'macos-15-intel' }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)
+          echo "Xcode: $XCODE"
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+
+      - name: Read version
+        id: ver
+        run: |
+          VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Purio/Info.plist 2>/dev/null || true)
+          PROJECT_VERSION=$(grep -m1 "MARKETING_VERSION = " Purio.xcodeproj/project.pbxproj | sed 's/.*= \(.*\);/\1/')
+          echo "version=${PROJECT_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Version: ${PROJECT_VERSION}"
+
+      - name: Build (xcodebuild archive)
+        run: |
+          set -o pipefail
+          xcodebuild -project Purio.xcodeproj -scheme "Purio" -configuration Release \
+            -sdk iphoneos -destination "generic/platform=iOS" \
+            -archivePath "$RUNNER_TEMP/app.xcarchive" archive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            2>&1 | tail -150
+
+      - name: Package Unsigned IPA
+        run: |
+          APP=$(find "$RUNNER_TEMP/app.xcarchive/Products/Applications" -maxdepth 1 -name "*.app" | head -1)
+          echo "APP=$APP"
+          test -d "$APP"
+          rm -rf "$APP/_CodeSignature" "$APP/embedded.mobileprovision"
+          echo "=== Info.plist vérifiée ==="
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleDisplayName" "$APP/Info.plist"
+          mkdir -p "$RUNNER_TEMP/pkg/Payload"
+          cp -R "$APP" "$RUNNER_TEMP/pkg/Payload/"
+          (cd "$RUNNER_TEMP/pkg" && zip -qry "$RUNNER_TEMP/purio-${{ steps.ver.outputs.version }}.ipa" Payload)
+          ls -lh "$RUNNER_TEMP/purio-${{ steps.ver.outputs.version }}.ipa"
+          shasum -a 256 "$RUNNER_TEMP/purio-${{ steps.ver.outputs.version }}.ipa"
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Purio-IPA
+          path: ${{ runner.temp }}/purio-${{ steps.ver.outputs.version }}.ipa
+          if-no-files-found: error
