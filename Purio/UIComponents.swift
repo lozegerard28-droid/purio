@@ -346,7 +346,7 @@ enum Toast {
                 .flatMap({ $0.windows })
                 .first(where: { $0.isKeyWindow })
             guard let host = window else { return }
-            host.view.subviews.filter { $0.tag == tag }.forEach { $0.removeFromSuperview() }
+            host.subviews.filter { $0.tag == tag }.forEach { $0.removeFromSuperview() }
 
             let container = UIView()
             container.tag = tag
@@ -371,7 +371,7 @@ enum Toast {
             label.textAlignment = .center
 
             container.addSubview(label)
-            host.view.addSubview(container)
+            host.addSubview(container)
             NSLayoutConstraint.activate([
                 label.topAnchor.constraint(equalTo: container.topAnchor, constant: 11),
                 label.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -11),
