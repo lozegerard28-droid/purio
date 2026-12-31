@@ -216,6 +216,15 @@ final class KeptViewController: UIViewController, ThemeRefreshable,
         return CGSize(width: side, height: side)
     }
 
+    func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        let item = items[indexPath.item]
+        guard let start = items.firstIndex(where: { $0.id == item.id }) else { return }
+        ThemeManager.shared.selectionHaptic()
+        let viewer = PhotoViewerViewController(items: items, startIndex: start, selectedIDs: [], title: L("Photos gardées"))
+        viewer.modalPresentationStyle = .fullScreen
+        present(viewer, animated: true)
+    }
+
     // MARK: - Actions
 
     private func removeFromKept(_ id: String) {

@@ -102,6 +102,26 @@ enum UIFactory {
         if let image = UIImage(systemName: name, withConfiguration: config) { return image }
         return UIImage(systemName: "photo", withConfiguration: config)
     }
+
+    /// Centre parfaitement l'image d'un bouton icône (horizontal et vertical).
+    static func centerIcon(in button: UIButton) {
+        button.contentHorizontalAlignment = .center
+        button.contentVerticalAlignment = .center
+        button.imageView?.contentMode = .center
+        button.titleLabel?.isHidden = true
+    }
+}
+
+// MARK: - Bouton à zone tactile élargie
+
+/// Bouton dont la zone tactile peut dépasser le cadre visible (pastilles, fermeture).
+class ExpandedHitButton: UIButton {
+    var hitOutset: CGFloat = 10
+
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        if isHidden || !isUserInteractionEnabled { return false }
+        return bounds.insetBy(dx: -hitOutset, dy: -hitOutset).contains(point)
+    }
 }
 
 // MARK: - Halo d'arrière-plan
@@ -129,7 +149,7 @@ final class BackgroundGlowView: UIView {
 
     func applyTheme() {
         let dark = ThemeManager.shared.isDark
-        let accent = ThemeManager.shared.accentColor
+        let accent = ThemeManager.shared.accentFillColor
         let second = accent.adjusted(by: 0.14)
         topGlow.colors = [
             accent.withAlphaComponent(dark ? 0.30 : 0.22).cgColor,
@@ -217,7 +237,7 @@ final class IconBadgeView: UIView {
             let light = tintColorValue.adjusted(by: 0.14)
             let deep = tintColorValue.adjusted(by: -0.08)
             gradientLayer.colors = [light.cgColor, tintColorValue.cgColor, deep.cgColor]
-            imageView.tintColor = .white
+            imageView.tintColor = ThemeManager.shared.foreground(on: tintColorValue)
             backgroundColor = .clear
         }
     }
@@ -369,7 +389,7 @@ final class GradientCardView: UIView {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     func applyTheme() {
-        let accent = ThemeManager.shared.accentColor
+        let accent = ThemeManager.shared.accentFillColor
         let deep = accent.adjusted(by: ThemeManager.shared.isDark ? -0.22 : -0.20)
         let light = accent.adjusted(by: 0.12)
         gradientLayer.colors = [light.cgColor, accent.cgColor, deep.cgColor]
@@ -426,6 +446,9 @@ final class ActionButton: UIButton {
         layer.cornerRadius = 18
         layer.cornerCurve = .continuous
         layer.masksToBounds = false
+        // Le titre est dessiné par captionLabel uniquement (jamais par UIButton).
+        titleLabel?.isHidden = true
+        setTitle(nil, for: .normal)
 
         gradientLayer.startPoint = CGPoint(x: 0.5, y: 0.0)
         gradientLayer.endPoint = CGPoint(x: 0.5, y: 1.0)
@@ -496,7 +519,8 @@ final class ActionButton: UIButton {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     override func setTitle(_ title: String?, for state: UIControl.State) {
-        super.setTitle(title, for: state)
+        // Ne jamais appeler super.setTitle : le titre intégral de UIButton se
+        // superposerait au captionLabel (texte affiché deux fois).
         guard let title = title, state == .normal else { return }
         captionLabel.text = title
         accessibilityLabel = title
@@ -530,7 +554,7 @@ final class ActionButton: UIButton {
 
     func setTitleText(_ text: String) {
         captionLabel.text = text
-        setTitle(text, for: .normal)
+        accessibilityLabel = text
         invalidateIntrinsicContentSize()
     }
 
@@ -547,8 +571,9 @@ final class ActionButton: UIButton {
 
     func applyStyle() {
         let theme = ThemeManager.shared
-        captionLabel.textColor = .white
-        iconView.tintColor = .white
+        let onAccent = theme.accentForegroundColor
+        captionLabel.textColor = onAccent
+        iconView.tintColor = onAccent
         blurView.isHidden = true
         layer.shadowOpacity = 0
 
@@ -558,7 +583,7 @@ final class ActionButton: UIButton {
             gradientLayer.isHidden = false
             gradientLayer.colors = theme.accentGradientPair
             layer.borderWidth = 0
-            layer.shadowColor = theme.accentColor.cgColor
+            layer.shadowColor = theme.accentFillColor.cgColor
             layer.shadowOpacity = theme.isDark ? 0.45 : 0.30
             layer.shadowRadius = 14
             layer.shadowOffset = CGSize(width: 0, height: 7)
@@ -570,6 +595,8 @@ final class ActionButton: UIButton {
                 theme.destructiveColor.cgColor,
                 theme.destructiveColor.adjusted(by: -0.10).cgColor
             ]
+            captionLabel.textColor = .white
+            iconView.tintColor = .white
             layer.borderWidth = 0
             layer.shadowColor = theme.destructiveColor.cgColor
             layer.shadowOpacity = theme.isDark ? 0.40 : 0.26
@@ -708,8 +735,9 @@ final class ChipButton: UIButton {
             backgroundColor = .clear
             gradientLayer.isHidden = false
             gradientLayer.colors = theme.accentGradientPair
-            captionLabel.textColor = .white
-            iconView.tintColor = .white
+            let onAccent = theme.accentForegroundColor
+            captionLabel.textColor = onAccent
+            iconView.tintColor = onAccent
             accessibilityTraits = [.button, .selected]
         } else {
             backgroundColor = theme.elevatedCardColor
@@ -886,9 +914,10 @@ final class SegmentButton: UIControl {
             backgroundColor = .clear
             gradientLayer.isHidden = false
             gradientLayer.colors = theme.accentGradientPair
-            captionLabel.textColor = .white
-            iconView.tintColor = .white
-            layer.shadowColor = theme.accentColor.cgColor
+            let onAccent = theme.accentForegroundColor
+            captionLabel.textColor = onAccent
+            iconView.tintColor = onAccent
+            layer.shadowColor = theme.accentFillColor.cgColor
             layer.shadowOpacity = theme.isDark ? 0.40 : 0.24
             layer.shadowRadius = 8
             layer.shadowOffset = CGSize(width: 0, height: 3)
@@ -1261,8 +1290,9 @@ final class PillTagView: UIView {
     private func applyColors() {
         if filled {
             backgroundColor = tintValue
-            titleLabel.textColor = .white
-            iconView.tintColor = .white
+            let onAccent = ThemeManager.shared.foreground(on: tintValue)
+            titleLabel.textColor = onAccent
+            iconView.tintColor = onAccent
         } else {
             backgroundColor = tintValue.withAlphaComponent(ThemeManager.shared.isDark ? 0.26 : 0.14)
             titleLabel.textColor = tintValue

@@ -35,11 +35,9 @@ final class ReviewGridViewController: UIViewController, ThemeRefreshable,
         self.groups = groups
         self.showsGroupHeaders = showsGroupHeaders
 
-        var initialSelection = Set<String>()
-        for group in groups {
-            initialSelection.formUnion(group.preselectedIDs)
-        }
-        self.selection = initialSelection
+        // Aucune photo n'est sélectionnée par défaut : l'utilisateur choisit
+        // lui-même (la sélection suggérée n'est plus appliquée automatiquement).
+        self.selection = Set<String>()
 
         let layout = UICollectionViewFlowLayout()
         layout.minimumInteritemSpacing = 8
@@ -215,6 +213,9 @@ final class ReviewGridViewController: UIViewController, ThemeRefreshable,
         let item = visibleGroups[indexPath.section].items[indexPath.item]
         let cell = collectionView.dequeueReusableCell(withReuseIdentifier: PhotoThumbnailCell.reuseIdentifier, for: indexPath) as! PhotoThumbnailCell
         cell.configure(with: item, selected: selection.contains(item.id), allowsSelection: true)
+        cell.onSelect = { [weak self] in
+            self?.toggleSelection(item.id)
+        }
         return cell
     }
 
@@ -248,13 +249,50 @@ final class ReviewGridViewController: UIViewController, ThemeRefreshable,
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         let item = visibleGroups[indexPath.section].items[indexPath.item]
         ThemeManager.shared.selectionHaptic()
-        if selection.contains(item.id) {
-            selection.remove(item.id)
-        } else {
-            selection.insert(item.id)
+        openViewer(startingAt: item.id)
+    }
+
+    /// Ouvre la visionneuse plein écran sur la photo touchée.
+    private func openViewer(startingAt id: String) {
+        let flat = allItems
+        guard let start = flat.firstIndex(where: { $0.id == id }) else { return }
+        let viewer = PhotoViewerViewController(items: flat,
+                                               startIndex: start,
+                                               selectedIDs: selection,
+                                               title: screenTitle) { [weak self] updated in
+            guard let self = self else { return }
+            let valid = Set(self.allItems.map { $0.id })
+            self.selection = updated.intersection(valid)
+            self.collectionView.reloadData()
+            self.updateSummary()
         }
-        collectionView.reloadItems(at: [indexPath])
+        viewer.modalPresentationStyle = .fullScreen
+        present(viewer, animated: true)
+    }
+
+    /// Sélection / désélection directe depuis la pastille de la vignette.
+    private func toggleSelection(_ id: String) {
+        ThemeManager.shared.selectionHaptic()
+        if selection.contains(id) {
+            selection.remove(id)
+        } else {
+            selection.insert(id)
+        }
+        if let indexPath = indexPath(for: id) {
+            collectionView.reloadItems(at: [indexPath])
+        } else {
+            collectionView.reloadData()
+        }
         updateSummary()
+    }
+
+    private func indexPath(for id: String) -> IndexPath? {
+        for (section, group) in visibleGroups.enumerated() {
+            if let item = group.items.firstIndex(where: { $0.id == id }) {
+                return IndexPath(item: item, section: section)
+            }
+        }
+        return nil
     }
 
     private func itemSideSize() -> CGSize {

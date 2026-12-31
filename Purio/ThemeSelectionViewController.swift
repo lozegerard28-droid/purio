@@ -349,6 +349,8 @@ private final class AccentColorCell: UIControl {
         circle.translatesAutoresizingMaskIntoConstraints = false
         circle.backgroundColor = choice.color
         circle.layer.cornerRadius = 22
+        circle.layer.borderWidth = 1
+        circle.layer.borderColor = UIColor.black.withAlphaComponent(0.08).cgColor
         circle.isUserInteractionEnabled = false
         circle.layer.shadowColor = UIColor.black.cgColor
         circle.layer.shadowOpacity = 0.18
@@ -358,7 +360,7 @@ private final class AccentColorCell: UIControl {
         check.translatesAutoresizingMaskIntoConstraints = false
         check.image = UIImage(systemName: "checkmark",
                               withConfiguration: UIImage.SymbolConfiguration(pointSize: 15, weight: .heavy))
-        check.tintColor = .white
+        check.tintColor = choice.foregroundColor
         check.contentMode = .center
         check.isHidden = true
         circle.addSubview(check)
@@ -397,12 +399,14 @@ private final class AccentColorCell: UIControl {
 
     func setChosen(_ chosen: Bool) {
         let accent = ThemeManager.shared.accentColor
+        let fill = choice.color
         check.isHidden = !chosen
-        circle.layer.borderWidth = chosen ? 3 : 0
-        circle.layer.borderColor = (chosen ? accent.withAlphaComponent(0.35) : UIColor.clear).cgColor
+        check.tintColor = choice.foregroundColor
+        circle.layer.borderWidth = chosen ? 3 : 1
+        circle.layer.borderColor = (chosen ? accent.withAlphaComponent(0.45) : UIColor.black.withAlphaComponent(0.08)).cgColor
         layer.borderColor = (chosen ? accent : ThemeManager.shared.cardBorderColor.resolvedColor(with: traitCollection)).cgColor
         layer.borderWidth = chosen ? 1.5 : 0.7
-        backgroundColor = chosen ? ThemeManager.shared.softAccentColor : ThemeManager.shared.cardColor
+        backgroundColor = chosen ? fill.withAlphaComponent(ThemeManager.shared.isDark ? 0.24 : 0.12) : ThemeManager.shared.cardColor
         nameLabel.textColor = chosen ? accent : .secondaryLabel
         accessibilityTraits = chosen ? [.button, .selected] : .button
     }

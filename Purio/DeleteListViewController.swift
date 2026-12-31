@@ -47,11 +47,16 @@ final class DeleteListViewController: UIViewController, ThemeRefreshable,
         navigationItem.largeTitleDisplayMode = .never
         configureNavigationBar()
 
-        let closeItem = UIBarButtonItem(image: UIImage(systemName: "xmark",
-                                                       withConfiguration: UIImage.SymbolConfiguration(pointSize: 12, weight: .bold)),
-                                        style: .plain, target: self, action: #selector(closeTapped))
-        closeItem.accessibilityLabel = L("Fermer")
-        navigationItem.leftBarButtonItem = closeItem
+        // Bouton de fermeture uniquement quand la liste est présentée en feuille
+        // (dans la barre d'onglets, c'est un onglet à part entière).
+        let isModal = presentingViewController != nil || navigationController?.presentingViewController != nil
+        if isModal {
+            let closeItem = UIBarButtonItem(image: UIImage(systemName: "xmark",
+                                                           withConfiguration: UIImage.SymbolConfiguration(pointSize: 12, weight: .bold)),
+                                            style: .plain, target: self, action: #selector(closeTapped))
+            closeItem.accessibilityLabel = L("Fermer")
+            navigationItem.leftBarButtonItem = closeItem
+        }
         navigationItem.rightBarButtonItem = UIBarButtonItem(title: L("Vider"), style: .plain,
                                                             target: self, action: #selector(clearTapped))
 
@@ -284,7 +289,10 @@ final class DeleteListViewController: UIViewController, ThemeRefreshable,
                 ThemeManager.shared.notificationHaptic(.success)
                 self.refresh()
                 let successView = DeleteSuccessOverlay(freedBytes: freed, count: count) { [weak self] in
-                    self?.dismiss(animated: true)
+                    guard let self = self else { return }
+                    if self.presentingViewController != nil || self.navigationController?.presentingViewController != nil {
+                        self.dismiss(animated: true)
+                    }
                 }
                 self.view.addSubview(successView)
                 NSLayoutConstraint.activate([
@@ -366,7 +374,13 @@ private final class DeleteSuccessOverlay: UIView {
             : L("Aucun élément n'a été supprimé.")
 
         let button = ActionButton(style: .primary, title: L("Terminé"), height: 50)
-        button.addAction(UIAction { _ in onDone() }, for: .touchUpInside)
+        button.addAction(UIAction { [weak self] _ in
+            guard let self = self else { return }
+            UIView.animate(withDuration: 0.2, animations: { self.alpha = 0 }) { _ in
+                self.removeFromSuperview()
+                onDone()
+            }
+        }, for: .touchUpInside)
 
         let stack = UIStackView(arrangedSubviews: [badge, titleLabel, bytesLabel, detailLabel, button])
         stack.translatesAutoresizingMaskIntoConstraints = false

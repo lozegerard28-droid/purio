@@ -31,6 +31,18 @@ final class DateFinderViewController: UIViewController, ThemeRefreshable {
 
     private let previewCard = GradientCardView(radius: 24)
     private let previewBadge = IconBadgeView(symbol: "calendar", tint: .white, background: UIColor.white.withAlphaComponent(0.22), size: 44)
+
+    /// Couleur de premier plan lisible sur la carte en dégradé d'accent.
+    private func accentOnCard(_ alpha: CGFloat = 1) -> UIColor {
+        ThemeManager.shared.accentForegroundColor.withAlphaComponent(alpha)
+    }
+
+    private func refreshPreviewColors() {
+        previewTitle.textColor = accentOnCard()
+        previewDetail.textColor = accentOnCard(0.88)
+        let badgeTint = accentOnCard()
+        previewBadge.setTint(badgeTint, background: badgeTint.withAlphaComponent(0.18))
+    }
     private let previewTitle = UILabel()
     private let previewDetail = UILabel()
     private let searchButton = ActionButton(style: .primary, title: L("Voir les photos"),
@@ -143,12 +155,11 @@ final class DateFinderViewController: UIViewController, ThemeRefreshable {
         // Aperçu en dégradé
         previewTitle.font = ThemeManager.roundedScaledFont(size: 18, weight: .bold, textStyle: .headline)
         previewTitle.adjustsFontForContentSizeCategory = true
-        previewTitle.textColor = .white
         previewTitle.numberOfLines = 0
         previewDetail.font = .preferredFont(forTextStyle: .footnote)
         previewDetail.adjustsFontForContentSizeCategory = true
-        previewDetail.textColor = UIColor.white.withAlphaComponent(0.9)
         previewDetail.numberOfLines = 0
+        refreshPreviewColors()
         let previewText = UIStackView(arrangedSubviews: [previewTitle, previewDetail])
         previewText.axis = .vertical
         previewText.spacing = 2
@@ -289,6 +300,8 @@ final class DateFinderViewController: UIViewController, ThemeRefreshable {
 
     func applyTheme() {
         glowView.applyTheme()
+        refreshPreviewColors()
+        previewCard.applyTheme()
         toggle?.applyTheme()
         previewCard.applyTheme()
         searchButton.applyStyle()

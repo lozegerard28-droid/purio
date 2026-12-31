@@ -55,6 +55,18 @@ final class SwipeSetupViewController: UIViewController, ThemeRefreshable {
 
     private let previewCard = GradientCardView(radius: 24)
     private let previewBadge = IconBadgeView(symbol: "square.grid.2x2.fill", tint: .white, background: UIColor.white.withAlphaComponent(0.22), size: 44)
+
+    /// Couleur de premier plan lisible sur la carte en dégradé d'accent.
+    private func accentOnCard(_ alpha: CGFloat = 1) -> UIColor {
+        ThemeManager.shared.accentForegroundColor.withAlphaComponent(alpha)
+    }
+
+    private func refreshPreviewColors() {
+        previewTitle.textColor = accentOnCard()
+        previewDetail.textColor = accentOnCard(0.88)
+        let badgeTint = accentOnCard()
+        previewBadge.setTint(badgeTint, background: badgeTint.withAlphaComponent(0.18))
+    }
     private let previewTitle = UILabel()
     private let previewDetail = UILabel()
     private let startButton = ActionButton(style: .primary, title: L("Commencer le balayage"),
@@ -205,12 +217,11 @@ final class SwipeSetupViewController: UIViewController, ThemeRefreshable {
         // Aperçu en dégradé
         previewTitle.font = ThemeManager.roundedScaledFont(size: 19, weight: .bold, textStyle: .headline)
         previewTitle.adjustsFontForContentSizeCategory = true
-        previewTitle.textColor = .white
         previewTitle.numberOfLines = 0
         previewDetail.font = .preferredFont(forTextStyle: .footnote)
         previewDetail.adjustsFontForContentSizeCategory = true
-        previewDetail.textColor = UIColor.white.withAlphaComponent(0.9)
         previewDetail.numberOfLines = 0
+        refreshPreviewColors()
         let previewText = UIStackView(arrangedSubviews: [previewTitle, previewDetail])
         previewText.axis = .vertical
         previewText.spacing = 2
@@ -471,6 +482,7 @@ final class SwipeSetupViewController: UIViewController, ThemeRefreshable {
         mediaChips.values.forEach { $0.refreshStyle() }
         periodTiles.values.forEach { $0.applyTheme() }
         previewCard.applyTheme()
+        refreshPreviewColors()
         startButton.applyStyle()
         monthRow?.isActive = false
         updatePreview()
@@ -562,10 +574,11 @@ private final class PeriodTile: UIControl {
             backgroundColor = .clear
             gradientLayer.isHidden = false
             gradientLayer.colors = theme.accentGradientPair
-            iconView.tintColor = .white
-            captionLabel.textColor = .white
+            let onAccent = theme.accentForegroundColor
+            iconView.tintColor = onAccent
+            captionLabel.textColor = onAccent
             layer.borderWidth = 0
-            layer.shadowColor = theme.accentColor.cgColor
+            layer.shadowColor = theme.accentFillColor.cgColor
             layer.shadowOpacity = theme.isDark ? 0.4 : 0.24
             layer.shadowRadius = 10
             layer.shadowOffset = CGSize(width: 0, height: 4)

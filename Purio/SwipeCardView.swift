@@ -8,6 +8,7 @@
 
 import UIKit
 import Photos
+import AVFoundation
 
 final class SwipeCardView: UIView, UIScrollViewDelegate {
 
@@ -23,9 +24,15 @@ final class SwipeCardView: UIView, UIScrollViewDelegate {
     private let spinner = UIActivityIndicatorView(style: .large)
     private let keepStamp = InsetLabel()
     private let deleteStamp = InsetLabel()
+    private let playButton = UIButton(type: .custom)
 
     private var requestID: PHImageRequestID?
     private var currentID: String?
+    private var currentItem: MediaItem?
+    private var player: AVPlayer?
+    private var playerLayer: AVPlayerLayer?
+    private var endObserver: NSObjectProtocol?
+    private var isLoadingPlayer = false
 
     var isZoomed: Bool { scrollView.zoomScale > 1.01 }
 
@@ -105,16 +112,43 @@ final class SwipeCardView: UIView, UIScrollViewDelegate {
         clipView.addSubview(keepStamp)
         clipView.addSubview(deleteStamp)
 
-        isAccessibilityElement = true
-        accessibilityTraits = .image
+        // Bouton lecture (centré) pour les vidéos.
+        playButton.backgroundColor = UIColor.black.withAlphaComponent(0.55)
+        playButton.layer.cornerRadius = 34
+        playButton.layer.borderWidth = 1.6
+        playButton.layer.borderColor = UIColor.white.withAlphaComponent(0.8).cgColor
+        playButton.tintColor = .white
+        playButton.layer.shadowColor = UIColor.black.cgColor
+        playButton.layer.shadowOpacity = 0.35
+        playButton.layer.shadowRadius = 12
+        playButton.layer.shadowOffset = CGSize(width: 0, height: 5)
+        playButton.imageView?.contentMode = .center
+        playButton.contentHorizontalAlignment = .center
+        playButton.contentVerticalAlignment = .center
+        playButton.setImage(UIImage(systemName: "play.fill",
+                                    withConfiguration: UIImage.SymbolConfiguration(pointSize: 26, weight: .bold)),
+                            for: .normal)
+        playButton.accessibilityLabel = L("Lire la vidéo")
+        playButton.addAction(UIAction { [weak self] _ in self?.togglePlayback() }, for: .touchUpInside)
+        playButton.isHidden = true
+        clipView.addSubview(playButton)
+
+        isAccessibilityElement = false
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     deinit {
+        if let observer = endObserver { NotificationCenter.default.removeObserver(observer) }
+        player?.pause()
         if let requestID = requestID {
             PhotoLibraryService.shared.cancelImageRequest(requestID)
         }
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window == nil { stopPlayback() }
     }
 
     private func configureStamp(_ label: InsetLabel, text: String, color: UIColor, rotation: CGFloat) {
@@ -135,7 +169,9 @@ final class SwipeCardView: UIView, UIScrollViewDelegate {
     // MARK: - Chargement
 
     func load(item: MediaItem) {
+        stopPlayback()
         currentID = item.id
+        currentItem = item
         if let requestID = requestID {
             PhotoLibraryService.shared.cancelImageRequest(requestID)
             self.requestID = nil
@@ -143,6 +179,9 @@ final class SwipeCardView: UIView, UIScrollViewDelegate {
         imageView.image = nil
         resetZoom()
         spinner.startAnimating()
+        setPlayIcon(playing: false)
+        playButton.isHidden = !item.isVideo
+        playButton.alpha = 1
 
         dateLabel.text = item.dateText
         detailLabel.text = item.isVideo ? "\(L("Vidéo")) · \(item.infoLine)" : item.infoLine
@@ -166,6 +205,77 @@ final class SwipeCardView: UIView, UIScrollViewDelegate {
 
         accessibilityLabel = item.kindTitle ?? L("Photo")
         accessibilityValue = item.detailText
+    }
+
+    // MARK: - Lecture vidéo
+
+    private func setPlayIcon(playing: Bool) {
+        let symbol = playing ? "pause.fill" : "play.fill"
+        playButton.setImage(UIImage(systemName: symbol,
+                                    withConfiguration: UIImage.SymbolConfiguration(pointSize: 26, weight: .bold)),
+                            for: .normal)
+        playButton.accessibilityLabel = playing ? L("Pause") : L("Lire la vidéo")
+    }
+
+    /// Lance, met en pause ou reprend la lecture de la vidéo de la carte.
+    func togglePlayback() {
+        guard let item = currentItem, item.isVideo else { return }
+        if let player = player {
+            if player.timeControlStatus == .playing {
+                player.pause()
+                setPlayIcon(playing: false)
+            } else {
+                player.play()
+                setPlayIcon(playing: true)
+            }
+            return
+        }
+        guard !isLoadingPlayer, let asset = PhotoLibraryService.shared.asset(for: item.id) else { return }
+        isLoadingPlayer = true
+        spinner.startAnimating()
+        let options = PHVideoRequestOptions()
+        options.isNetworkAccessAllowed = true
+        options.deliveryMode = .automatic
+        PHImageManager.default().requestPlayerItem(forVideo: asset, options: options) { [weak self] playerItem, _ in
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                self.isLoadingPlayer = false
+                self.spinner.stopAnimating()
+                guard let playerItem = playerItem, self.currentID == item.id else { return }
+                let player = AVPlayer(playerItem: playerItem)
+                let layer = AVPlayerLayer(player: player)
+                layer.videoGravity = .resizeAspect
+                layer.frame = self.scrollView.frame
+                self.clipView.layer.insertSublayer(layer, below: self.gradientLayer)
+                self.player = player
+                self.playerLayer = layer
+                self.endObserver = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime,
+                                                                          object: playerItem, queue: .main) { [weak self] _ in
+                    self?.stopPlayback()
+                }
+                player.play()
+                self.setPlayIcon(playing: true)
+                self.clipView.bringSubviewToFront(self.playButton)
+            }
+        }
+    }
+
+    /// Arrête la lecture et retire le lecteur (changement de carte, fermeture).
+    func stopPlayback() {
+        if let observer = endObserver {
+            NotificationCenter.default.removeObserver(observer)
+            endObserver = nil
+        }
+        player?.pause()
+        playerLayer?.removeFromSuperlayer()
+        playerLayer = nil
+        player = nil
+        isLoadingPlayer = false
+        if currentItem?.isVideo == true {
+            setPlayIcon(playing: false)
+            playButton.isHidden = false
+            playButton.alpha = 1
+        }
     }
 
     func resetZoom() {
@@ -222,6 +332,11 @@ final class SwipeCardView: UIView, UIScrollViewDelegate {
         let deleteSize = deleteStamp.intrinsicContentSize
         deleteStamp.bounds = CGRect(origin: .zero, size: deleteSize)
         deleteStamp.center = CGPoint(x: width - 16 - deleteSize.width / 2, y: 18 + deleteSize.height / 2)
+
+        let playSide: CGFloat = 68
+        playButton.frame = CGRect(x: (width - playSide) / 2, y: (height - playSide) / 2, width: playSide, height: playSide)
+        playButton.layer.cornerRadius = playSide / 2
+        playerLayer?.frame = scrollView.frame
     }
 }
 

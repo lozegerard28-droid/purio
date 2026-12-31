@@ -2,8 +2,9 @@
 //  PhotoThumbnailCell.swift
 //  Purio
 //
-//  Cellule de grille : vignette, poids, durée, badge de type, sélection
-//  et bouton « retirer » optionnel.
+//  Cellule de grille : vignette, poids, durée, badge de type, pastille de
+//  sélection (tactile directement), pastille lecture pour les vidéos et
+//  bouton « retirer » optionnel.
 //
 
 import UIKit
@@ -21,8 +22,9 @@ final class PhotoThumbnailCell: UICollectionViewCell {
     private let durationLabel = UILabel()
     private let kindBadge = UIView()
     private let kindIcon = UIImageView()
-    private let selectionCircle = UIView()
-    private let selectionCheck = UIImageView()
+    private let playBadge = UIView()
+    private let playIcon = UIImageView()
+    private let selectionButton = ExpandedHitButton(type: .custom)
     private let removeButton = UIButton(type: .system)
 
     private var requestID: PHImageRequestID?
@@ -31,6 +33,7 @@ final class PhotoThumbnailCell: UICollectionViewCell {
     private var allowsSelection = true
     private var allowsRemoval = false
 
+    var onSelect: (() -> Void)?
     var onRemove: (() -> Void)?
 
     override init(frame: CGRect) {
@@ -81,27 +84,48 @@ final class PhotoThumbnailCell: UICollectionViewCell {
         kindBadge.addSubview(kindIcon)
         contentView.addSubview(kindBadge)
 
-        selectionCircle.backgroundColor = UIColor.black.withAlphaComponent(0.25)
-        selectionCircle.layer.cornerRadius = 12
-        selectionCircle.layer.borderWidth = 2
-        selectionCircle.layer.borderColor = UIColor.white.cgColor
-        selectionCircle.isUserInteractionEnabled = false
-        selectionCheck.image = UIImage(systemName: "checkmark",
-                                       withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: .bold))
-        selectionCheck.tintColor = .white
-        selectionCheck.contentMode = .center
-        selectionCircle.addSubview(selectionCheck)
-        contentView.addSubview(selectionCircle)
+        // Pastille lecture centrée pour les vidéos.
+        playBadge.backgroundColor = UIColor.black.withAlphaComponent(0.55)
+        playBadge.layer.cornerRadius = 19
+        playBadge.layer.borderWidth = 1.2
+        playBadge.layer.borderColor = UIColor.white.withAlphaComponent(0.7).cgColor
+        playBadge.isUserInteractionEnabled = false
+        playIcon.image = UIImage(systemName: "play.fill",
+                                 withConfiguration: UIImage.SymbolConfiguration(pointSize: 14, weight: .bold))
+        playIcon.tintColor = .white
+        playIcon.contentMode = .center
+        playBadge.addSubview(playIcon)
+        contentView.addSubview(playBadge)
+
+        // Pastille de sélection : bouton tactile direct (zone élargie).
+        selectionButton.backgroundColor = UIColor.black.withAlphaComponent(0.25)
+        selectionButton.layer.cornerRadius = 14
+        selectionButton.layer.borderWidth = 2
+        selectionButton.layer.borderColor = UIColor.white.cgColor
+        selectionButton.tintColor = .white
+        selectionButton.hitOutset = 10
+        selectionButton.isAccessibilityElement = false
+        selectionButton.setImage(UIImage(systemName: "checkmark",
+                                         withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: .bold)),
+                                 for: .normal)
+        selectionButton.imageView?.contentMode = .center
+        selectionButton.contentHorizontalAlignment = .center
+        selectionButton.contentVerticalAlignment = .center
+        selectionButton.addTarget(self, action: #selector(selectionTapped), for: .touchUpInside)
+        contentView.addSubview(selectionButton)
 
         removeButton.backgroundColor = UIColor(white: 1, alpha: 0.92)
         removeButton.tintColor = UIColor(white: 0.15, alpha: 1)
-        removeButton.layer.cornerRadius = 13
+        removeButton.layer.cornerRadius = 14
         removeButton.layer.shadowColor = UIColor.black.cgColor
         removeButton.layer.shadowOpacity = 0.25
         removeButton.layer.shadowRadius = 3
         removeButton.layer.shadowOffset = CGSize(width: 0, height: 1)
         removeButton.setImage(UIImage(systemName: "xmark",
                                       withConfiguration: UIImage.SymbolConfiguration(pointSize: 10, weight: .bold)), for: .normal)
+        removeButton.imageView?.contentMode = .center
+        removeButton.contentHorizontalAlignment = .center
+        removeButton.contentVerticalAlignment = .center
         removeButton.addTarget(self, action: #selector(removeTapped), for: .touchUpInside)
         contentView.addSubview(removeButton)
 
@@ -129,7 +153,10 @@ final class PhotoThumbnailCell: UICollectionViewCell {
         sizeLabel.text = nil
         durationLabel.text = nil
         kindBadge.isHidden = true
+        playBadge.isHidden = true
         onRemove = nil
+        onSelect = nil
+        accessibilityCustomActions = nil
     }
 
     // MARK: - Configuration
@@ -153,7 +180,8 @@ final class PhotoThumbnailCell: UICollectionViewCell {
             kindBadge.isHidden = true
         }
 
-        selectionCircle.isHidden = !allowsSelection
+        playBadge.isHidden = !item.isVideo
+        selectionButton.isHidden = !allowsSelection
         removeButton.isHidden = !allowsRemoval
         refreshSelectionAppearance()
 
@@ -168,28 +196,44 @@ final class PhotoThumbnailCell: UICollectionViewCell {
         accessibilityValue = item.detailText
         if allowsSelection {
             accessibilityTraits = selected ? [.button, .selected] : .button
+            let actionName = selected ? L("Désélectionner") : L("Sélectionner")
+            accessibilityCustomActions = [UIAccessibilityCustomAction(name: actionName) { [weak self] _ in
+                self?.onSelect?()
+                return true
+            }]
         } else {
             accessibilityTraits = .image
+            accessibilityCustomActions = nil
         }
     }
 
     private func refreshSelectionAppearance() {
         if isSelectedState && allowsSelection {
-            selectionCircle.backgroundColor = ThemeManager.shared.accentColor
-            selectionCircle.layer.borderColor = ThemeManager.shared.accentColor.cgColor
-            selectionCheck.isHidden = false
+            let fill = ThemeManager.shared.accentFillColor
+            let onAccent = ThemeManager.shared.accentForegroundColor
+            selectionButton.backgroundColor = fill
+            selectionButton.layer.borderColor = fill.cgColor
+            selectionButton.tintColor = onAccent
+            selectionButton.setImage(UIImage(systemName: "checkmark",
+                                             withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: .bold)),
+                                     for: .normal)
             contentView.layer.borderWidth = 2.5
-            contentView.layer.borderColor = ThemeManager.shared.accentColor.cgColor
+            contentView.layer.borderColor = fill.cgColor
         } else if allowsSelection {
-            selectionCircle.backgroundColor = UIColor.black.withAlphaComponent(0.25)
-            selectionCircle.layer.borderColor = UIColor.white.cgColor
-            selectionCheck.isHidden = true
+            selectionButton.backgroundColor = UIColor.black.withAlphaComponent(0.25)
+            selectionButton.layer.borderColor = UIColor.white.cgColor
+            selectionButton.tintColor = .white
+            selectionButton.setImage(nil, for: .normal)
             contentView.layer.borderWidth = 0
             contentView.layer.borderColor = UIColor.clear.cgColor
         } else {
             contentView.layer.borderWidth = 0
             contentView.layer.borderColor = UIColor.clear.cgColor
         }
+    }
+
+    @objc private func selectionTapped() {
+        onSelect?()
     }
 
     @objc private func removeTapped() {
@@ -217,8 +261,14 @@ final class PhotoThumbnailCell: UICollectionViewCell {
 
         kindBadge.frame = CGRect(x: 7, y: 7, width: 24, height: 24)
         kindIcon.frame = CGRect(x: 0, y: 0, width: 24, height: 24)
-        selectionCircle.frame = CGRect(x: width - 33, y: 7, width: 26, height: 26)
-        selectionCheck.frame = CGRect(x: 0, y: 0, width: 26, height: 26)
+
+        let playSide: CGFloat = 38
+        playBadge.frame = CGRect(x: (width - playSide) / 2, y: (height - playSide) / 2, width: playSide, height: playSide)
+        playBadge.layer.cornerRadius = playSide / 2
+        playIcon.frame = CGRect(x: 1, y: 0, width: playSide, height: playSide)
+
+        selectionButton.frame = CGRect(x: width - 35, y: 6, width: 28, height: 28)
+        selectionButton.layer.cornerRadius = 14
         removeButton.frame = CGRect(x: width - 35, y: 7, width: 28, height: 28)
     }
 }

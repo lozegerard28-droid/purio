@@ -110,6 +110,8 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
 
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
+        frontCard?.stopPlayback()
+        backCard?.stopPlayback()
         if isBeingDismissed || presentingViewController == nil {
             let callback = onDismiss
             onDismiss = nil
@@ -431,6 +433,8 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
     }
 
     private func rebuildCards() {
+        frontCard?.stopPlayback()
+        backCard?.stopPlayback()
         frontCard?.removeFromSuperview()
         backCard?.removeFromSuperview()
         frontCard = nil
@@ -533,12 +537,24 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
         return true
     }
 
+    /// Les boutons (lecture vidéo, etc.) gardent la priorité sur le balayage.
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        guard gestureRecognizer === panGesture else { return true }
+        var view: UIView? = touch.view
+        while let current = view {
+            if current is UIControl { return false }
+            view = current.superview
+        }
+        return true
+    }
+
     // MARK: - Décisions
 
     private func decide(keep: Bool) {
         guard let card = frontCard, let item = currentItem, !isAnimating, summaryOverlay == nil else { return }
         isAnimating = true
         isDragging = false
+        card.stopPlayback()
 
         let direction: CGFloat = keep ? 1 : -1
         let width = max(view.bounds.width, 1)

@@ -36,6 +36,10 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // Le rappel quotidien est toujours recalé sur les réglages actuels.
         DailyReminderManager.shared.syncSchedule()
 
+        // Analyse silencieuse en arrière-plan (doublons, floues, similaires)
+        // pour que chaque outil s'ouvre immédiatement.
+        AnalysisCenter.shared.startIfNeeded()
+
         // Animation de lancement : une seule fois, au démarrage à froid.
         if !didShowLaunchExperience {
             didShowLaunchExperience = true
@@ -73,6 +77,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     @objc private func handleBecomeActive() {
         refreshRootIfNeeded()
         refreshLibraryIfNeeded()
+        AnalysisCenter.shared.startIfNeeded()
     }
 
     // MARK: - Tri du jour au démarrage

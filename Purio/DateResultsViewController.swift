@@ -214,6 +214,15 @@ final class DateResultsViewController: UIViewController, ThemeRefreshable,
         CGSize(width: collectionView.bounds.width, height: 38)
     }
 
+    func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        let item = sections[indexPath.section].items[indexPath.item]
+        guard let start = items.firstIndex(where: { $0.id == item.id }) else { return }
+        ThemeManager.shared.selectionHaptic()
+        let viewer = PhotoViewerViewController(items: items, startIndex: start, selectedIDs: [], title: heading)
+        viewer.modalPresentationStyle = .fullScreen
+        present(viewer, animated: true)
+    }
+
     // MARK: - Actions
 
     private func swipeTapped() {

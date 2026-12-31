@@ -25,31 +25,78 @@ final class AppSettings {
     enum AccentChoice: String, CaseIterable {
         case sky
         case blue
+        case cyan
+        case teal
+        case mint
+        case green
+        case emerald
+        case lime
+        case yellow
+        case amber
         case orange
         case coral
+        case red
+        case pink
+        case magenta
         case purple
-        case emerald
+        case indigo
+        case brown
+        case slate
 
         var label: String {
             switch self {
             case .sky: return L("Bleu ciel")
             case .blue: return L("Bleu iOS")
+            case .cyan: return L("Cyan")
+            case .teal: return L("Turquoise")
+            case .mint: return L("Menthe")
+            case .green: return L("Vert")
+            case .emerald: return L("Émeraude")
+            case .lime: return L("Lime")
+            case .yellow: return L("Jaune")
+            case .amber: return L("Ambre")
             case .orange: return L("Orange")
             case .coral: return L("Rouge corail")
+            case .red: return L("Rouge")
+            case .pink: return L("Rose")
+            case .magenta: return L("Magenta")
             case .purple: return L("Violet")
-            case .emerald: return L("Émeraude")
+            case .indigo: return L("Indigo")
+            case .brown: return L("Brun")
+            case .slate: return L("Ardoise")
             }
         }
 
+        /// Couleur de remplissage (boutons pleins, pastilles, dégradés).
         var color: UIColor {
             switch self {
-            case .sky: return UIColor(red: 0.16, green: 0.62, blue: 0.98, alpha: 1.0)
-            case .blue: return .systemBlue
-            case .orange: return .systemOrange
-            case .coral: return .systemPink
-            case .purple: return .systemIndigo
-            case .emerald: return .systemGreen
+            case .sky: return Self.rgb(41, 158, 251)
+            case .blue: return Self.rgb(0, 122, 255)
+            case .cyan: return Self.rgb(50, 173, 230)
+            case .teal: return Self.rgb(0, 150, 160)
+            case .mint: return Self.rgb(0, 199, 190)
+            case .green: return Self.rgb(52, 199, 89)
+            case .emerald: return Self.rgb(16, 185, 129)
+            case .lime: return Self.rgb(171, 224, 31)
+            case .yellow: return Self.rgb(255, 214, 10)
+            case .amber: return Self.rgb(255, 179, 0)
+            case .orange: return Self.rgb(255, 149, 0)
+            case .coral: return Self.rgb(255, 107, 94)
+            case .red: return Self.rgb(255, 59, 48)
+            case .pink: return Self.rgb(255, 45, 85)
+            case .magenta: return Self.rgb(214, 51, 166)
+            case .purple: return Self.rgb(175, 82, 222)
+            case .indigo: return Self.rgb(88, 86, 214)
+            case .brown: return Self.rgb(162, 132, 94)
+            case .slate: return Self.rgb(100, 116, 139)
             }
+        }
+
+        /// Couleur de premier plan lisible posée sur cette couleur (blanc ou sombre).
+        var foregroundColor: UIColor { color.readableForeground }
+
+        private static func rgb(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat) -> UIColor {
+            UIColor(red: r / 255.0, green: g / 255.0, blue: b / 255.0, alpha: 1.0)
         }
     }
 

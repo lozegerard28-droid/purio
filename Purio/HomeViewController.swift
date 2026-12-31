@@ -45,28 +45,6 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
         }
     }
 
-    private enum AnalysisDestination {
-        case review
-        case swipe
-    }
-
-    private final class CancelToken {
-        private let lock = NSLock()
-        private var cancelled = false
-
-        func cancel() {
-            lock.lock()
-            cancelled = true
-            lock.unlock()
-        }
-
-        var isCancelled: Bool {
-            lock.lock()
-            defer { lock.unlock() }
-            return cancelled
-        }
-    }
-
     // MARK: - Vues
 
     private let glowView = BackgroundGlowView()
@@ -81,13 +59,24 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
     private var toolCards: [Tool: ToolCardView] = [:]
     private let dailyCard = DailyHeroCard()
 
-    // MARK: - Analyse
+    /// Attente en cours d'une analyse en arrière-plan (voile de progression).
+    private final class AnalysisWait {
+        var observer: NSObjectProtocol?
+        var finished = false
 
-    private var similarCache: [PhotoAnalyzer.Group]?
-    private var blurryCache: [MediaItem]?
-    private var latestDuplicateGroups: [PhotoAnalyzer.Group] = []
-    private let analysisQueue = DispatchQueue(label: "com.anonymousdev-1.purio.home", qos: .userInitiated)
-    private var refreshGeneration = 0
+        func cancel() {
+            finished = true
+            if let observer = observer {
+                NotificationCenter.default.removeObserver(observer)
+                self.observer = nil
+            }
+        }
+
+        deinit {
+            if let observer = observer { NotificationCenter.default.removeObserver(observer) }
+        }
+    }
+    private var analysisWait: AnalysisWait?
 
     // MARK: - Cycle de vie
 
@@ -111,6 +100,7 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
     }
 
     deinit {
+        analysisWait?.cancel()
         NotificationCenter.default.removeObserver(self)
     }
 
@@ -121,7 +111,7 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         scrollView.alwaysBounceVertical = true
         scrollView.showsVerticalScrollIndicator = false
-        scrollView.contentInset.bottom = 104
+        scrollView.contentInset.bottom = 24
         view.addSubview(scrollView)
 
         contentStack.translatesAutoresizingMaskIntoConstraints = false
@@ -276,13 +266,15 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
         center.addObserver(self, selector: #selector(handleStoreChange), name: .libraryStoreDidChange, object: nil)
         center.addObserver(self, selector: #selector(handleSettingsChange), name: .didUpdateAppSettings, object: nil)
         center.addObserver(self, selector: #selector(handleStoreChange), name: .dailyTriageDidChange, object: nil)
+        center.addObserver(self, selector: #selector(handleAnalysisUpdate), name: .analysisDidUpdate, object: nil)
     }
 
     @objc private func handleLibraryChange() {
-        similarCache = nil
-        blurryCache = nil
-        latestDuplicateGroups = []
         refreshSubtitles()
+    }
+
+    @objc private func handleAnalysisUpdate() {
+        updateToolSubtitles()
     }
 
     @objc private func handleStoreChange() {
@@ -335,17 +327,8 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
         photosPill?.setText(LCount("%d photo", "%d photos", photosCount))
         videosPill?.setText(LCount("%d vidéo", "%d vidéos", videosCount))
 
-        let visible = items.filter { !LibraryStore.shared.isExcluded($0.id) }
-        refreshGeneration += 1
-        let generation = refreshGeneration
-        analysisQueue.async { [weak self] in
-            let groups = PhotoAnalyzer.duplicates(in: visible)
-            DispatchQueue.main.async {
-                guard let self = self, self.refreshGeneration == generation else { return }
-                self.latestDuplicateGroups = groups
-                self.updateToolSubtitles()
-            }
-        }
+        // Analyse automatique en arrière-plan (doublons, floues, similaires).
+        AnalysisCenter.shared.startIfNeeded()
         updateToolSubtitles()
         updateDailyCard()
     }
@@ -371,45 +354,41 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
         let videos = visible.filter { $0.isVideo }.sorted { $0.fileSize > $1.fileSize }
         toolCards[.videos]?.setSubtitle(videos.isEmpty ? L("Aucune vidéo") : summary(videos))
 
-        // Doublons
-        let duplicateGroups = filterGroups(latestDuplicateGroups)
-        if duplicateGroups.isEmpty {
-            toolCards[.duplicates]?.setSubtitle(L("Aucun doublon"))
+        // Doublons (analyse en arrière-plan)
+        let analyzing = L("Analyse en cours…")
+        if let duplicateGroups = AnalysisCenter.shared.filteredDuplicates() {
+            if duplicateGroups.isEmpty {
+                toolCards[.duplicates]?.setSubtitle(L("Aucun doublon"))
+            } else {
+                let bytes = duplicateGroups.reduce(Int64(0)) { $0 + $1.items.reduce(Int64(0)) { $0 + $1.fileSize } }
+                toolCards[.duplicates]?.setSubtitle("\(LCount("%d groupe", "%d groupes", duplicateGroups.count)) · \(ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file))")
+            }
         } else {
-            let bytes = duplicateGroups.reduce(Int64(0)) { $0 + $1.items.reduce(Int64(0)) { $0 + $1.fileSize } }
-            toolCards[.duplicates]?.setSubtitle("\(LCount("%d groupe", "%d groupes", duplicateGroups.count)) · \(ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file))")
+            toolCards[.duplicates]?.setSubtitle(analyzing)
         }
 
         // Similaires
-        if let cache = similarCache {
-            let groups = filterGroups(cache)
-            if groups.isEmpty {
+        if let cache = AnalysisCenter.shared.filteredSimilar() {
+            if cache.isEmpty {
                 toolCards[.similar]?.setSubtitle(L("Aucune photo similaire"))
             } else {
-                let bytes = groups.reduce(Int64(0)) { $0 + $1.items.reduce(Int64(0)) { $0 + $1.fileSize } }
-                toolCards[.similar]?.setSubtitle("\(LCount("%d groupe", "%d groupes", groups.count)) · \(ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file))")
+                let bytes = cache.reduce(Int64(0)) { $0 + $1.items.reduce(Int64(0)) { $0 + $1.fileSize } }
+                toolCards[.similar]?.setSubtitle("\(LCount("%d groupe", "%d groupes", cache.count)) · \(ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file))")
             }
         } else {
-            toolCards[.similar]?.setSubtitle(L("Touchez pour analyser"))
+            toolCards[.similar]?.setSubtitle(analyzing)
         }
 
         // Floues
-        if let cache = blurryCache {
-            let items = cache.filter { !store.isExcluded($0.id) }
-            toolCards[.blurry]?.setSubtitle(items.isEmpty ? L("Aucune photo floue") : summary(items))
+        if let cache = AnalysisCenter.shared.filteredBlurry() {
+            toolCards[.blurry]?.setSubtitle(cache.isEmpty ? L("Aucune photo floue") : summary(cache))
         } else {
-            toolCards[.blurry]?.setSubtitle(L("Touchez pour analyser"))
+            toolCards[.blurry]?.setSubtitle(analyzing)
         }
     }
 
     private func filterGroups(_ groups: [PhotoAnalyzer.Group]) -> [PhotoAnalyzer.Group] {
-        let store = LibraryStore.shared
-        return groups.compactMap { group in
-            let items = group.items.filter { !store.isExcluded($0.id) }
-            guard items.count > 1 else { return nil }
-            let ids = Set(items.map { $0.id })
-            return PhotoAnalyzer.Group(items: items, preselectedIDs: group.preselectedIDs.intersection(ids))
-        }
+        AnalysisCenter.filterGroups(groups)
     }
 
     // MARK: - Tri du jour
@@ -454,24 +433,19 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
             let items = visible.filter { $0.isVideo }.sorted { $0.fileSize > $1.fileSize }
             pushReview(tool: tool, groups: [PhotoAnalyzer.Group(items: items, preselectedIDs: [])])
         case .duplicates:
-            analysisQueue.async { [weak self] in
-                let groups = PhotoAnalyzer.duplicates(in: visible)
-                DispatchQueue.main.async {
-                    self?.pushReview(tool: tool, groups: groups)
-                }
+            whenAnalysisReady(.duplicates) { [weak self] in
+                guard let self = self, let groups = AnalysisCenter.shared.filteredDuplicates() else { return }
+                self.pushReview(tool: .duplicates, groups: groups)
             }
         case .similar:
-            if let cache = similarCache {
-                pushReview(tool: tool, groups: filterGroups(cache))
-            } else {
-                runSimilarAnalysis(destination: .review)
+            whenAnalysisReady(.similar) { [weak self] in
+                guard let self = self, let groups = AnalysisCenter.shared.filteredSimilar() else { return }
+                self.pushReview(tool: .similar, groups: groups)
             }
         case .blurry:
-            if let cache = blurryCache {
-                let items = cache.filter { !store.isExcluded($0.id) }
-                pushReview(tool: tool, groups: [PhotoAnalyzer.Group(items: items, preselectedIDs: [])])
-            } else {
-                runBlurryAnalysis(destination: .review)
+            whenAnalysisReady(.blurry) { [weak self] in
+                guard let self = self, let items = AnalysisCenter.shared.filteredBlurry() else { return }
+                self.pushReview(tool: .blurry, groups: [PhotoAnalyzer.Group(items: items, preselectedIDs: [])])
             }
         }
     }
@@ -479,36 +453,25 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
     /// Lance le balayage façon Tinder directement sur la liste d'un outil.
     private func swipeTool(_ tool: Tool) {
         ThemeManager.shared.selectionHaptic()
-        let store = LibraryStore.shared
-        let visible = PhotoLibraryService.shared.items.filter { !store.isExcluded($0.id) }
 
         switch tool {
         case .screenshots, .live, .videos:
             let items = toolItems(tool, groups: [])
             presentSwipe(items: items, title: tool.title, tool: tool)
         case .duplicates:
-            analysisQueue.async { [weak self] in
-                let groups = PhotoAnalyzer.duplicates(in: visible)
-                DispatchQueue.main.async {
-                    guard let self = self else { return }
-                    let filtered = self.filterGroups(groups)
-                    let items = filtered.flatMap { $0.items }
-                    self.presentSwipe(items: items, title: tool.title, tool: tool)
-                }
+            whenAnalysisReady(.duplicates) { [weak self] in
+                guard let self = self, let groups = AnalysisCenter.shared.filteredDuplicates() else { return }
+                self.presentSwipe(items: groups.flatMap { $0.items }, title: Tool.duplicates.title, tool: .duplicates)
             }
         case .similar:
-            if let cache = similarCache {
-                let items = filterGroups(cache).flatMap { $0.items }
-                presentSwipe(items: items, title: tool.title, tool: tool)
-            } else {
-                runSimilarAnalysis(destination: .swipe)
+            whenAnalysisReady(.similar) { [weak self] in
+                guard let self = self, let groups = AnalysisCenter.shared.filteredSimilar() else { return }
+                self.presentSwipe(items: groups.flatMap { $0.items }, title: Tool.similar.title, tool: .similar)
             }
         case .blurry:
-            if let cache = blurryCache {
-                let items = cache.filter { !store.isExcluded($0.id) }
-                presentSwipe(items: items, title: tool.title, tool: tool)
-            } else {
-                runBlurryAnalysis(destination: .swipe)
+            whenAnalysisReady(.blurry) { [weak self] in
+                guard let self = self, let items = AnalysisCenter.shared.filteredBlurry() else { return }
+                self.presentSwipe(items: items, title: Tool.blurry.title, tool: .blurry)
             }
         }
     }
@@ -545,61 +508,49 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
         navigationController?.pushViewController(vc, animated: true)
     }
 
-    private func runSimilarAnalysis(destination: AnalysisDestination) {
-        let token = CancelToken()
-        let visible = PhotoLibraryService.shared.items.filter { !LibraryStore.shared.isExcluded($0.id) }
-        let overlay = ProgressOverlay.show(in: view,
-                                           title: L("Analyse des photos similaires"),
-                                           detail: L("Les photos restent sur votre iPhone."),
-                                           cancellable: true) {
-            token.cancel()
-        }
-        analysisQueue.async { [weak self] in
-            let groups = PhotoAnalyzer.similar(in: visible,
-                                               progress: { value in DispatchQueue.main.async { overlay.setProgress(value) } },
-                                               isCancelled: { token.isCancelled })
-            DispatchQueue.main.async {
-                overlay.dismiss()
-                guard let self = self, !token.isCancelled else { return }
-                self.similarCache = groups
-                let filtered = self.filterGroups(groups)
-                self.updateToolSubtitles()
-                switch destination {
-                case .review:
-                    self.pushReview(tool: .similar, groups: filtered)
-                case .swipe:
-                    self.presentSwipe(items: filtered.flatMap { $0.items }, title: Tool.similar.title, tool: .similar)
-                }
-            }
+    private func analysisTitle(_ kind: AnalysisCenter.Kind) -> String {
+        switch kind {
+        case .duplicates: return L("Analyse des doublons")
+        case .similar: return L("Analyse des photos similaires")
+        case .blurry: return L("Analyse des photos floues")
         }
     }
 
-    private func runBlurryAnalysis(destination: AnalysisDestination) {
-        let token = CancelToken()
-        let visible = PhotoLibraryService.shared.items.filter { !LibraryStore.shared.isExcluded($0.id) }
-        let overlay = ProgressOverlay.show(in: view,
-                                           title: L("Analyse des photos floues"),
-                                           detail: L("Les photos restent sur votre iPhone."),
-                                           cancellable: true) {
-            token.cancel()
+    /// Attend la fin de l'analyse en arrière-plan (voile de progression élégant)
+    /// puis exécute `completion`. Immédiat si l'analyse est déjà prête.
+    private func whenAnalysisReady(_ kind: AnalysisCenter.Kind, then completion: @escaping () -> Void) {
+        if AnalysisCenter.shared.isReady(kind) {
+            completion()
+            return
         }
-        analysisQueue.async { [weak self] in
-            let items = PhotoAnalyzer.blurry(in: visible,
-                                             progress: { value in DispatchQueue.main.async { overlay.setProgress(value) } },
-                                             isCancelled: { token.isCancelled })
-            DispatchQueue.main.async {
+        guard presentedViewController == nil else { return }
+        analysisWait?.cancel()
+        let wait = AnalysisWait()
+        analysisWait = wait
+        let overlay = ProgressOverlay.show(in: view,
+                                           title: analysisTitle(kind),
+                                           detail: L("Les photos restent sur votre iPhone."),
+                                           cancellable: true) { [weak self, weak wait] in
+            wait?.cancel()
+            if let wait = wait, self?.analysisWait === wait { self?.analysisWait = nil }
+        }
+        let refreshProgress: () -> Void = { [weak self] in
+            guard let self = self, self.analysisWait === wait, !wait.finished else { return }
+            let value = AnalysisCenter.shared.progress(for: kind)
+            overlay.setProgress(min(max(value, 0.03), 0.99))
+        }
+        wait.observer = NotificationCenter.default.addObserver(forName: .analysisDidUpdate, object: nil, queue: .main) { [weak self] _ in
+            guard let self = self, self.analysisWait === wait, !wait.finished else { return }
+            if AnalysisCenter.shared.isReady(kind) {
+                wait.cancel()
+                self.analysisWait = nil
                 overlay.dismiss()
-                guard let self = self, !token.isCancelled else { return }
-                self.blurryCache = items
-                self.updateToolSubtitles()
-                switch destination {
-                case .review:
-                    self.pushReview(tool: .blurry, groups: [PhotoAnalyzer.Group(items: items, preselectedIDs: [])])
-                case .swipe:
-                    self.presentSwipe(items: items, title: Tool.blurry.title, tool: .blurry)
-                }
+                completion()
+            } else {
+                refreshProgress()
             }
         }
+        refreshProgress()
     }
 
     private func openSystemSettings() {
@@ -636,27 +587,24 @@ private final class DailyHeroCard: UIControl {
         eyebrowLabel.translatesAutoresizingMaskIntoConstraints = false
         eyebrowLabel.font = ThemeManager.roundedScaledFont(size: 12, weight: .bold, textStyle: .caption1)
         eyebrowLabel.adjustsFontForContentSizeCategory = true
-        eyebrowLabel.textColor = UIColor.white.withAlphaComponent(0.86)
         eyebrowLabel.text = L("Tri du jour")
         eyebrowLabel.numberOfLines = 0
 
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         titleLabel.font = ThemeManager.roundedScaledFont(size: 21, weight: .bold, textStyle: .title3)
         titleLabel.adjustsFontForContentSizeCategory = true
-        titleLabel.textColor = .white
         titleLabel.text = L("Aujourd'hui, avant")
         titleLabel.numberOfLines = 0
 
         detailLabel.translatesAutoresizingMaskIntoConstraints = false
         detailLabel.font = .preferredFont(forTextStyle: .footnote)
         detailLabel.adjustsFontForContentSizeCategory = true
-        detailLabel.textColor = UIColor.white.withAlphaComponent(0.90)
         detailLabel.numberOfLines = 0
+        refreshColors()
 
         chevron.translatesAutoresizingMaskIntoConstraints = false
         chevron.image = UIImage(systemName: "chevron.right",
                                 withConfiguration: UIImage.SymbolConfiguration(pointSize: 14, weight: .bold))
-        chevron.tintColor = UIColor.white.withAlphaComponent(0.9)
         chevron.contentMode = .center
         chevron.setContentHuggingPriority(.required, for: .horizontal)
         chevron.setContentCompressionResistancePriority(.required, for: .horizontal)
@@ -709,6 +657,17 @@ private final class DailyHeroCard: UIControl {
 
     func applyTheme() {
         gradientCard.applyTheme()
+        refreshColors()
+    }
+
+    /// Couleurs de texte/icône lisibles sur le dégradé, quelle que soit la couleur d'accent.
+    private func refreshColors() {
+        let fg = ThemeManager.shared.accentForegroundColor
+        eyebrowLabel.textColor = fg.withAlphaComponent(0.86)
+        titleLabel.textColor = fg
+        detailLabel.textColor = fg.withAlphaComponent(0.90)
+        chevron.tintColor = fg.withAlphaComponent(0.9)
+        badge.setTint(fg, background: fg.withAlphaComponent(0.18))
     }
 
     override var isHighlighted: Bool {
