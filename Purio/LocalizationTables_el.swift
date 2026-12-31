@@ -298,6 +298,9 @@ extension LocalizationTables {
         "Couleur %d": "Χρώμα %d",
         "Bouton d'accent": "Κουμπί έμφασης",
         "Touchez pour modifier cette couleur.": "Πάτησε για να αλλάξεις αυτό το χρώμα.",
-        "%d mois": "%d μήνες"
+        "%d mois": "%d μήνες",
+        "Vérification de la photothèque…": "Έλεγχος βιβλιοθήκης φωτογραφιών…",
+        "Comparaison avec le dernier état…": "Σύγκριση με την τελευταία κατάσταση…",
+        "Enregistrement de l'état…": "Αποθήκευση κατάστασης…"
     ]
 }

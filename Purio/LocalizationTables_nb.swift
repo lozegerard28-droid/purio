@@ -298,6 +298,9 @@ extension LocalizationTables {
         "Couleur %d": "Farge %d",
         "Bouton d'accent": "Aksentknapp",
         "Touchez pour modifier cette couleur.": "Trykk for å endre denne fargen.",
-        "%d mois": "%d måneder"
+        "%d mois": "%d måneder",
+        "Vérification de la photothèque…": "Kontrollerer fotobiblioteket…",
+        "Comparaison avec le dernier état…": "Sammenligner med forrige tilstand…",
+        "Enregistrement de l'état…": "Lagrer tilstand…"
     ]
 }

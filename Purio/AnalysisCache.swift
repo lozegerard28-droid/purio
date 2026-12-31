@@ -77,6 +77,18 @@ final class AnalysisCacheStore {
         metrics = newMetrics
     }
 
+    /// Retire du cache les photos disparues de la photothèque (identifiants absents
+    /// ou supprimés explicitement). Retourne true si le cache a été modifié.
+    @discardableResult
+    func prune(existingIDs: Set<String>, removedIDs: Set<String> = []) -> Bool {
+        let all = load()
+        let kept = all.filter { existingIDs.contains($0.key) && !removedIDs.contains($0.key) }
+        guard kept.count != all.count else { return false }
+        replaceAll(kept)
+        saveNow()
+        return true
+    }
+
     /// Enregistre le cache en arrière-plan (snapshot immuable).
     func save() {
         guard loaded else { return }

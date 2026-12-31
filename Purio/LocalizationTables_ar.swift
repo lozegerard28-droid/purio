@@ -298,6 +298,9 @@ extension LocalizationTables {
         "Couleur %d": "اللون %d",
         "Bouton d'accent": "زر التمييز",
         "Touchez pour modifier cette couleur.": "اضغط لتغيير هذا اللون.",
-        "%d mois": "%d أشهر"
+        "%d mois": "%d أشهر",
+        "Vérification de la photothèque…": "جارٍ التحقق من مكتبة الصور…",
+        "Comparaison avec le dernier état…": "جارٍ المقارنة مع الحالة الأخيرة…",
+        "Enregistrement de l'état…": "جارٍ حفظ الحالة…"
     ]
 }

@@ -298,6 +298,9 @@ extension LocalizationTables {
         "Couleur %d": "Colore %d",
         "Bouton d'accent": "Pulsante d'accento",
         "Touchez pour modifier cette couleur.": "Tocca per modificare questo colore.",
-        "%d mois": "%d mesi"
+        "%d mois": "%d mesi",
+        "Vérification de la photothèque…": "Controllo della libreria foto…",
+        "Comparaison avec le dernier état…": "Confronto con l'ultimo stato…",
+        "Enregistrement de l'état…": "Salvataggio dello stato…"
     ]
 }

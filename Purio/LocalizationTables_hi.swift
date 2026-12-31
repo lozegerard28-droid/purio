@@ -298,6 +298,9 @@ extension LocalizationTables {
         "Couleur %d": "रंग %d",
         "Bouton d'accent": "एक्सेंट बटन",
         "Touchez pour modifier cette couleur.": "यह रंग बदलने के लिए टैप करें।",
-        "%d mois": "%d महीने"
+        "%d mois": "%d महीने",
+        "Vérification de la photothèque…": "फ़ोटो लाइब्रेरी जाँची जा रही है…",
+        "Comparaison avec le dernier état…": "पिछली स्थिति से तुलना…",
+        "Enregistrement de l'état…": "स्थिति सहेजी जा रही है…"
     ]
 }

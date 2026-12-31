@@ -298,6 +298,9 @@ extension LocalizationTables {
         "Couleur %d": "Boja %d",
         "Bouton d'accent": "Gumb naglaska",
         "Touchez pour modifier cette couleur.": "Dodirni za promjenu ove boje.",
-        "%d mois": "%d mjeseci"
+        "%d mois": "%d mjeseci",
+        "Vérification de la photothèque…": "Provjera fototeke…",
+        "Comparaison avec le dernier état…": "Usporedba s posljednjim stanjem…",
+        "Enregistrement de l'état…": "Spremanje stanja…"
     ]
 }

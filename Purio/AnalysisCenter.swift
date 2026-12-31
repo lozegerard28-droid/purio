@@ -2,13 +2,12 @@
 //  AnalysisCenter.swift
 //  Purio
 //
-//  Analyse automatique : doublons exacts, photos floues puis photos
-//  similaires. Les mesures par photo (netteté + empreinte perceptuelle) sont
-//  enregistrées dans AnalysisCacheStore : au lancement suivant, seul le
-//  manque est calculé. L'initialisation de démarrage est pilotée par
-//  StartupCoordinator (barre de progression de l'écran de démarrage) ; les
-//  changements de photothèque ensuite sont traités de façon incrémentale en
-//  arrière-plan.
+//  Analyse automatique en arrière-plan PENDANT que l'app tourne : doublons
+//  exacts, photos floues puis photos similaires. Le démarrage (écran du logo)
+//  ne fait que vérifier la photothèque et comparer à l'état enregistré ; ici,
+//  seules les photos nouvelles ou modifiées sont mesurées (cache persistant
+//  par photo), les résultats sont conservés dans AnalysisCacheStore et l'état
+//  est enregistré régulièrement pour reprendre où on en était.
 //
 
 import Foundation
@@ -56,14 +55,13 @@ final class AnalysisCenter {
     private(set) var isRunningSimilar = false
     private(set) var blurryProgress: Double = 0
     private(set) var similarProgress: Double = 0
-    /// true quand une passe complète a produit tous les résultats (démarrage ou arrière-plan).
+    /// true quand une passe complète a produit tous les résultats.
     private(set) var isInitialized = false
 
-    private let queue = DispatchQueue(label: "com.anonymousdev-1.purio.analysis", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "com.anonymousdev-1.purio.analysis", qos: .utility)
     private var currentFlag: CancelFlag?
     private var lastSignature: Int?
     private var lastProgressPost: TimeInterval = 0
-    private var startupRunning = false
 
     private init() {
         NotificationCenter.default.addObserver(forName: .libraryDidChange, object: nil, queue: .main) { [weak self] _ in
@@ -71,63 +69,24 @@ final class AnalysisCenter {
         }
     }
 
-    // MARK: - Initialisation de démarrage (écran de démarrage)
-
-    /// Passe complète de démarrage : cache, doublons, mesures des photos, floues, similaires.
-    /// `progress` : 0 à 1 sur la partie analyse ; `stage` : libellé localisé de l'étape.
-    /// `completion` est appelé sur le thread principal quand tout est prêt.
-    func runInitialization(progress: @escaping (Double, String) -> Void, completion: @escaping () -> Void) {
-        dispatchPrecondition(condition: .onQueue(.main))
-        guard PhotoLibraryService.shared.isLoaded else {
-            DispatchQueue.main.async(execute: completion)
-            return
-        }
-        let items = PhotoLibraryService.shared.items
-        let signature = Self.signature(for: items)
-        if lastSignature == signature, duplicateGroups != nil, blurryItems != nil, similarGroups != nil {
-            progress(1, L("Prêt"))
-            completion()
-            return
-        }
-
-        let flag = CancelFlag()
-        currentFlag?.cancel()
-        currentFlag = flag
-        lastSignature = signature
-        startupRunning = true
-
-        duplicateGroups = nil
-        similarGroups = nil
-        blurryItems = nil
-        blurryProgress = 0
-        similarProgress = 0
-        isRunningDuplicates = true
-        isRunningBlurry = true
-        isRunningSimilar = true
-        post()
-
-        queue.async { [weak self] in
-            guard let self = self, !flag.isCancelled else { return }
-            self.process(items: items, flag: flag, startup: true, progress: progress, completion: completion)
-        }
-    }
-
     // MARK: - Démarrage / rafraîchissement en arrière-plan
 
-    /// Démarre l'analyse si nécessaire (lancement, retour au premier plan,
-    /// chargement de la photothèque). Ne relance rien si les résultats sont
-    /// déjà prêts pour la même photothèque ou si un travail est en cours.
+    /// Démarre l'analyse si nécessaire (après l'écran de démarrage, retour au
+    /// premier plan, chargement de la photothèque). Ne relance rien si les
+    /// résultats sont déjà prêts pour la même photothèque ou si un travail est
+    /// déjà en cours pour cette même photothèque.
     func startIfNeeded() {
         dispatchPrecondition(condition: .onQueue(.main))
         guard PhotoLibraryService.shared.isLoaded else { return }
-        // Une initialisation de démarrage est en cours : c'est elle qui pilote tout.
-        if StartupCoordinator.shared.isStarted && !StartupCoordinator.shared.isFinished && !startupRunning { return }
+        // Pendant la vérification de démarrage, c'est elle qui pilote ; l'analyse
+        // démarre dès qu'elle est terminée (l'app est révélée).
+        if StartupCoordinator.shared.isStarted && !StartupCoordinator.shared.isFinished { return }
         let items = PhotoLibraryService.shared.items
         let signature = Self.signature(for: items)
         if lastSignature == signature, duplicateGroups != nil, blurryItems != nil, similarGroups != nil {
             return
         }
-        let running = currentFlag != nil && (startupRunning || isRunningDuplicates || isRunningBlurry || isRunningSimilar)
+        let running = currentFlag != nil && (isRunningDuplicates || isRunningBlurry || isRunningSimilar)
         if running && lastSignature == signature { return }
         beginBackground(items: items, signature: signature)
     }
@@ -136,11 +95,11 @@ final class AnalysisCenter {
     func restartIfNeeded() {
         dispatchPrecondition(condition: .onQueue(.main))
         guard PhotoLibraryService.shared.isLoaded else { return }
-        if StartupCoordinator.shared.isStarted && !StartupCoordinator.shared.isFinished && !startupRunning { return }
+        if StartupCoordinator.shared.isStarted && !StartupCoordinator.shared.isFinished { return }
         let items = PhotoLibraryService.shared.items
         let signature = Self.signature(for: items)
         let hasResults = duplicateGroups != nil && blurryItems != nil && similarGroups != nil
-        let running = currentFlag != nil && (startupRunning || isRunningDuplicates || isRunningBlurry || isRunningSimilar)
+        let running = currentFlag != nil && (isRunningDuplicates || isRunningBlurry || isRunningSimilar)
         if lastSignature == signature, hasResults || running { return }
         beginBackground(items: items, signature: signature)
     }
@@ -150,58 +109,45 @@ final class AnalysisCenter {
         currentFlag?.cancel()
         currentFlag = flag
         lastSignature = signature
-        startupRunning = false
 
         duplicateGroups = nil
         similarGroups = nil
         blurryItems = nil
         blurryProgress = 0
         similarProgress = 0
+        isInitialized = false
         isRunningDuplicates = true
         isRunningBlurry = true
         isRunningSimilar = true
         post()
 
+        // À chaque démarrage d'analyse (lancement, ajout/suppression de photos),
+        // l'état de la photothèque est enregistré pour le prochain lancement.
+        LibraryStateStore.shared.save(items: items)
+
         queue.async { [weak self] in
             guard let self = self, !flag.isCancelled else { return }
-            self.process(items: items, flag: flag, startup: false, progress: { _, _ in }, completion: nil)
+            self.process(items: items, flag: flag)
         }
     }
 
-    // MARK: - Moteur incrémental
+    // MARK: - Moteur incrémental (arrière-plan)
 
-    /// Poids internes de la passe (0 à 1) : cache, doublons, mesures, floues, similaires, finalisation.
-    private func process(items: [MediaItem], flag: CancelFlag, startup: Bool,
-                         progress: @escaping (Double, String) -> Void, completion: (() -> Void)?) {
-        var lastEmit: CFTimeInterval = 0
-        func emit(_ value: Double, _ stage: String, force: Bool = false) {
-            guard startup else { return }
-            let now = CACurrentMediaTime()
-            if !force && now - lastEmit < 0.08 && value < 0.999 { return }
-            lastEmit = now
-            let clamped = min(max(value, 0), 1)
-            DispatchQueue.main.async {
-                progress(clamped, stage)
-            }
-        }
-
+    /// Poids internes : cache, doublons, mesures des photos, floues, similaires, finalisation.
+    private func process(items: [MediaItem], flag: CancelFlag) {
         let cache = AnalysisCacheStore.shared
 
         // 1. Cache persistant : lecture + retrait des éléments disparus de la photothèque.
-        emit(0.01, L("Lecture du cache…"), force: true)
         var metrics = cache.load()
         let existingIDs = Set(items.map { $0.id })
-        var kept: [String: AnalysisMetric] = [:]
-        kept.reserveCapacity(items.count)
-        for (id, metric) in metrics where existingIDs.contains(id) {
-            kept[id] = metric
+        let kept = metrics.filter { existingIDs.contains($0.key) }
+        if kept.count != metrics.count {
+            cache.replaceAll(kept)
+            metrics = kept
         }
-        cache.replaceAll(kept)
-        metrics = kept
         if flag.isCancelled { cache.save(); return }
 
         // 2. Doublons exacts (très rapide, sur les métadonnées).
-        emit(0.08, L("Analyse des doublons…"), force: true)
         let duplicates = PhotoAnalyzer.duplicates(in: items)
         DispatchQueue.main.async {
             guard self.currentFlag === flag else { return }
@@ -212,7 +158,6 @@ final class AnalysisCenter {
         if flag.isCancelled { cache.save(); return }
 
         // 3. Mesures des photos (une seule vignette par photo, réutilisée si déjà en cache).
-        emit(0.14, L("Analyse des photos…"), force: true)
         let photos = items.filter { !$0.isVideo && !$0.isScreenshot }
         var hashesByID: [String: UInt64] = [:]
         var sharpnessByID: [String: Double] = [:]
@@ -234,6 +179,7 @@ final class AnalysisCenter {
         }
         let total = max(photos.count, 1)
         var lastCacheSave = Date()
+        var lastUIProgress: CFTimeInterval = 0
         if !toCompute.isEmpty {
             for (index, item) in toCompute.enumerated() {
                 if flag.isCancelled { cache.save(); return }
@@ -246,35 +192,39 @@ final class AnalysisCenter {
                 if let sharp = result.sharpness { sharpnessByID[item.id] = sharp }
                 if let hash = result.dHash { hashesByID[item.id] = hash }
                 finished += 1
-                emit(0.14 + 0.72 * Double(finished) / Double(total), L("Analyse des photos…"))
-                if index % 20 == 19, Date().timeIntervalSince(lastCacheSave) > 1.0 {
-                    // Sauvegarde partielle : une interruption (app quittée, « Passer »)
-                    // ne fait perdre que les dernières photos analysées.
-                    cache.save()
-                    lastCacheSave = Date()
+
+                // Progression discrète (throttlée) pour les écrans d'attente.
+                let fraction = Double(finished) / Double(total)
+                let now = CACurrentMediaTime()
+                if now - lastUIProgress > 0.15 {
+                    lastUIProgress = now
                     DispatchQueue.main.async {
                         guard self.currentFlag === flag, !flag.isCancelled else { return }
-                        self.blurryProgress = 0.5 * Double(finished) / Double(total)
-                        self.similarProgress = 0.5 * Double(finished) / Double(total)
+                        self.blurryProgress = 0.5 * fraction
+                        self.similarProgress = 0.5 * fraction
                         self.post()
                     }
+                }
+
+                // Sauvegarde partielle régulière : une interruption (app quittée,
+                // arrière-plan) ne fait perdre que les dernières photos analysées.
+                if index % 20 == 19, Date().timeIntervalSince(lastCacheSave) > 1.0 {
+                    cache.save()
+                    lastCacheSave = Date()
                 }
             }
         }
         if flag.isCancelled { cache.save(); return }
 
         // 4. Photos floues (reconstruction instantanée depuis les scores).
-        emit(0.86, L("Analyse des photos floues…"), force: true)
         let blurry = PhotoAnalyzer.blurryItems(from: items, scores: sharpnessByID)
         if flag.isCancelled { cache.save(); return }
 
         // 5. Photos similaires (regroupement instantané depuis les empreintes).
-        emit(0.90, L("Analyse des photos similaires…"), force: true)
         let similar = PhotoAnalyzer.similarGroups(from: items, hashes: hashesByID)
         if flag.isCancelled { cache.save(); return }
 
         // 6. Finalisation : enregistrement du cache et publication des résultats.
-        emit(0.97, L("Finalisation…"), force: true)
         cache.saveNow()
         if flag.isCancelled { return }
 
@@ -286,23 +236,21 @@ final class AnalysisCenter {
             self.similarGroups = similar
             self.similarProgress = 1
             self.isRunningSimilar = false
-            self.startupRunning = false
             self.isInitialized = true
             self.post()
-            completion?()
         }
-        emit(1.0, L("Finalisation…"), force: true)
     }
 
     // MARK: - Signature de la photothèque
 
+    /// Signature complète (identifiants + empreintes) : toute photo ajoutée,
+    /// supprimée ou modifiée change la signature et déclenche une passe incrémentale.
     private static func signature(for items: [MediaItem]) -> Int {
         var hasher = Hasher()
         hasher.combine(items.count)
-        hasher.combine(items.first?.id)
-        hasher.combine(items.last?.id)
-        if items.count > 2 {
-            hasher.combine(items[items.count / 2].id)
+        for item in items {
+            hasher.combine(item.id)
+            hasher.combine(item.analysisFingerprint)
         }
         return hasher.finalize()
     }
@@ -356,8 +304,8 @@ final class AnalysisCenter {
     func progress(for kind: Kind) -> Double {
         switch kind {
         case .duplicates: return isReady(.duplicates) ? 1 : 0.15
-        case .blurry: return blurryProgress
-        case .similar: return similarProgress
+        case .blurry: return isRunningBlurry ? max(0.06, blurryProgress) : (isReady(.blurry) ? 1 : 0.06)
+        case .similar: return isRunningSimilar ? max(0.06, similarProgress) : (isReady(.similar) ? 1 : 0.06)
         }
     }
 }

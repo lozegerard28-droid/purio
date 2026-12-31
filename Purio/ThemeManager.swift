@@ -210,16 +210,51 @@ final class ThemeManager {
 
     // MARK: - Couleurs
 
-    var backgroundColor: UIColor { .systemGroupedBackground }
-    var cardColor: UIColor { .secondarySystemGroupedBackground }
+    /// Fond de fenêtre (sous le fond fluide) : clair et net en mode clair, profond en sombre.
+    var backgroundColor: UIColor {
+        UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(red: 0.05, green: 0.05, blue: 0.08, alpha: 1)
+                : UIColor(red: 0.965, green: 0.965, blue: 0.985, alpha: 1)
+        }
+    }
+
+    /// Surface de carte posée sur le fond fluide : blanche laiteuse en clair,
+    /// ardoise translucide en sombre (verre liquide discret).
+    var cardColor: UIColor {
+        UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(red: 0.11, green: 0.12, blue: 0.15, alpha: 0.90)
+                : UIColor(red: 1.0, green: 1.0, blue: 1.0, alpha: 0.86)
+        }
+    }
+
     var elevatedCardColor: UIColor {
         UIColor { traits in
             traits.userInterfaceStyle == .dark
-                ? UIColor(red: 0.13, green: 0.14, blue: 0.17, alpha: 1)
-                : UIColor(red: 1.0, green: 1.0, blue: 1.0, alpha: 1)
+                ? UIColor(red: 0.13, green: 0.14, blue: 0.17, alpha: 0.96)
+                : UIColor(red: 1.0, green: 1.0, blue: 1.0, alpha: 0.94)
         }
     }
-    var cardBorderColor: UIColor { UIColor.separator.withAlphaComponent(0.22) }
+
+    /// Bordure fine et lisible des cartes dans les deux thèmes.
+    var cardBorderColor: UIColor {
+        UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(white: 1.0, alpha: 0.09)
+                : UIColor(red: 0.09, green: 0.16, blue: 0.30, alpha: 0.10)
+        }
+    }
+
+    /// Piste des contrôles segmentés et des barres de progression.
+    var trackColor: UIColor {
+        UIColor { traits in
+            traits.userInterfaceStyle == .dark
+                ? UIColor(white: 1.0, alpha: 0.13)
+                : UIColor(red: 0.09, green: 0.16, blue: 0.30, alpha: 0.08)
+        }
+    }
+
     var labelColor: UIColor { .label }
     var secondaryLabelColor: UIColor { .secondaryLabel }
 
@@ -264,8 +299,17 @@ final class ThemeManager {
     var accentLightColor: UIColor { accentFillColor.adjusted(by: isDark ? 0.10 : 0.08) }
     var accentDeepColor: UIColor { (fluidColors.last ?? accentFillColor).adjusted(by: isDark ? -0.12 : -0.16) }
 
-    /// Couleur de premier plan (texte, icône) parfaitement lisible sur le dégradé tricolore.
-    var accentForegroundColor: UIColor { foreground(on: accentAverageColor) }
+    /// Couleur de premier plan (texte, icône) lisible sur TOUTES les couleurs du
+    /// dégradé tricolore : blanc ou encre foncée selon le contraste réel le plus faible.
+    var accentForegroundColor: UIColor {
+        let colors = fluidColors
+        guard !colors.isEmpty else { return .white }
+        let ink = UIColor(white: 0.06, alpha: 1)
+        let white = UIColor.white
+        let minWhite = colors.map { $0.contrastRatio(with: white) }.min() ?? 1
+        let minInk = colors.map { $0.contrastRatio(with: ink) }.min() ?? 1
+        return minWhite >= minInk ? white : ink
+    }
 
     /// Couleur de premier plan lisible sur une couleur donnée.
     func foreground(on color: UIColor) -> UIColor {
@@ -276,7 +320,7 @@ final class ThemeManager {
     var softAccentColor: UIColor { accentAverageColor.withAlphaComponent(isDark ? 0.26 : 0.13) }
     var destructiveColor: UIColor { .systemRed }
     var successColor: UIColor { .systemGreen }
-    var fillColor: UIColor { .tertiarySystemFill }
+    var fillColor: UIColor { trackColor }
 
     /// Dégradé fluide FIXE tricolore : les boutons, pastilles et cartes d'accent.
     var accentGradientColors: [CGColor] { fluidGradientColors }
@@ -289,8 +333,8 @@ final class ThemeManager {
     var shadowColor: UIColor {
         UIColor { traits in
             traits.userInterfaceStyle == .dark
-                ? UIColor(white: 0, alpha: 0.55)
-                : UIColor(red: 0.05, green: 0.16, blue: 0.30, alpha: 0.16)
+                ? UIColor(white: 0, alpha: 0.52)
+                : UIColor(red: 0.06, green: 0.15, blue: 0.28, alpha: 0.13)
         }
     }
 

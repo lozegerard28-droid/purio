@@ -308,7 +308,7 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
         keptRow?.setValue(LCount("%d photo", "%d photos", LibraryStore.shared.keptCount))
         deleteRow?.setValue(LCount("%d élément", "%d éléments", LibraryStore.shared.pendingCount))
 
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.3.0"
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.4.0"
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "4"
         versionRow?.setValue("\(version) (\(build))")
         versionRow?.accessibilityValue = "\(version) (\(build))"

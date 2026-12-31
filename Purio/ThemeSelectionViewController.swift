@@ -517,7 +517,12 @@ private final class FluidPreviewCard: UIView {
         super.layoutSubviews()
         sampleGradient.frame = sampleButton.bounds
         sampleGradient.cornerRadius = 16
-        layer.borderColor = UIColor.white.withAlphaComponent(0.20).cgColor
+        layer.borderColor = ThemeManager.shared.cardBorderColor.resolvedColor(with: traitCollection).cgColor
+    }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        layer.borderColor = ThemeManager.shared.cardBorderColor.resolvedColor(with: traitCollection).cgColor
     }
 
     func refreshColors() {
@@ -600,6 +605,11 @@ private final class FluidColorWell: UIControl {
         super.layoutSubviews()
         gradientRing.frame = circle.bounds
         gradientRing.cornerRadius = 25
+        layer.borderColor = ThemeManager.shared.cardBorderColor.resolvedColor(with: traitCollection).cgColor
+    }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
         layer.borderColor = ThemeManager.shared.cardBorderColor.resolvedColor(with: traitCollection).cgColor
     }
 
@@ -688,6 +698,16 @@ private final class FluidPresetCell: UIControl {
         gradient.frame = circle.bounds
         gradient.cornerRadius = 24
         layer.borderColor = ThemeManager.shared.cardBorderColor.resolvedColor(with: traitCollection).cgColor
+    }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        let accent = ThemeManager.shared.accentColor
+        if layer.borderWidth > 1 {
+            layer.borderColor = accent.withAlphaComponent(0.85).cgColor
+        } else {
+            layer.borderColor = ThemeManager.shared.cardBorderColor.resolvedColor(with: traitCollection).cgColor
+        }
     }
 
     func setChosen(_ chosen: Bool) {

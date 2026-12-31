@@ -298,6 +298,9 @@ extension LocalizationTables {
         "Couleur %d": "Barva %d",
         "Bouton d'accent": "Akcentní tlačítko",
         "Touchez pour modifier cette couleur.": "Klepnutím změníte tuto barvu.",
-        "%d mois": "%d měsíců"
+        "%d mois": "%d měsíců",
+        "Vérification de la photothèque…": "Kontrola knihovny fotek…",
+        "Comparaison avec le dernier état…": "Porovnání s posledním stavem…",
+        "Enregistrement de l'état…": "Ukládání stavu…"
     ]
 }

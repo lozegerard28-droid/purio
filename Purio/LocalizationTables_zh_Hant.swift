@@ -298,6 +298,9 @@ extension LocalizationTables {
         "Couleur %d": "顏色 %d",
         "Bouton d'accent": "強調按鈕",
         "Touchez pour modifier cette couleur.": "輕點以更改此顏色。",
-        "%d mois": "%d 個月"
+        "%d mois": "%d 個月",
+        "Vérification de la photothèque…": "正在檢查照片圖庫…",
+        "Comparaison avec le dernier état…": "正在與上次狀態比較…",
+        "Enregistrement de l'état…": "正在儲存狀態…"
     ]
 }

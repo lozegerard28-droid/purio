@@ -253,6 +253,8 @@ final class PhotoLibraryService {
                 itemsByID.removeValue(forKey: id)
             }
             LibraryStore.shared.removeDeleted(ids: gone)
+            // Enregistre immédiatement l'état de la photothèque pour le prochain démarrage.
+            LibraryStateStore.shared.save(items: items)
             DispatchQueue.main.async { completion(true, 0, 0) }
             return
         }
@@ -269,6 +271,9 @@ final class PhotoLibraryService {
                         self.itemsByID.removeValue(forKey: id)
                     }
                     LibraryStore.shared.removeDeleted(ids: deleted)
+                    // Enregistre l'état après la suppression réelle : le prochain démarrage
+                    // n'aura qu'à comparer, sans rien réanalyser.
+                    LibraryStateStore.shared.save(items: self.items)
                     NotificationCenter.default.post(name: .libraryDidChange, object: nil)
                     completion(true, freed, assets.count)
                 } else {

@@ -298,6 +298,9 @@ extension LocalizationTables {
         "Couleur %d": "색 %d",
         "Bouton d'accent": "강조 버튼",
         "Touchez pour modifier cette couleur.": "탭하여 이 색을 변경하세요.",
-        "%d mois": "%d개월"
+        "%d mois": "%d개월",
+        "Vérification de la photothèque…": "사진 보관함 확인 중…",
+        "Comparaison avec le dernier état…": "마지막 상태와 비교 중…",
+        "Enregistrement de l'état…": "상태 저장 중…"
     ]
 }

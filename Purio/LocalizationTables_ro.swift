@@ -298,6 +298,9 @@ extension LocalizationTables {
         "Couleur %d": "Culoarea %d",
         "Bouton d'accent": "Buton de accent",
         "Touchez pour modifier cette couleur.": "Atinge pentru a schimba această culoare.",
-        "%d mois": "%d luni"
+        "%d mois": "%d luni",
+        "Vérification de la photothèque…": "Se verifică fototeca…",
+        "Comparaison avec le dernier état…": "Se compară cu ultima stare…",
+        "Enregistrement de l'état…": "Se salvează starea…"
     ]
 }

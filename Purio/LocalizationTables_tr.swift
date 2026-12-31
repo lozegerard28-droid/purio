@@ -298,6 +298,9 @@ extension LocalizationTables {
         "Couleur %d": "Renk %d",
         "Bouton d'accent": "Vurgu düğmesi",
         "Touchez pour modifier cette couleur.": "Bu rengi değiştirmek için dokunun.",
-        "%d mois": "%d ay"
+        "%d mois": "%d ay",
+        "Vérification de la photothèque…": "Fotoğraf kitaplığı denetleniyor…",
+        "Comparaison avec le dernier état…": "Son durumla karşılaştırılıyor…",
+        "Enregistrement de l'état…": "Durum kaydediliyor…"
     ]
 }

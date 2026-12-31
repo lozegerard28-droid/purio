@@ -298,6 +298,9 @@ extension LocalizationTables {
         "Couleur %d": "Màu %d",
         "Bouton d'accent": "Nút nhấn",
         "Touchez pour modifier cette couleur.": "Chạm để đổi màu này.",
-        "%d mois": "%d tháng"
+        "%d mois": "%d tháng",
+        "Vérification de la photothèque…": "Đang kiểm tra thư viện ảnh…",
+        "Comparaison avec le dernier état…": "Đang so sánh với trạng thái trước…",
+        "Enregistrement de l'état…": "Đang lưu trạng thái…"
     ]
 }

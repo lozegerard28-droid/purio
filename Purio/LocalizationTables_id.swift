@@ -298,6 +298,9 @@ extension LocalizationTables {
         "Couleur %d": "Warna %d",
         "Bouton d'accent": "Tombol aksen",
         "Touchez pour modifier cette couleur.": "Ketuk untuk mengubah warna ini.",
-        "%d mois": "%d bulan"
+        "%d mois": "%d bulan",
+        "Vérification de la photothèque…": "Memeriksa pustaka foto…",
+        "Comparaison avec le dernier état…": "Membandingkan dengan status terakhir…",
+        "Enregistrement de l'état…": "Menyimpan status…"
     ]
 }

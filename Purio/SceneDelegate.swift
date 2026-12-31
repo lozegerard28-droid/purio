@@ -36,13 +36,14 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // Le rappel quotidien est toujours recalé sur les réglages actuels.
         DailyReminderManager.shared.syncSchedule()
 
-        // Initialisation complète pendant l'écran de démarrage (photothèque, cache
-        // persistant, doublons, photos floues, photos similaires) avec une barre de
-        // progression réelle ; l'analyse ne ralentit plus l'ouverture des outils.
+        // Vérification de démarrage pendant l'écran du logo : la photothèque est
+        // comparée à l'état enregistré au lancement précédent (ajouts, suppressions,
+        // modifications), sans aucune analyse d'image. Les doublons, photos floues
+        // et photos similaires sont analysés ensuite pendant que l'app tourne.
         if !didShowLaunchExperience {
             didShowLaunchExperience = true
             let coordinator = StartupCoordinator.shared
-            let splash = LaunchSplashView.present(in: window, onSkip: { coordinator.skip() }) { [weak self] in
+            let splash = LaunchSplashView.present(in: window) { [weak self] in
                 self?.presentDailyTriageIfNeeded()
                 AnalysisCenter.shared.startIfNeeded()
             }
@@ -73,7 +74,13 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         refreshRootIfNeeded()
     }
 
-    func sceneDidEnterBackground(_ scene: UIScene) {}
+    func sceneDidEnterBackground(_ scene: UIScene) {
+        // Enregistre l'état de la photothèque à la mise en arrière-plan pour que
+        // le prochain démarrage n'ait qu'à comparer.
+        if PhotoLibraryService.shared.isLoaded {
+            LibraryStateStore.shared.save(items: PhotoLibraryService.shared.items)
+        }
+    }
 
     // MARK: - Événements
 

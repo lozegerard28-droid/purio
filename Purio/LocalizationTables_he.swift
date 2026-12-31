@@ -298,6 +298,9 @@ extension LocalizationTables {
         "Couleur %d": "צבע %d",
         "Bouton d'accent": "כפתור הדגשה",
         "Touchez pour modifier cette couleur.": "הקש כדי לשנות את הצבע הזה.",
-        "%d mois": "%d חודשים"
+        "%d mois": "%d חודשים",
+        "Vérification de la photothèque…": "בודק את ספריית התמונות…",
+        "Comparaison avec le dernier état…": "משווה למצב האחרון…",
+        "Enregistrement de l'état…": "שומר את המצב…"
     ]
 }

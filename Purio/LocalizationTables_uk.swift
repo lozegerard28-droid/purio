@@ -298,6 +298,9 @@ extension LocalizationTables {
         "Couleur %d": "Колір %d",
         "Bouton d'accent": "Акцентна кнопка",
         "Touchez pour modifier cette couleur.": "Торкніться, щоб змінити цей колір.",
-        "%d mois": "%d міс."
+        "%d mois": "%d міс.",
+        "Vérification de la photothèque…": "Перевірка медіатеки…",
+        "Comparaison avec le dernier état…": "Порівняння з останнім станом…",
+        "Enregistrement de l'état…": "Збереження стану…"
     ]
 }

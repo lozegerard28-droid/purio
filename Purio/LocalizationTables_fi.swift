@@ -298,6 +298,9 @@ extension LocalizationTables {
         "Couleur %d": "Väri %d",
         "Bouton d'accent": "Korostuspainike",
         "Touchez pour modifier cette couleur.": "Napauta muuttaaksesi tätä väriä.",
-        "%d mois": "%d kuukautta"
+        "%d mois": "%d kuukautta",
+        "Vérification de la photothèque…": "Tarkistetaan kuvakirjastoa…",
+        "Comparaison avec le dernier état…": "Verrataan viimeiseen tilaan…",
+        "Enregistrement de l'état…": "Tallennetaan tilaa…"
     ]
 }

@@ -2,14 +2,12 @@
 //  StartupCoordinator.swift
 //  Purio
 //
-//  Orchestre l'initialisation de démarrage pendant l'écran du logo :
-//  1. chargement de la photothèque (métadonnées et poids),
-//  2. lecture du cache d'analyse persistant,
-//  3. doublons exacts,
-//  4. mesures des photos (netteté + empreinte, uniquement ce qui manque),
-//  5. photos floues et photos similaires,
-//  6. finalisation (enregistrement du cache).
-//  La progression (0 à 1) et l'étape affichée reflètent le travail réel.
+//  Initialisation de démarrage pendant l'écran du logo : elle ne fait AUCUNE
+//  analyse d'image. Elle vérifie simplement la photothèque (métadonnées),
+//  la compare à l'état enregistré au lancement précédent (photos ajoutées,
+//  supprimées, modifiées), nettoie le cache des photos disparues et enregistre
+//  le nouvel état. Les doublons, photos floues et photos similaires sont
+//  analysés ensuite pendant que l'app tourne, en arrière-plan (AnalysisCenter).
 //
 
 import UIKit
@@ -22,11 +20,15 @@ final class StartupCoordinator {
     private(set) var stage: String = L("Préparation…")
     private(set) var isStarted = false
     private(set) var isFinished = false
+    /// Résultat de la comparaison avec le lancement précédent (diagnostic / tests).
+    private(set) var lastDiff: LibraryDiff?
 
     /// Appelé sur le thread principal à chaque avancement (progression, étape).
     var onUpdate: ((Double, String) -> Void)?
-    /// Appelé sur le thread principal quand toute l'initialisation est terminée.
+    /// Appelé sur le thread principal quand la vérification de démarrage est terminée.
     var onFinish: (() -> Void)?
+
+    private let queue = DispatchQueue(label: "com.anonymousdev-1.purio.startup", qos: .userInitiated)
 
     private init() {}
 
@@ -36,10 +38,10 @@ final class StartupCoordinator {
         dispatchPrecondition(condition: .onQueue(.main))
         guard !isStarted else { return }
         isStarted = true
-        report(0.01, L("Préparation…"))
+        report(0.02, L("Préparation…"))
 
         let library = PhotoLibraryService.shared
-        // Sans accès aux photos (onboarding, accès refusé), il n'y a rien à initialiser.
+        // Sans accès aux photos (onboarding, accès refusé), il n'y a rien à vérifier.
         guard library.hasAnyAccess else {
             report(1, L("Prêt"))
             finish()
@@ -47,27 +49,54 @@ final class StartupCoordinator {
         }
 
         if library.isLoaded && !library.isLoading {
-            beginAnalysis()
+            beginCompare()
             return
         }
 
+        report(0.04, L("Vérification de la photothèque…"))
         library.loadingProgressHandler = { [weak self] value in
-            self?.report(0.01 + 0.07 * min(max(value, 0), 1), L("Préparation…"))
+            let mapped = 0.04 + 0.46 * min(max(value, 0), 1)
+            self?.report(mapped, L("Vérification de la photothèque…"))
         }
         library.refresh { [weak self] in
             PhotoLibraryService.shared.loadingProgressHandler = nil
-            self?.beginAnalysis()
+            self?.beginCompare()
         }
     }
 
-    private func beginAnalysis() {
-        report(0.08, L("Lecture du cache…"))
-        AnalysisCenter.shared.runInitialization(progress: { [weak self] value, stage in
-            self?.report(0.08 + 0.92 * min(max(value, 0), 1), stage)
-        }, completion: { [weak self] in
-            self?.report(1, L("Prêt"))
-            self?.finish()
-        })
+    /// Compare la photothèque à l'état enregistré, nettoie le cache des photos
+    /// disparues et enregistre le nouvel état (aucune analyse d'image).
+    private func beginCompare() {
+        dispatchPrecondition(condition: .onQueue(.main))
+        guard !isFinished else { return }
+        report(0.58, L("Comparaison avec le dernier état…"))
+        let items = PhotoLibraryService.shared.items
+
+        queue.async { [weak self] in
+            guard let self = self else { return }
+            let store = LibraryStateStore.shared
+            let diff = store.diff(items: items)
+
+            // Les mesures des photos disparues ne servent plus : on les retire du cache.
+            // Les photos modifiées ont une empreinte différente : elles seront recalculées.
+            let existingIDs = Set(items.map { $0.id })
+            AnalysisCacheStore.shared.prune(existingIDs: existingIDs, removedIDs: diff.removedIDs)
+
+            DispatchQueue.main.async { [weak self] in
+                guard let self = self else { return }
+                self.lastDiff = diff
+                self.report(0.84, L("Enregistrement de l'état…"))
+                self.queue.async { [weak self] in
+                    guard let self = self else { return }
+                    store.saveNow(items: items)
+                    DispatchQueue.main.async { [weak self] in
+                        guard let self = self else { return }
+                        self.report(1, L("Prêt"))
+                        self.finish()
+                    }
+                }
+            }
+        }
     }
 
     private func report(_ value: Double, _ stage: String) {
@@ -80,13 +109,5 @@ final class StartupCoordinator {
         guard !isFinished else { return }
         isFinished = true
         onFinish?()
-    }
-
-    /// L'utilisateur choisit de ne pas attendre : l'écran de démarrage se ferme
-    /// et le travail en cours continue en arrière-plan (cache partiel, puis
-    /// analyse complète qui met l'app à jour via .analysisDidUpdate).
-    func skip() {
-        dispatchPrecondition(condition: .onQueue(.main))
-        // Rien à annuler : le travail reste sur sa file et se terminera.
     }
 }

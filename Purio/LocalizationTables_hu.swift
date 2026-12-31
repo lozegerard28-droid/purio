@@ -298,6 +298,9 @@ extension LocalizationTables {
         "Couleur %d": "%d. szín",
         "Bouton d'accent": "Kiemelő gomb",
         "Touchez pour modifier cette couleur.": "Koppints a szín módosításához.",
-        "%d mois": "%d hónap"
+        "%d mois": "%d hónap",
+        "Vérification de la photothèque…": "Fotótár ellenőrzése…",
+        "Comparaison avec le dernier état…": "Összehasonlítás az utolsó állapottal…",
+        "Enregistrement de l'état…": "Állapot mentése…"
     ]
 }

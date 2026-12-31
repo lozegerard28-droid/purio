@@ -82,12 +82,15 @@ final class TabBarController: UITabBarController {
     }
 
     func configureTabBarAppearance() {
-        let accent = ThemeManager.shared.accentColor
+        let theme = ThemeManager.shared
+        let accent = theme.accentColor
         let appearance = UITabBarAppearance()
         appearance.configureWithDefaultBackground()
         appearance.backgroundEffect = UIBlurEffect(style: .systemThinMaterial)
-        appearance.backgroundColor = ThemeManager.shared.cardColor.withAlphaComponent(0.55)
-        appearance.shadowColor = UIColor.separator.withAlphaComponent(0.28)
+        // Barre en verre discret sur le fond fluide : blanche laiteuse en clair,
+        // ardoise profonde en sombre.
+        appearance.backgroundColor = theme.cardColor.withAlphaComponent(theme.isDark ? 0.42 : 0.62)
+        appearance.shadowColor = UIColor.separator.withAlphaComponent(0.24)
 
         let item = UITabBarItemAppearance()
         item.normal.iconColor = .secondaryLabel
@@ -107,6 +110,7 @@ final class TabBarController: UITabBarController {
         tabBar.scrollEdgeAppearance = appearance
         tabBar.tintColor = accent
         tabBar.unselectedItemTintColor = .secondaryLabel
+        tabBar.isTranslucent = true
     }
 
     // MARK: - Pastille de l'onglet « À supprimer »

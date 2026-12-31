@@ -248,7 +248,6 @@ final class AppIconTileView: UIView {
         } else if let symbol = symbol {
             imageView.image = UIImage(systemName: symbol,
                                       withConfiguration: UIImage.SymbolConfiguration(pointSize: size * 0.44, weight: .semibold))
-            imageView.tintColor = .white
             imageView.contentMode = .center
             addSubview(imageView)
             NSLayoutConstraint.activate([
@@ -268,6 +267,7 @@ final class AppIconTileView: UIView {
 
     func applyTheme() {
         gradientLayer.colors = ThemeManager.shared.brandGradientPair
+        imageView.tintColor = ThemeManager.shared.accentForegroundColor
     }
 
     override func layoutSubviews() {
@@ -540,8 +540,8 @@ final class ActionButton: UIButton {
             gradientLayer.isHidden = false
             gradientLayer.colors = theme.accentGradientPair
             layer.borderWidth = 0
-            layer.shadowColor = theme.accentFillColor.cgColor
-            layer.shadowOpacity = theme.isDark ? 0.45 : 0.30
+            layer.shadowColor = theme.accentAverageColor.cgColor
+            layer.shadowOpacity = theme.isDark ? 0.42 : 0.22
             layer.shadowRadius = 14
             layer.shadowOffset = CGSize(width: 0, height: 7)
         case .destructive:
@@ -695,14 +695,22 @@ final class ChipButton: UIButton {
             let onAccent = theme.accentForegroundColor
             captionLabel.textColor = onAccent
             iconView.tintColor = onAccent
+            layer.borderWidth = 0
             accessibilityTraits = [.button, .selected]
         } else {
             backgroundColor = theme.elevatedCardColor
             gradientLayer.isHidden = true
             captionLabel.textColor = .label
             iconView.tintColor = theme.accentColor
+            layer.borderWidth = 0.7
+            layer.borderColor = theme.cardBorderColor.resolvedColor(with: traitCollection).cgColor
             accessibilityTraits = .button
         }
+    }
+
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        refreshStyle()
     }
 
     override func layoutSubviews() {
@@ -784,7 +792,7 @@ final class SegmentedToggleView: UIView {
     }
 
     func applyTheme() {
-        backgroundColor = ThemeManager.shared.fillColor
+        backgroundColor = ThemeManager.shared.trackColor
         segments.forEach { $0.applyTheme() }
     }
 }
@@ -1096,7 +1104,7 @@ final class ProgressOverlay: UIView {
 
         progressView.translatesAutoresizingMaskIntoConstraints = false
         progressView.progressTintColor = ThemeManager.shared.accentColor
-        progressView.trackTintColor = .tertiarySystemFill
+        progressView.trackTintColor = ThemeManager.shared.trackColor
         progressView.isHidden = true
 
         let stack = UIStackView(arrangedSubviews: [badge, titleLabel, detailLabel, progressView, spinner])
