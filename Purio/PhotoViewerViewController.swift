@@ -25,6 +25,7 @@ final class PhotoViewerViewController: UIViewController, UIScrollViewDelegate {
     private let topBar = UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialDark))
     private let bottomBar = UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialDark))
     private let closeButton = UIButton(type: .system)
+    private let shareButton = UIButton(type: .system)
     private let counterLabel = UILabel()
     private let titleLabel = UILabel()
     private let infoLabel = UILabel()
@@ -117,6 +118,18 @@ final class PhotoViewerViewController: UIViewController, UIScrollViewDelegate {
         closeButton.addAction(UIAction { [weak self] _ in self?.dismiss(animated: true) }, for: .touchUpInside)
         topBar.contentView.addSubview(closeButton)
 
+        shareButton.backgroundColor = UIColor.white.withAlphaComponent(0.16)
+        shareButton.layer.cornerRadius = 20
+        shareButton.layer.cornerCurve = .continuous
+        shareButton.tintColor = .white
+        shareButton.setImage(UIImage(systemName: "square.and.arrow.up",
+                                     withConfiguration: UIImage.SymbolConfiguration(pointSize: 14, weight: .bold)),
+                             for: .normal)
+        UIFactory.centerIcon(in: shareButton)
+        shareButton.accessibilityLabel = L("Partager")
+        shareButton.addAction(UIAction { [weak self] _ in self?.shareTapped() }, for: .touchUpInside)
+        topBar.contentView.addSubview(shareButton)
+
         counterLabel.font = ThemeManager.roundedFont(size: 15, weight: .semibold)
         counterLabel.textColor = .white
         counterLabel.textAlignment = .center
@@ -208,6 +221,7 @@ final class PhotoViewerViewController: UIViewController, UIScrollViewDelegate {
         bottomBar.frame = CGRect(x: 0, y: barY, width: w, height: h - barY)
 
         closeButton.frame = CGRect(x: 16, y: top + 6, width: 40, height: 40)
+        shareButton.frame = CGRect(x: w - 56, y: top + 6, width: 40, height: 40)
         counterLabel.frame = CGRect(x: 68, y: top + 8, width: w - 136, height: 20)
         titleLabel.frame = CGRect(x: 68, y: top + 28, width: w - 136, height: 16)
         infoLabel.frame = CGRect(x: 16, y: infoY, width: w - 32, height: 40)
@@ -346,6 +360,37 @@ final class PhotoViewerViewController: UIViewController, UIScrollViewDelegate {
         frame.origin.x = frame.width < w ? (w - frame.width) / 2 : 0
         frame.origin.y = frame.height < h ? (h - frame.height) / 2 : 0
         imageView.frame = frame
+    }
+
+    // MARK: - Partage
+
+    @objc private func shareTapped() {
+        guard !items.isEmpty else { return }
+        ThemeManager.shared.selectionHaptic()
+        if let image = imageView.image {
+            presentShareSheet(items: [image])
+            return
+        }
+        // Image pas encore chargée : on la demande, puis on ouvre la feuille de partage.
+        let item = currentItem
+        let maxDim = max(UIScreen.main.bounds.width, UIScreen.main.bounds.height) * UIScreen.main.scale
+        _ = PhotoLibraryService.shared.requestFullImage(for: item.id,
+                                                        targetSize: CGSize(width: maxDim, height: maxDim)) { [weak self] image in
+            guard let self = self, let image = image else { return }
+            DispatchQueue.main.async {
+                self.presentShareSheet(items: [image])
+            }
+        }
+    }
+
+    private func presentShareSheet(items: [Any]) {
+        guard presentedViewController == nil else { return }
+        let activity = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        if let popover = activity.popoverPresentationController {
+            popover.sourceView = shareButton
+            popover.sourceRect = shareButton.bounds
+        }
+        present(activity, animated: true)
     }
 
     // MARK: - Lecture vidéo

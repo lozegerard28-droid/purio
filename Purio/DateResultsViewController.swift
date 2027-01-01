@@ -17,9 +17,10 @@ final class DateResultsViewController: UIViewController, ThemeRefreshable,
         let bytes: Int64
     }
 
-    private let items: [MediaItem]
+    private let sourceItems: [MediaItem]
+    private var items: [MediaItem]
     private let heading: String
-    private let sections: [YearSection]
+    private var sections: [YearSection] = []
 
     private let glowView = BackgroundGlowView()
     private let summaryCard = CardView(radius: 20)
@@ -30,17 +31,14 @@ final class DateResultsViewController: UIViewController, ThemeRefreshable,
     private let bottomBar = UIView()
     private let swipeButton: ActionButton
 
-    init(items: [MediaItem], heading: String) {
-        self.items = items
-        self.heading = heading
-
+    private static func makeSections(from items: [MediaItem]) -> [YearSection] {
         // Groupes par année (plus récente d'abord)
         var buckets: [Int: [MediaItem]] = [:]
         for item in items {
             buckets[item.year ?? -1, default: []].append(item)
         }
         let sortedKeys = buckets.keys.sorted { $0 > $1 }
-        self.sections = sortedKeys.map { year in
+        return sortedKeys.map { year in
             let list = (buckets[year] ?? []).sorted { $0.sortDate > $1.sortDate }
             let title: String
             if year < 0 {
@@ -50,6 +48,13 @@ final class DateResultsViewController: UIViewController, ThemeRefreshable,
             }
             return YearSection(title: title, items: list, bytes: list.reduce(0) { $0 + $1.fileSize })
         }
+    }
+
+    init(items: [MediaItem], heading: String) {
+        self.sourceItems = items
+        self.items = items
+        self.heading = heading
+        self.sections = DateResultsViewController.makeSections(from: items)
 
         let layout = UICollectionViewFlowLayout()
         layout.minimumInteritemSpacing = 8
@@ -78,6 +83,11 @@ final class DateResultsViewController: UIViewController, ThemeRefreshable,
 
         NotificationCenter.default.addObserver(self, selector: #selector(handleSettingsChange),
                                                name: .didUpdateAppSettings, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleLibraryChange),
+                                               name: .libraryDidChange, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(handleLibraryChange),
+                                               name: .libraryStoreDidChange, object: nil)
+        rebuildData()
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -239,6 +249,42 @@ final class DateResultsViewController: UIViewController, ThemeRefreshable,
         let controller = SwipeViewController(items: items, mode: .normal, sessionTitle: heading)
         controller.modalPresentationStyle = .fullScreen
         present(controller, animated: true)
+    }
+
+    // MARK: - Mise à jour en direct
+
+    @objc private func handleLibraryChange() {
+        if !Thread.isMainThread {
+            DispatchQueue.main.async { [weak self] in self?.rebuildData() }
+            return
+        }
+        rebuildData()
+    }
+
+    /// Recalcule les éléments affichés : retire ceux qui ont été supprimés,
+    /// gardés ou ajoutés à la liste à supprimer après l'ouverture des résultats.
+    private func rebuildData() {
+        guard isViewLoaded else { return }
+        let service = PhotoLibraryService.shared
+        let store = LibraryStore.shared
+        let libraryLoaded = service.isLoaded
+        let existing = Set(service.items.map { $0.id })
+        items = sourceItems.filter { item in
+            if libraryLoaded && !existing.contains(item.id) { return false }
+            if store.isExcluded(item.id) { return false }
+            return true
+        }
+        sections = DateResultsViewController.makeSections(from: items)
+        updateSummary()
+        collectionView.reloadData()
+    }
+
+    private func updateSummary() {
+        let totalBytes = items.reduce(Int64(0)) { $0 + $1.fileSize }
+        summaryTitle.text = LCount("%d élément trouvé", "%d éléments trouvés", items.count)
+        summaryDetail.text = "\(heading) · \(ByteCountFormatter.string(fromByteCount: totalBytes, countStyle: .file))"
+        swipeButton.setTitleText(LF("Balayer (%d)", items.count))
+        swipeButton.isEnabled = !items.isEmpty
     }
 
     func applyTheme() {

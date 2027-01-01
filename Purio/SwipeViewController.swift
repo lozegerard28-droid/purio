@@ -34,8 +34,14 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
     }
     var monthNavigation: MonthNavigation?
 
+    private enum DecisionState {
+        case none
+        case kept
+        case pending
+    }
+
     private var index = 0
-    private var decisions: [(item: MediaItem, kept: Bool)] = []
+    private var decisions: [(item: MediaItem, kept: Bool, previous: DecisionState)] = []
     private var isAnimating = false
     private var isDragging = false
     private var progress: CGFloat = 0
@@ -435,7 +441,9 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
 
     private func makeBackCard(for item: MediaItem) -> SwipeCardView {
         let card = SwipeCardView()
+        card.onDecision = { [weak self] keep in self?.decide(keep: keep) }
         card.load(item: item)
+        card.setInteractiveAccessibilityEnabled(false)
         cardArea.insertSubview(card, at: 0)
         let size = cardArea.bounds.size
         if size.width > 10, size.height > 10 {
@@ -459,6 +467,7 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
             return
         }
         let front = SwipeCardView()
+        front.onDecision = { [weak self] keep in self?.decide(keep: keep) }
         front.load(item: items[index])
         cardArea.addSubview(front)
         frontCard = front
@@ -483,9 +492,11 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
             backCard = nil
             back.transform = .identity
             back.alpha = 1
+            back.setInteractiveAccessibilityEnabled(true)
             cardArea.bringSubviewToFront(back)
         } else {
             let front = SwipeCardView()
+            front.onDecision = { [weak self] keep in self?.decide(keep: keep) }
             front.load(item: items[index])
             cardArea.addSubview(front)
             frontCard = front
@@ -584,8 +595,9 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
             ThemeManager.shared.haptic(.medium)
         }
 
+        let previous = decisionState(for: item.id)
         applyDecision(item: item, keep: keep)
-        decisions.append((item: item, kept: keep))
+        decisions.append((item: item, kept: keep, previous: previous))
         index += 1
         refreshTopBar()
         updateBadge()
@@ -604,6 +616,13 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
         }
     }
 
+    private func decisionState(for id: String) -> DecisionState {
+        let store = LibraryStore.shared
+        if store.keptIDs.contains(id) { return .kept }
+        if store.pendingDeleteIDs.contains(id) { return .pending }
+        return .none
+    }
+
     private func applyDecision(item: MediaItem, keep: Bool) {
         let store = LibraryStore.shared
         if keep {
@@ -613,18 +632,19 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
         }
     }
 
-    private func revertDecision(item: MediaItem, keep: Bool) {
+    /// Remet l'élément exactement dans l'état qu'il avait avant le balayage :
+    /// depuis la grille de révision d'un mois, un élément peut déjà être gardé
+    /// ou déjà dans la liste à supprimer.
+    private func revertDecision(item: MediaItem, previous: DecisionState) {
         let store = LibraryStore.shared
-        switch mode {
-        case .normal:
-            if keep {
-                store.removeFromKept(item.id)
-            } else {
-                store.removeFromPending(item.id)
-            }
-        case .reviewKept:
-            // En révision, tout élément annulé redevient une photo gardée.
+        switch previous {
+        case .kept:
             store.markKept(item.id)
+        case .pending:
+            store.markPendingDelete(item.id)
+        case .none:
+            if store.keptIDs.contains(item.id) { store.removeFromKept(item.id) }
+            if store.pendingDeleteIDs.contains(item.id) { store.removeFromPending(item.id) }
         }
     }
 
@@ -639,7 +659,7 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
         guard !isAnimating, let last = decisions.popLast() else { return }
         ThemeManager.shared.selectionHaptic()
         index = max(0, index - 1)
-        revertDecision(item: last.item, keep: last.kept)
+        revertDecision(item: last.item, previous: last.previous)
         summaryOverlay?.removeFromSuperview()
         summaryOverlay = nil
         rebuildCards()
@@ -710,6 +730,8 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
                         NotificationCenter.default.post(name: .openDeleteListRequested, object: nil)
                     }
                 }
+            case .share:
+                self.presentSummaryShare(keptCount: keptCount, deletedCount: deletedCount)
             case .close:
                 self.dismiss(animated: true)
             case .undo:
@@ -728,6 +750,22 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
             overlay.trailingAnchor.constraint(equalTo: view.trailingAnchor)
         ])
         summaryOverlay = overlay
+    }
+
+    private func presentSummaryShare(keptCount: Int, deletedCount: Int) {
+        guard presentedViewController == nil else { return }
+        ThemeManager.shared.selectionHaptic()
+        let title = mode == .reviewKept ? L("Révision terminée") : L("Balayage terminé")
+        let text = [title,
+                    LF("Gardées : %d", keptCount),
+                    LF("À supprimer : %d", deletedCount)].joined(separator: "\n")
+        let activity = UIActivityViewController(activityItems: [text], applicationActivities: nil)
+        if let popover = activity.popoverPresentationController {
+            popover.sourceView = view
+            popover.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 0, height: 0)
+            popover.permittedArrowDirections = []
+        }
+        present(activity, animated: true)
     }
 
     // MARK: - Thème et notifications
@@ -752,6 +790,7 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
             ThemeManager.shared.successColor.adjusted(by: -0.10).cgColor
         ]
         layoutButtonGradients()
+        summaryOverlay?.applyTheme()
     }
 
     @objc private func handleStoreChange() {
@@ -769,13 +808,26 @@ private final class SwipeSummaryOverlay: UIView {
 
     enum Action {
         case openDeleteList
+        case share
         case close
         case undo
         case previousMonth
         case nextMonth
     }
 
+    private enum StatKind {
+        case kept
+        case deleted
+    }
+
     private let onAction: (Action) -> Void
+    private let scrollView = UIScrollView()
+    private let card = CardView(radius: 22)
+    private let badge = IconBadgeView(symbol: "checkmark.circle.fill", tint: ThemeManager.shared.accentColor, size: 72)
+    private let titleLabel = UILabel()
+    private var statIcons: [(icon: UIImageView, kind: StatKind)] = []
+    private var actionButtons: [ActionButton] = []
+    private var undoButton: UIButton?
 
     init(mode: SwipeViewController.Mode, keptCount: Int, deletedCount: Int, pendingCount: Int,
          canUndo: Bool, previousMonthKey: Int? = nil, nextMonthKey: Int? = nil,
@@ -785,13 +837,14 @@ private final class SwipeSummaryOverlay: UIView {
         translatesAutoresizingMaskIntoConstraints = false
         backgroundColor = ThemeManager.shared.backgroundColor
 
-        let card = CardView(radius: 22)
-        addSubview(card)
+        scrollView.translatesAutoresizingMaskIntoConstraints = false
+        scrollView.showsVerticalScrollIndicator = false
+        scrollView.alwaysBounceVertical = false
+        addSubview(scrollView)
+        scrollView.addSubview(card)
 
-        let badge = IconBadgeView(symbol: "checkmark.circle.fill", tint: ThemeManager.shared.accentColor, size: 72)
-
-        let titleLabel = UILabel()
-        titleLabel.font = ThemeManager.roundedFont(size: 22, weight: .bold)
+        titleLabel.font = ThemeManager.roundedScaledFont(size: 22, weight: .bold, textStyle: .title2)
+        titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.textColor = .label
         titleLabel.textAlignment = .center
         titleLabel.numberOfLines = 0
@@ -800,32 +853,12 @@ private final class SwipeSummaryOverlay: UIView {
         let statsStack = UIStackView()
         statsStack.axis = .vertical
         statsStack.spacing = 8
+        statsStack.alignment = .fill
         statsStack.translatesAutoresizingMaskIntoConstraints = false
-
-        func statRow(symbol: String, color: UIColor, text: String) -> UIView {
-            let icon = UIImageView(image: UIImage(systemName: symbol,
-                                                  withConfiguration: UIImage.SymbolConfiguration(pointSize: 14, weight: .bold)))
-            icon.tintColor = color
-            icon.contentMode = .center
-            icon.setContentHuggingPriority(.required, for: .horizontal)
-            let label = UILabel()
-            label.font = ThemeManager.roundedFont(size: 15, weight: .semibold)
-            label.textColor = .label
-            label.text = text
-            label.numberOfLines = 0
-            let row = UIStackView(arrangedSubviews: [icon, label])
-            row.axis = .horizontal
-            row.spacing = 8
-            row.alignment = .center
-            return row
-        }
-
-        let keptRow = statRow(symbol: "checkmark.circle.fill", color: ThemeManager.shared.successColor,
-                              text: LF("Gardées : %d", keptCount))
-        let deletedRow = statRow(symbol: "trash.fill", color: ThemeManager.shared.destructiveColor,
-                                 text: LF("À supprimer : %d", deletedCount))
-        statsStack.addArrangedSubview(keptRow)
-        statsStack.addArrangedSubview(deletedRow)
+        statsStack.addArrangedSubview(makeStatRow(symbol: "checkmark.circle.fill", kind: .kept,
+                                                  text: LF("Gardées : %d", keptCount)))
+        statsStack.addArrangedSubview(makeStatRow(symbol: "trash.fill", kind: .deleted,
+                                                  text: LF("À supprimer : %d", deletedCount)))
 
         let stack = UIStackView(arrangedSubviews: [badge, titleLabel, statsStack])
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -836,16 +869,29 @@ private final class SwipeSummaryOverlay: UIView {
         card.addSubview(stack)
 
         var constraints: [NSLayoutConstraint] = [
-            card.centerXAnchor.constraint(equalTo: centerXAnchor),
-            card.centerYAnchor.constraint(equalTo: centerYAnchor),
-            card.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 28),
-            card.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -28),
+            scrollView.topAnchor.constraint(equalTo: topAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: bottomAnchor),
+            scrollView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            scrollView.trailingAnchor.constraint(equalTo: trailingAnchor),
+
+            scrollView.contentLayoutGuide.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor),
+            scrollView.contentLayoutGuide.heightAnchor.constraint(greaterThanOrEqualTo: scrollView.frameLayoutGuide.heightAnchor),
+            card.centerYAnchor.constraint(equalTo: scrollView.contentLayoutGuide.centerYAnchor),
+            card.topAnchor.constraint(greaterThanOrEqualTo: scrollView.contentLayoutGuide.topAnchor, constant: 16),
+            card.bottomAnchor.constraint(lessThanOrEqualTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -16),
+
+            card.centerXAnchor.constraint(equalTo: scrollView.frameLayoutGuide.centerXAnchor),
+            card.leadingAnchor.constraint(greaterThanOrEqualTo: scrollView.frameLayoutGuide.leadingAnchor, constant: 24),
+            card.trailingAnchor.constraint(lessThanOrEqualTo: scrollView.frameLayoutGuide.trailingAnchor, constant: -24),
             card.widthAnchor.constraint(lessThanOrEqualToConstant: 340),
 
             stack.topAnchor.constraint(equalTo: card.topAnchor, constant: 24),
             stack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 22),
             stack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -22)
         ]
+        let contentHeight = scrollView.contentLayoutGuide.heightAnchor.constraint(equalTo: card.heightAnchor, constant: 32)
+        contentHeight.priority = UILayoutPriority(750)
+        constraints.append(contentHeight)
 
         // Mois voisins : « Mois précédent » (plus récent) et « Mois suivant »
         // (plus ancien, mois suivant dans la liste de l'app : décembre → novembre),
@@ -857,14 +903,16 @@ private final class SwipeSummaryOverlay: UIView {
             monthRow.spacing = 10
             monthRow.distribution = .fillEqually
             if previousMonthKey != nil {
-                let previousButton = ActionButton(style: .outline, title: L("Mois précédent"), height: 48)
-                previousButton.addAction(UIAction { [weak self] _ in self?.onAction(.previousMonth) }, for: .touchUpInside)
+                let previousButton = makeActionButton(style: .outline, title: L("Mois précédent"), symbol: nil, height: 48) { [weak self] in
+                    self?.onAction(.previousMonth)
+                }
                 monthRow.addArrangedSubview(previousButton)
             }
             if nextMonthKey != nil {
                 // V1.7.0 : le bouton « Mois suivant » porte la mise en valeur (dégradé).
-                let nextButton = ActionButton(style: .primary, title: L("Mois suivant"), height: 48)
-                nextButton.addAction(UIAction { [weak self] _ in self?.onAction(.nextMonth) }, for: .touchUpInside)
+                let nextButton = makeActionButton(style: .primary, title: L("Mois suivant"), symbol: nil, height: 48) { [weak self] in
+                    self?.onAction(.nextMonth)
+                }
                 monthRow.addArrangedSubview(nextButton)
             }
             stack.addArrangedSubview(monthRow)
@@ -872,30 +920,40 @@ private final class SwipeSummaryOverlay: UIView {
         }
 
         if pendingCount > 0 {
-            let listButton = ActionButton(style: .outline, title: LF("Voir la liste à supprimer (%d)", pendingCount),
-                                          symbol: "trash.fill", height: 50)
-            listButton.addAction(UIAction { [weak self] _ in self?.onAction(.openDeleteList) }, for: .touchUpInside)
+            let listButton = makeActionButton(style: .outline, title: LF("Voir la liste à supprimer (%d)", pendingCount),
+                                              symbol: "trash.fill", height: 50) { [weak self] in
+                self?.onAction(.openDeleteList)
+            }
             stack.addArrangedSubview(listButton)
             constraints.append(listButton.widthAnchor.constraint(equalTo: stack.widthAnchor))
         }
 
-        let closeButton = ActionButton(style: .outline, title: L("Terminer"), height: 50)
-        closeButton.addAction(UIAction { [weak self] _ in self?.onAction(.close) }, for: .touchUpInside)
+        let shareButton = makeActionButton(style: .outline, title: L("Partager"), symbol: "square.and.arrow.up", height: 50) { [weak self] in
+            self?.onAction(.share)
+        }
+        stack.addArrangedSubview(shareButton)
+        constraints.append(shareButton.widthAnchor.constraint(equalTo: stack.widthAnchor))
+
+        let closeButton = makeActionButton(style: .outline, title: L("Terminer"), symbol: nil, height: 50) { [weak self] in
+            self?.onAction(.close)
+        }
         stack.addArrangedSubview(closeButton)
         constraints.append(closeButton.widthAnchor.constraint(equalTo: stack.widthAnchor))
 
         if canUndo {
-            let undoButton = UIButton(type: .system)
-            undoButton.translatesAutoresizingMaskIntoConstraints = false
-            undoButton.setTitle(L("Revenir au dernier élément"), for: .normal)
-            undoButton.titleLabel?.font = ThemeManager.roundedScaledFont(size: 14, weight: .semibold, textStyle: .footnote)
-            undoButton.titleLabel?.numberOfLines = 0
-            undoButton.titleLabel?.textAlignment = .center
-            undoButton.setTitleColor(ThemeManager.shared.accentColor, for: .normal)
-            undoButton.contentEdgeInsets = UIEdgeInsets(top: 8, left: 12, bottom: 8, right: 12)
-            undoButton.addAction(UIAction { [weak self] _ in self?.onAction(.undo) }, for: .touchUpInside)
-            stack.addArrangedSubview(undoButton)
-            constraints.append(undoButton.widthAnchor.constraint(equalTo: stack.widthAnchor))
+            let undo = UIButton(type: .system)
+            undo.translatesAutoresizingMaskIntoConstraints = false
+            undo.setTitle(L("Revenir au dernier élément"), for: .normal)
+            undo.titleLabel?.font = ThemeManager.roundedScaledFont(size: 14, weight: .semibold, textStyle: .footnote)
+            undo.titleLabel?.adjustsFontForContentSizeCategory = true
+            undo.titleLabel?.numberOfLines = 0
+            undo.titleLabel?.textAlignment = .center
+            undo.setTitleColor(ThemeManager.shared.accentColor, for: .normal)
+            undo.contentEdgeInsets = UIEdgeInsets(top: 8, left: 12, bottom: 8, right: 12)
+            undo.addAction(UIAction { [weak self] _ in self?.onAction(.undo) }, for: .touchUpInside)
+            stack.addArrangedSubview(undo)
+            constraints.append(undo.widthAnchor.constraint(equalTo: stack.widthAnchor))
+            undoButton = undo
         }
 
         constraints.append(stack.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -20))
@@ -906,4 +964,51 @@ private final class SwipeSummaryOverlay: UIView {
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    private func makeActionButton(style: ActionButton.Style, title: String, symbol: String?,
+                                  height: CGFloat, action: @escaping () -> Void) -> ActionButton {
+        let button = ActionButton(style: style, title: title, symbol: symbol, height: height)
+        button.addAction(UIAction { _ in action() }, for: .touchUpInside)
+        actionButtons.append(button)
+        return button
+    }
+
+    private func makeStatRow(symbol: String, kind: StatKind, text: String) -> UIView {
+        let icon = UIImageView(image: UIImage(systemName: symbol,
+                                              withConfiguration: UIImage.SymbolConfiguration(pointSize: 14, weight: .bold)))
+        icon.tintColor = tint(for: kind)
+        icon.contentMode = .center
+        icon.setContentHuggingPriority(.required, for: .horizontal)
+        let label = UILabel()
+        label.font = ThemeManager.roundedScaledFont(size: 15, weight: .semibold, textStyle: .subheadline)
+        label.adjustsFontForContentSizeCategory = true
+        label.textColor = .label
+        label.text = text
+        label.numberOfLines = 0
+        let row = UIStackView(arrangedSubviews: [icon, label])
+        row.axis = .horizontal
+        row.spacing = 8
+        row.alignment = .center
+        statIcons.append((icon, kind))
+        return row
+    }
+
+    private func tint(for kind: StatKind) -> UIColor {
+        switch kind {
+        case .kept: return ThemeManager.shared.successColor
+        case .deleted: return ThemeManager.shared.destructiveColor
+        }
+    }
+
+    /// Couleurs mises à jour quand le thème change pendant l'affichage du récapitulatif.
+    func applyTheme() {
+        backgroundColor = ThemeManager.shared.backgroundColor
+        card.backgroundColor = ThemeManager.shared.elevatedCardColor
+        badge.setTint(ThemeManager.shared.accentColor)
+        for item in statIcons {
+            item.icon.tintColor = tint(for: item.kind)
+        }
+        actionButtons.forEach { $0.applyStyle() }
+        undoButton?.setTitleColor(ThemeManager.shared.accentColor, for: .normal)
+    }
 }

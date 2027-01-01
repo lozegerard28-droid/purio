@@ -328,6 +328,14 @@ extension LocalizationTables {
         "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "اسحب الصورة إلى اليمين للاحتفاظ بها أو إلى اليسار لإضافتها إلى قائمة الحذف. راجع القائمة ثم أكّد: ينقلها iOS إلى « المحذوفة مؤخرًا » لمدة 30 يومًا.",
         "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "اعثر على اليوم نفسه في جميع السنوات أو نطاق تاريخ لترتيب ذكرياتك، مثل فصول الصيف الماضية.",
         "Apparence et couleurs": "المظهر والألوان",
-        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "في الإعدادات، اختر السمة وخلفية متدرجة أو بلون واحد ولونًا مختلفًا للأزرار وشفافيتها."
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "في الإعدادات، اختر السمة وخلفية متدرجة أو بلون واحد ولونًا مختلفًا للأزرار وشفافيتها.",
+        "Quoi de neuf": "ما الجديد",
+        "Nouveautés de la version %@": "جديد الإصدار %@",
+        "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "شاشة «ما الجديد»: بعد كل تحديث، اطّلع على الجديد مرة واحدة باللغة المختارة.",
+        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "تراجع عن آخر إجراء في قائمة الحذف أو في الصور المحفوظة.",
+        "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "ملخص نهائي قابل للتمرير بعد السحب، مع إحصاءات وزر المشاركة.",
+        "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "نتائج التاريخ وفرز اليوم محدّثة دائمًا؛ التواريخ بتنسيق لغتك.",
+        "Partagez une photo directement depuis la visionneuse.": "شارك صورة مباشرة من العارض.",
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "تباين أفضل للأزرار، تحليل أكثر موثوقية لصور iCloud والعديد من الإصلاحات."
     ]
 }

@@ -328,6 +328,14 @@ extension LocalizationTables {
         "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "向右滑动保留照片，向左滑动将其加入删除列表。检查列表并确认：iOS 会将其移到「最近删除」中保留 30 天。",
         "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "查找所有年份中的同一天或日期范围，整理您的回忆，例如过去的夏天。",
         "Apparence et couleurs": "外观与颜色",
-        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "在「设置」中选择主题、渐变或单色背景、按钮的独立颜色及其不透明度。"
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "在「设置」中选择主题、渐变或单色背景、按钮的独立颜色及其不透明度。",
+        "Quoi de neuf": "新功能",
+        "Nouveautés de la version %@": "版本 %@ 的新功能",
+        "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "「新功能」屏幕：每次更新后，以所选语言查看一次新功能。",
+        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "撤销删除列表或已保留照片中的上一步操作。",
+        "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "可滚动的滑动结束摘要，包含统计和分享按钮。",
+        "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "按日期结果和每日筛选始终更新；日期采用所选语言格式。",
+        "Partagez une photo directement depuis la visionneuse.": "直接从查看器分享照片。",
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "按钮对比度更好，iCloud 照片分析更可靠，并包含许多修复。"
     ]
 }

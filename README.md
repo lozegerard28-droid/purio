@@ -13,7 +13,20 @@ Application iPhone native de nettoyage de photothèque, 100 % locale et sans pub
 
 Purio analyse la photothèque de votre iPhone pour vous aider à faire de la place : doublons, photos presque identiques, captures d'écran, photos floues, Live Photos et grosses vidéos. Vous décidez de ce qui reste — rien n'est envoyé sur Internet.
 
+**Version courante : 1.8.0 (build 10).**
+
+### Nouveautés 1.8.0
+
+- **Quoi de neuf** : après chaque mise à jour, un écran présente les nouveautés une seule fois, dans la langue choisie ; la ligne « Quoi de neuf » des Réglages permet de le revoir à tout moment. Pour une future version, ajouter une entrée dans `Purio/WhatsNew.swift` et ses traductions dans les tables de langue.
+- **Annuler la dernière action** dans la liste à supprimer ou les photos gardées.
+- **Récapitulatif de fin de balayage défilant**, avec statistiques et bouton Partager.
+- **Résultats par date et tri du jour** toujours à jour ; dates au format de la langue choisie.
+- **Partage d'une photo** directement depuis la visionneuse.
+- **Corrections** : meilleur contraste des boutons, analyse plus fiable des photos iCloud, heure du rappel dans la langue choisie et nombreux correctifs.
+
 ### Fonctions
+
+- **Quoi de neuf** : à chaque mise à jour, un écran présente les nouveautés de la version installée dans la langue choisie (une seule fois), et reste accessible dans Réglages (Quoi de neuf). Le mécanisme compare le build installé au dernier build vu (`purio.whatsNewSeenBuild`) : une installation neuve ne l'affiche pas, une mise à jour l'affiche une fois, et les traductions sont dans les tables de langue habituelles.
 
 - **Accès complet demandé au premier lancement** : un écran d'accueil explique le but de l'app, puis iOS demande l'accès à toutes les photos. Si l'accès est limité ou refusé, Purio explique comment l'activer dans Réglages.
 - **Tutoriel de première installation** : à la toute première installation uniquement (après l'accueil et l'autorisation des photos), un tutoriel en 5 étapes présente le nettoyage, le balayage, la liste à supprimer, les dates et l'apparence. Il ne s'affiche jamais automatiquement pour les installations existantes ni aux lancements suivants ; on peut le revoir à tout moment dans Réglages (Revoir le tutoriel).
@@ -66,7 +79,7 @@ Voir la [politique de confidentialité](docs/PRIVACY.md).
 Purio est distribué sous forme d'**IPA non signée** (iOS 15.0 ou plus récent, iPhone et iPad).
 
 - **Source AltStore / SideStore** : ajoutez `https://anonymousdev-1.pages.dev/apps.json` dans vos sources, puis installez Purio et recevez ses mises à jour.
-- **Téléchargement direct** : [purio-1.7.1.ipa](https://anonymousdev-1.pages.dev/purio-1.7.1.ipa).
+- **Téléchargement direct** : [purio-1.8.0.ipa](https://anonymousdev-1.pages.dev/purio-1.8.0.ipa).
 
 Purio est un projet indépendant, sans lien avec Clever Cleaner ni avec Apple.
 
@@ -128,6 +141,10 @@ Purio/
 
 Purio is a native, private, on-device photo library cleaner for iPhone. It finds exact duplicates, similar shots, screenshots, blurry photos, Live Photos and large videos, groups photos by day across every year or by day ranges across every year, and lets you keep or delete them Tinder-style. Nothing leaves your iPhone.
 
+**Current version: 1.8.0 (build 10).**
+
+**What's New in 1.8.0**: a What's New screen after each update (shown once, in the chosen language, also available in Settings), undo the last action in the delete list or kept photos, a scrollable end-of-swipe summary with stats and sharing, date results and daily triage kept up to date with dates in the chosen language, photo sharing from the viewer, and fixes (button contrast, iCloud photo analysis, reminder time language). To add a future release, add an entry in `Purio/WhatsNew.swift` and its translations in the language tables.
+
 **Highlights**
 
 - Full photo access requested on first launch, with clear guidance for limited or denied access.
@@ -143,7 +160,7 @@ Purio is a native, private, on-device photo library cleaner for iPhone. It finds
 - Customization: Auto / Light / Dark theme, **fluid background** with either a **three-colour gradient** or a **single colour** (pick colours or a preset palette, default Dawn: sky blue, turquoise, apricot) with a calm animated blend behind a light mist halo. In Light mode the trio is softened into pastels under a milky light veil; in Dark mode a deep dark veil makes translucent cards stand out. **Buttons and accents** can reuse the background palette or use a **distinct colour**, with a **button colour opacity** slider (30 % to 100 %); button text and icons adapt automatically for contrast. The colour picker is smooth and no longer freezes the app (white-screen fix). Haptics toggle, 34 languages. Layout adapts to every screen size (iPhone SE, mini, Pro Max, iPad).
 - No account, no ads, no analytics, no network calls for your photos.
 
-**Install**: add the source `https://anonymousdev-1.pages.dev/apps.json` in AltStore / SideStore, or download [purio-1.7.1.ipa](https://anonymousdev-1.pages.dev/purio-1.7.1.ipa). Unsigned IPA, iOS 15.0+.
+**Install**: add the source `https://anonymousdev-1.pages.dev/apps.json` in AltStore / SideStore, or download [purio-1.8.0.ipa](https://anonymousdev-1.pages.dev/purio-1.8.0.ipa). Unsigned IPA, iOS 15.0+.
 
 **Build**: see the French section above or run the “Build Purio IPA” workflow from the Actions tab.
 

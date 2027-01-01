@@ -328,6 +328,14 @@ extension LocalizationTables {
         "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Bir fotoğrafı tutmak için sağa, silme listesine eklemek için sola kaydırın. Listeyi kontrol edip onaylayın: iOS fotoğrafı 30 gün boyunca « Son Silinenler » içine taşır.",
         "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Aynı günü tüm yıllarda veya bir tarih aralığında bulun ve anılarınızı düzenleyin, örneğin geçmiş yazlar.",
         "Apparence et couleurs": "Görünüm ve renkler",
-        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "Ayarlar'da temayı, gradyan veya tek renk arka planı, düğmeler için farklı bir rengi ve opaklığı seçin."
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "Ayarlar'da temayı, gradyan veya tek renk arka planı, düğmeler için farklı bir rengi ve opaklığı seçin.",
+        "Quoi de neuf": "Yenilikler",
+        "Nouveautés de la version %@": "%@ sürümündeki yenilikler",
+        "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "«Yenilikler» ekranı: her güncellemede yenilikleri seçtiğiniz dilde bir kez görün.",
+        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "Silme listesinde veya saklanan fotoğraflarda son işlemi geri alın.",
+        "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "İstatistikler ve Paylaş düğmesiyle kaydırılabilir kaydırma özeti.",
+        "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "Tarihe göre sonuçlar ve günlük seçim her zaman güncel; tarihler dilinizin biçiminde.",
+        "Partagez une photo directement depuis la visionneuse.": "Bir fotoğrafı doğrudan görüntüleyiciden paylaşın.",
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Düğmelerde daha iyi kontrast, iCloud fotoğraflarının daha güvenilir analizi ve birçok düzeltme."
     ]
 }

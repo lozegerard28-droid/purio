@@ -328,6 +328,14 @@ extension LocalizationTables {
         "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "写真を右にスワイプして残す、左にスワイプして削除リストに追加します。リストを確認して確定すると、iOS は 30 日間「最近削除した項目」に移動します。",
         "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "すべての年で同じ日付や日付範囲を探して思い出を整理できます。たとえば過去の夏などです。",
         "Apparence et couleurs": "外観と色",
-        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "設定でテーマ、グラデーションまたは単色の背景、ボタンの別の色と不透明度を選択します。"
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "設定でテーマ、グラデーションまたは単色の背景、ボタンの別の色と不透明度を選択します。",
+        "Quoi de neuf": "新機能",
+        "Nouveautés de la version %@": "バージョン %@ の新機能",
+        "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "「新機能」画面：更新ごとに、選んだ言語で新機能を一度表示します。",
+        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "削除リストや保存した写真で直前の操作を取り消せます。",
+        "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "統計と共有ボタンを備えた、スクロールできるスワイプ終了のまとめ。",
+        "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "日付別の結果と毎日の仕分けを常に最新に。日付は選択した言語の形式で表示します。",
+        "Partagez une photo directement depuis la visionneuse.": "ビューアから写真を直接共有できます。",
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "ボタンのコントラスト改善、iCloud写真の解析の信頼性向上、その他多くの修正。"
     ]
 }

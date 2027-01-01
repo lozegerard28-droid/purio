@@ -328,6 +328,14 @@ extension LocalizationTables {
         "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Potiahnite fotku doprava na ponechanie, doľava na pridanie do zoznamu na odstránenie. Skontrolujte zoznam a potvrďte: iOS ju presunie na 30 dní do « Nedávno odstránené ».",
         "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Nájdite rovnaký deň vo všetkých rokoch alebo rozsah dátumov a roztrieďte svoje spomienky, napríklad minulé letá.",
         "Apparence et couleurs": "Vzhľad a farby",
-        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "V Nastaveniach vyberte motív, pozadie s prechodom alebo jednou farbou, samostatnú farbu tlačidiel a ich priehľadnosť."
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "V Nastaveniach vyberte motív, pozadie s prechodom alebo jednou farbou, samostatnú farbu tlačidiel a ich priehľadnosť.",
+        "Quoi de neuf": "Čo je nové",
+        "Nouveautés de la version %@": "Novinky vo verzii %@",
+        "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "Obrazovka «Čo je nové»: po každej aktualizácii uvidíte novinky raz v zvolenom jazyku.",
+        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "Vráťte späť poslednú akciu v zozname na zmazanie alebo pri uložených fotkách.",
+        "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "Posuvné zhrnutie po swipovaní so štatistikami a tlačidlom Zdieľať.",
+        "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "Výsledky podľa dátumu a denný výber vždy aktuálne; dátumy vo formáte vášho jazyka.",
+        "Partagez une photo directement depuis la visionneuse.": "Zdieľajte fotku priamo z prehliadača.",
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Lepší kontrast tlačidiel, spoľahlivejšia analýza fotiek z iCloud a veľa opráv."
     ]
 }

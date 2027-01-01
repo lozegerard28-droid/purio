@@ -328,6 +328,14 @@ extension LocalizationTables {
         "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Przesuń zdjęcie w prawo, aby je zachować, w lewo, aby dodać do listy do usunięcia. Sprawdź listę i potwierdź: iOS przeniesie je na 30 dni do « Ostatnio usunięte ».",
         "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Znajdź ten sam dzień we wszystkich latach lub zakres dat, aby uporządkować wspomnienia, na przykład dawne wakacje.",
         "Apparence et couleurs": "Wygląd i kolory",
-        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "W Ustawieniach wybierz motyw, tło gradientowe lub jednokolorowe, osobny kolor przycisków i ich przezroczystość."
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "W Ustawieniach wybierz motyw, tło gradientowe lub jednokolorowe, osobny kolor przycisków i ich przezroczystość.",
+        "Quoi de neuf": "Co nowego",
+        "Nouveautés de la version %@": "Nowości w wersji %@",
+        "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "Ekran «Co nowego»: po każdej aktualizacji zobaczysz nowości raz, w wybranym języku.",
+        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "Cofnij ostatnią akcję na liście do usunięcia lub wśród zachowanych zdjęć.",
+        "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "Przewijane podsumowanie po przesuwaniu, ze statystykami i przyciskiem Udostępnij.",
+        "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "Wyniki według daty i codzienny wybór zawsze aktualne; daty w formacie Twojego języka.",
+        "Partagez une photo directement depuis la visionneuse.": "Udostępnij zdjęcie bezpośrednio z przeglądarki.",
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Lepszy kontrast przycisków, bardziej niezawodna analiza zdjęć iCloud i wiele poprawek."
     ]
 }

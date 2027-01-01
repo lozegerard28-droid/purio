@@ -328,6 +328,14 @@ extension LocalizationTables {
         "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Swipe a photo right to keep it, left to add it to the delete list. Check the list, then confirm: iOS moves it to « Recently Deleted » for 30 days.",
         "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Find the same day across all years or a date range to sort your memories, for example past summers.",
         "Apparence et couleurs": "Appearance and colours",
-        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "In Settings, choose the theme, a gradient or single-colour background, a distinct colour for buttons and their opacity."
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "In Settings, choose the theme, a gradient or single-colour background, a distinct colour for buttons and their opacity.",
+        "Quoi de neuf": "What's New",
+        "Nouveautés de la version %@": "What's new in version %@",
+        "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "What's New screen: after each update, see the new features once, in your chosen language.",
+        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "Undo the last action in the delete list or kept photos.",
+        "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "Scrollable end-of-swipe summary with stats and a Share button.",
+        "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "Date results and daily triage always up to date; dates in your language's format.",
+        "Partagez une photo directement depuis la visionneuse.": "Share a photo straight from the viewer.",
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Better button contrast, more reliable iCloud photo analysis and many fixes."
     ]
 }

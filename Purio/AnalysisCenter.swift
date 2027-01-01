@@ -105,6 +105,8 @@ final class AnalysisCenter {
     }
 
     private func beginBackground(items: [MediaItem], signature: Int) {
+        // Instantané des tailles pris sur le thread principal (source de vérité).
+        let sizes = PhotoLibraryService.shared.assetSizeCache
         let flag = CancelFlag()
         currentFlag?.cancel()
         currentFlag = flag
@@ -125,7 +127,7 @@ final class AnalysisCenter {
             guard let self = self, !flag.isCancelled else { return }
             // À chaque démarrage d'analyse (lancement, ajout/suppression de photos),
             // l'état est enregistré hors du thread principal pour le prochain lancement.
-            LibraryStateStore.shared.save(items: items)
+            LibraryStateStore.shared.save(items: items, sizes: sizes)
             self.process(items: items, flag: flag)
         }
     }
@@ -190,14 +192,20 @@ final class AnalysisCenter {
             for (index, item) in toCompute.enumerated() {
                 if flag.isCancelled { cache.save(); return }
                 let result = PhotoAnalyzer.metrics(for: item.id)
-                let entry = AnalysisMetric(fingerprint: item.analysisFingerprint,
-                                           blur: result.sharpness,
-                                           dhash: result.dHash.map { String($0, radix: 16) },
-                                           done: true,
-                                           content: result.content,
-                                           thumb: result.thumb?.base64EncodedString(),
-                                           version: PhotoAnalyzer.metricsVersion)
-                cache.set(entry, for: item.id)
+                // Une photo iCloud indisponible (ou une erreur de lecture) ne doit pas
+                // être marquée comme analysée : elle sera réessayée (prochain lancement
+                // ou prochaine passe) au lieu de rester exclue pour toujours.
+                let hasData = result.sharpness != nil || result.dHash != nil || result.thumb != nil
+                if hasData {
+                    let entry = AnalysisMetric(fingerprint: item.analysisFingerprint,
+                                               blur: result.sharpness,
+                                               dhash: result.dHash.map { String($0, radix: 16) },
+                                               done: true,
+                                               content: result.content,
+                                               thumb: result.thumb?.base64EncodedString(),
+                                               version: PhotoAnalyzer.metricsVersion)
+                    cache.set(entry, for: item.id)
+                }
                 if let sharp = result.sharpness { sharpnessByID[item.id] = sharp }
                 if let hash = result.dHash { hashesByID[item.id] = hash }
                 if let thumb = result.thumb { thumbsByID[item.id] = thumb }
@@ -289,8 +297,11 @@ final class AnalysisCenter {
         return groups.compactMap { group in
             let items = group.items.filter { !store.isExcluded($0.id) }
             guard items.count > 1 else { return nil }
-            let ids = Set(items.map { $0.id })
-            return PhotoAnalyzer.Group(items: items, preselectedIDs: group.preselectedIDs.intersection(ids))
+            // L'ordre du groupe est conservé (meilleure photo en tête) : la sélection
+            // suggérée est reconstruite sur les éléments restants (tous sauf le premier).
+            // Ainsi, si la meilleure photo a été gardée, la meilleure restante n'est
+            // jamais présélectionnée à supprimer.
+            return PhotoAnalyzer.Group(items: items, preselectedIDs: Set(items.dropFirst().map { $0.id }))
         }
     }
 

@@ -39,6 +39,10 @@ final class PhotoLibraryService {
     private var assetsByID: [String: PHAsset] = [:]
     private var itemsByID: [String: MediaItem] = [:]
     private var pendingCompletions: [() -> Void] = []
+    /// Protège assetsByID / itemsByID (lus par l'analyse en arrière-plan) et le
+    /// numéro de génération des données (suppression pendant un chargement).
+    private let stateLock = NSLock()
+    private var libraryGeneration = 0
 
     private let imageManager = PHCachingImageManager()
     private let queue = DispatchQueue(label: "com.anonymousdev-1.purio.library", qos: .userInitiated)
@@ -70,10 +74,13 @@ final class PhotoLibraryService {
         if let completion = completion { pendingCompletions.append(completion) }
 
         guard hasAnyAccess else {
+            stateLock.lock()
+            libraryGeneration += 1
             items = []
             assetsByID = [:]
             itemsByID = [:]
             assetSizeCache = [:]
+            stateLock.unlock()
             isLoaded = true
             lastLoadedAt = Date()
             DispatchQueue.main.async { [weak self] in
@@ -85,6 +92,9 @@ final class PhotoLibraryService {
 
         if isLoading { return }
         isLoading = true
+        stateLock.lock()
+        let startGeneration = libraryGeneration
+        stateLock.unlock()
 
         queue.async { [weak self] in
             guard let self = self else { return }
@@ -175,13 +185,24 @@ final class PhotoLibraryService {
             }
 
             DispatchQueue.main.async {
-                self.items = newItems
-                self.assetsByID = assetMap
-                self.itemsByID = newItemsByID
-                self.assetSizeCache = newSizeCache
+                self.stateLock.lock()
+                let stale = self.libraryGeneration != startGeneration
+                if !stale {
+                    self.items = newItems
+                    self.assetsByID = assetMap
+                    self.itemsByID = newItemsByID
+                    self.assetSizeCache = newSizeCache
+                }
                 self.isLoaded = true
                 self.isLoading = false
                 self.lastLoadedAt = Date()
+                self.stateLock.unlock()
+                if stale {
+                    // Une suppression a eu lieu pendant ce chargement : le résultat
+                    // est périmé et ne doit pas réintroduire les photos supprimées.
+                    self.finishRefresh()
+                    return
+                }
                 self.pruneStoreIfNeeded()
                 NotificationCenter.default.post(name: .libraryDidChange, object: nil)
                 self.finishRefresh()
@@ -216,11 +237,15 @@ final class PhotoLibraryService {
     // MARK: - Accès aux éléments
 
     func asset(for id: String) -> PHAsset? {
-        assetsByID[id]
+        stateLock.lock()
+        defer { stateLock.unlock() }
+        return assetsByID[id]
     }
 
     func item(for id: String) -> MediaItem? {
-        itemsByID[id]
+        stateLock.lock()
+        defer { stateLock.unlock() }
+        return itemsByID[id]
     }
 
     func items(for ids: Set<String>) -> [MediaItem] {
@@ -237,8 +262,8 @@ final class PhotoLibraryService {
     @discardableResult
     func requestImage(for id: String, targetSize: CGSize,
                       completion: @escaping (UIImage?, Bool) -> Void) -> PHImageRequestID? {
-        guard let asset = assetsByID[id] else {
-            completion(nil, true)
+        guard let asset = asset(for: id) else {
+            DispatchQueue.main.async { completion(nil, true) }
             return nil
         }
         let options = PHImageRequestOptions()
@@ -247,7 +272,11 @@ final class PhotoLibraryService {
         options.resizeMode = .fast
         return imageManager.requestImage(for: asset, targetSize: targetSize, contentMode: .aspectFill, options: options) { image, info in
             if let cancelled = info?[PHImageCancelledKey] as? Bool, cancelled { return }
-            if info?[PHImageErrorKey] is Error { return }
+            if info?[PHImageErrorKey] != nil {
+                // Erreur iCloud / réseau : terminer quand même pour arrêter le spinner.
+                DispatchQueue.main.async { completion(image, true) }
+                return
+            }
             let degraded = (info?[PHImageResultIsDegradedKey] as? Bool) ?? false
             DispatchQueue.main.async { completion(image, !degraded) }
         }
@@ -258,8 +287,8 @@ final class PhotoLibraryService {
     func requestFullImage(for id: String, targetSize: CGSize,
                           progress: ((Double) -> Void)? = nil,
                           completion: @escaping (UIImage?) -> Void) -> PHImageRequestID? {
-        guard let asset = assetsByID[id] else {
-            completion(nil)
+        guard let asset = asset(for: id) else {
+            DispatchQueue.main.async { completion(nil) }
             return nil
         }
         let options = PHImageRequestOptions()
@@ -273,7 +302,11 @@ final class PhotoLibraryService {
         }
         return imageManager.requestImage(for: asset, targetSize: targetSize, contentMode: .aspectFit, options: options) { image, info in
             if let cancelled = info?[PHImageCancelledKey] as? Bool, cancelled { return }
-            if info?[PHImageErrorKey] is Error { return }
+            if info?[PHImageErrorKey] != nil {
+                // Erreur iCloud / réseau : terminer quand même pour arrêter le spinner.
+                DispatchQueue.main.async { completion(image) }
+                return
+            }
             if let degraded = info?[PHImageResultIsDegradedKey] as? Bool, degraded { return }
             DispatchQueue.main.async { completion(image) }
         }
@@ -289,41 +322,76 @@ final class PhotoLibraryService {
             DispatchQueue.main.async { completion(true, 0, 0) }
             return
         }
-        let assets = unique.compactMap { assetsByID[$0] }
-        let freed = unique.compactMap { itemsByID[$0]?.fileSize }.reduce(0, +)
+
+        // Assets connus et octets libérés calculés uniquement pour les assets réellement présents.
+        var assets: [PHAsset] = []
+        var foundIDs = Set<String>()
+        var freed: Int64 = 0
+        stateLock.lock()
+        for id in unique {
+            if let asset = assetsByID[id] {
+                assets.append(asset)
+                foundIDs.insert(id)
+                freed += itemsByID[id]?.fileSize ?? 0
+            }
+        }
+        stateLock.unlock()
+
+        // Identifiants absents du dernier chargement : on les retrouve directement dans
+        // la photothèque (photo ajoutée après le chargement, par exemple) avant de
+        // considérer qu'ils n'existent plus.
+        let missing = unique.filter { !foundIDs.contains($0) }
+        if !missing.isEmpty {
+            let fetched = PHAsset.fetchAssets(withLocalIdentifiers: missing, options: nil)
+            fetched.enumerateObjects { asset, _, _ in
+                if asset.mediaType == .image || asset.mediaType == .video {
+                    assets.append(asset)
+                    foundIDs.insert(asset.localIdentifier)
+                }
+            }
+        }
 
         if assets.isEmpty {
             // Déjà supprimés (ou introuvables) : on nettoie les listes.
             let gone = Set(unique)
+            stateLock.lock()
             items.removeAll { gone.contains($0.id) }
             for id in unique {
                 assetsByID.removeValue(forKey: id)
                 itemsByID.removeValue(forKey: id)
+                assetSizeCache.removeValue(forKey: id)
             }
+            stateLock.unlock()
             LibraryStore.shared.removeDeleted(ids: gone)
             // Enregistre immédiatement l'état de la photothèque pour le prochain démarrage.
-            LibraryStateStore.shared.save(items: items)
+            LibraryStateStore.shared.save(items: items, sizes: assetSizeCache)
             DispatchQueue.main.async { completion(true, 0, 0) }
             return
         }
 
+        let deleteCount = assets.count
         PHPhotoLibrary.shared().performChanges({
             PHAssetChangeRequest.deleteAssets(assets as NSArray)
         }) { success, _ in
             DispatchQueue.main.async {
                 if success {
                     let deleted = Set(unique)
+                    self.stateLock.lock()
+                    // Invalide tout chargement en cours : il a pu lire les photos avant suppression.
+                    self.libraryGeneration += 1
                     self.items.removeAll { deleted.contains($0.id) }
                     for id in unique {
                         self.assetsByID.removeValue(forKey: id)
                         self.itemsByID.removeValue(forKey: id)
+                        self.assetSizeCache.removeValue(forKey: id)
                     }
+                    self.stateLock.unlock()
                     LibraryStore.shared.removeDeleted(ids: deleted)
                     // Enregistre l'état après la suppression réelle : le prochain démarrage
                     // n'aura qu'à comparer, sans rien réanalyser.
-                    LibraryStateStore.shared.save(items: self.items)
+                    LibraryStateStore.shared.save(items: self.items, sizes: self.assetSizeCache)
                     NotificationCenter.default.post(name: .libraryDidChange, object: nil)
-                    completion(true, freed, assets.count)
+                    completion(true, freed, deleteCount)
                 } else {
                     completion(false, 0, 0)
                 }

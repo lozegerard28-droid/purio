@@ -328,6 +328,14 @@ extension LocalizationTables {
         "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Prijeđite fotografiju udesno da je zadržite, ulijevo da je dodate na popis za brisanje. Provjerite popis i potvrdite: iOS je premješta u « Nedavno izbrisano » na 30 dana.",
         "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Pronađite isti dan u svim godinama ili raspon datuma za sortiranje uspomena, primjerice prošlih ljeta.",
         "Apparence et couleurs": "Izgled i boje",
-        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "U Postavkama odaberite temu, pozadinu s gradijentom ili jednom bojom, zasebnu boju gumba i njihovu neprozirnost."
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "U Postavkama odaberite temu, pozadinu s gradijentom ili jednom bojom, zasebnu boju gumba i njihovu neprozirnost.",
+        "Quoi de neuf": "Što je novo",
+        "Nouveautés de la version %@": "Novosti u verziji %@",
+        "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "Zaslon «Što je novo»: nakon svakog ažuriranja jednom vidite novosti na odabranom jeziku.",
+        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "Poništite posljednju radnju na popisu za brisanje ili među spremljenim fotografijama.",
+        "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "Pomični sažetak nakon prelaženja, sa statistikom i gumbom Podijeli.",
+        "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "Rezultati po datumu i dnevni odabir uvijek ažurni; datumi u obliku vašeg jezika.",
+        "Partagez une photo directement depuis la visionneuse.": "Podijelite fotografiju izravno iz preglednika.",
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Bolji kontrast gumba, pouzdanija analiza iCloud fotografija i brojne ispravke."
     ]
 }

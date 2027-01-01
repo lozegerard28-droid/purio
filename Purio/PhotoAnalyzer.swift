@@ -402,7 +402,9 @@ enum PhotoAnalyzer {
         guard let asset = PhotoLibraryService.shared.asset(for: id) else { return nil }
         let options = PHImageRequestOptions()
         options.isSynchronous = true
-        options.isNetworkAccessAllowed = false
+        // Autorise le téléchargement d'une photo stockée uniquement dans iCloud :
+        // sans cela, elle n'était jamais analysée (ni floue, ni similaire, ni doublon).
+        options.isNetworkAccessAllowed = true
         options.deliveryMode = .fastFormat
         options.resizeMode = .fast
         var result: UIImage?

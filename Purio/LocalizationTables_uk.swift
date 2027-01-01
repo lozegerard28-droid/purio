@@ -328,6 +328,14 @@ extension LocalizationTables {
         "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Свайпніть фото праворуч, щоб залишити, ліворуч — щоб додати до списку видалення. Перевірте список і підтвердьте: iOS перемістить його до « Недавно видалені » на 30 днів.",
         "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Знайдіть той самий день в усіх роках або діапазон дат, щоб розібрати спогади, наприклад минулі літа.",
         "Apparence et couleurs": "Оформлення й кольори",
-        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "У Налаштуваннях виберіть тему, фон із градієнтом або одним кольором, окремий колір кнопок і його прозорість."
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "У Налаштуваннях виберіть тему, фон із градієнтом або одним кольором, окремий колір кнопок і його прозорість.",
+        "Quoi de neuf": "Що нового",
+        "Nouveautés de la version %@": "Що нового у версії %@",
+        "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "Екран «Що нового»: після кожного оновлення ви один раз бачите нововведення обраною мовою.",
+        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "Скасуйте останню дію у списку на видалення або серед збережених фото.",
+        "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "Прокручуване підсумку після свайпів зі статистикою та кнопкою «Поділитися».",
+        "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "Результати за датою та щоденний відбір завжди актуальні; дати у форматі вашої мови.",
+        "Partagez une photo directement depuis la visionneuse.": "Поділіться фото прямо з переглядача.",
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Кращий контраст кнопок, надійніший аналіз фото з iCloud і багато виправлень."
     ]
 }

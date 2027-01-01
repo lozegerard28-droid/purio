@@ -328,6 +328,14 @@ extension LocalizationTables {
         "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Llisca una foto a la dreta per conservar-la, a l'esquerra per afegir-la a la llista d'eliminació. Revisa la llista i confirma: iOS la mou a « Eliminats recentment » durant 30 dies.",
         "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Troba el mateix dia en tots els anys o un interval de dates per ordenar els teus records, per exemple estius passats.",
         "Apparence et couleurs": "Aparença i colors",
-        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "A Configuració, tria el tema, un fons en degradat o d'un sol color, un color diferent per als botons i la seva opacitat."
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "A Configuració, tria el tema, un fons en degradat o d'un sol color, un color diferent per als botons i la seva opacitat.",
+        "Quoi de neuf": "Novetats",
+        "Nouveautés de la version %@": "Novetats de la versió %@",
+        "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "Pantalla «Novetats»: a cada actualització, descobreix les novetats un cop, en l'idioma triat.",
+        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "Desfés l'última acció a la llista per eliminar o a les fotos guardades.",
+        "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "Resum final del lliscament amb desplaçament, estadístiques i botó Comparteix.",
+        "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "Resultats per data i triatge del dia sempre al dia; dates en el format del teu idioma.",
+        "Partagez une photo directement depuis la visionneuse.": "Comparteix una foto directament des del visor.",
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Millor contrast dels botons, anàlisi més fiable de les fotos de l'iCloud i moltes correccions."
     ]
 }

@@ -21,6 +21,9 @@ final class DailyTriageViewController: UIViewController, ThemeRefreshable {
     private let countBadge = IconBadgeView(symbol: "photo.stack.fill", tint: ThemeManager.shared.accentColor, size: 50)
     private let countTitle = UILabel()
     private let countDetail = UILabel()
+    private let datePill = PillTagView(symbol: "calendar", text: "")
+    private let titleLabel = UILabel()
+    private let messageLabel = UILabel()
 
     private let primaryButton = ActionButton(style: .primary,
                                              title: L("Trier les photos d'aujourd'hui, avant"),
@@ -127,11 +130,10 @@ final class DailyTriageViewController: UIViewController, ThemeRefreshable {
         contentStack.setCustomSpacing(18, after: contentStack.arrangedSubviews.last!)
 
         // Pastille de date
-        let datePill = PillTagView(symbol: "calendar", text: DailyReminderManager.todayDateText())
+        datePill.setText(DailyReminderManager.todayDateText())
         contentStack.addArrangedSubview(centered(datePill))
         contentStack.setCustomSpacing(12, after: contentStack.arrangedSubviews.last!)
 
-        let titleLabel = UILabel()
         titleLabel.font = ThemeManager.roundedScaledFont(size: 32, weight: .bold, textStyle: .largeTitle)
         titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.textColor = .label
@@ -140,7 +142,6 @@ final class DailyTriageViewController: UIViewController, ThemeRefreshable {
         titleLabel.text = L("Aujourd'hui, avant")
         contentStack.addArrangedSubview(titleLabel)
 
-        let messageLabel = UILabel()
         messageLabel.font = .preferredFont(forTextStyle: .subheadline)
         messageLabel.adjustsFontForContentSizeCategory = true
         messageLabel.textColor = .secondaryLabel
@@ -218,6 +219,10 @@ final class DailyTriageViewController: UIViewController, ThemeRefreshable {
         let service = PhotoLibraryService.shared
         items = DailyReminderManager.todayItems()
         let today = DailyReminderManager.todayDateText()
+        // La date et les textes sont rafraîchis à chaque passage (minuit, langue).
+        datePill.setText(today)
+        titleLabel.text = L("Aujourd'hui, avant")
+        messageLabel.text = LF("Le %@, les années d'avant : un petit tri, un grand plaisir.", today)
         let accent = ThemeManager.shared.accentColor
         countBadge.setTint(accent)
 

@@ -116,10 +116,9 @@ extension UIColor {
 
     /// Couleur de texte/icône lisible posée sur cette couleur (blanc ou noir selon le contraste).
     var readableForeground: UIColor {
+        // Toujours la couleur (blanc ou encre foncée) qui donne le meilleur contraste réel.
         let dark = UIColor(white: 0.07, alpha: 1)
-        let whiteRatio = contrastRatio(with: .white)
-        if whiteRatio >= 2.8 { return .white }
-        return contrastRatio(with: dark) >= whiteRatio ? dark : .white
+        return contrastRatio(with: dark) >= contrastRatio(with: .white) ? dark : .white
     }
 
     /// Éclaircit ou assombrit la couleur (en gardant la teinte) jusqu'à atteindre
@@ -412,6 +411,10 @@ final class ThemeManager {
         case .system: style = .unspecified
         }
         let tint = accentColor
+        // Langues de droite à gauche (arabe, hébreu) : toute la mise en page est inversée.
+        let language = Localizer.shared.language
+        let isRTL = language == .arabic || language == .hebrew
+        let semantic: UISemanticContentAttribute = isRTL ? .forceRightToLeft : .forceLeftToRight
         for scene in UIApplication.shared.connectedScenes {
             guard let windowScene = scene as? UIWindowScene else { continue }
             for window in windowScene.windows {
@@ -423,6 +426,9 @@ final class ThemeManager {
                 }
                 if window.tintColor != tint {
                     window.tintColor = tint
+                }
+                if window.semanticContentAttribute != semantic {
+                    window.semanticContentAttribute = semantic
                 }
                 window.backgroundColor = backgroundColor
             }

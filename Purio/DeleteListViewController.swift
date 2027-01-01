@@ -251,7 +251,7 @@ final class DeleteListViewController: UIViewController, ThemeRefreshable,
         ThemeManager.shared.selectionHaptic()
         LibraryStore.shared.removeFromPending(id)
         Toast.show(L("Retiré de la liste"), in: view)
-        refresh()
+        // Le changement du store poste .libraryStoreDidChange → handleStoreChange → refresh().
     }
 
     @objc private func closeTapped() {
@@ -264,9 +264,9 @@ final class DeleteListViewController: UIViewController, ThemeRefreshable,
                                       message: L("Les éléments restent dans votre photothèque."),
                                       preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: L("Annuler"), style: .cancel))
-        alert.addAction(UIAlertAction(title: L("Vider"), style: .destructive) { [weak self] _ in
+        alert.addAction(UIAlertAction(title: L("Vider"), style: .destructive) { _ in
+            // Le changement du store poste .libraryStoreDidChange → refresh().
             LibraryStore.shared.clearPending()
-            self?.refresh()
         })
         present(alert, animated: true)
     }

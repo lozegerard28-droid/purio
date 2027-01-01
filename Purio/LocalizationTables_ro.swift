@@ -328,6 +328,14 @@ extension LocalizationTables {
         "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Glisează o fotografie la dreapta pentru a o păstra, la stânga pentru a o adăuga în lista de ștergere. Verifică lista și confirmă: iOS o mută în « Șterse recent » timp de 30 de zile.",
         "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Găsește aceeași zi în toți anii sau un interval de date pentru a-ți sorta amintirile, de exemplu verile trecute.",
         "Apparence et couleurs": "Aspect și culori",
-        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "În Setări, alege tema, un fundal în gradient sau o singură culoare, o culoare distinctă pentru butoane și opacitatea lor."
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "În Setări, alege tema, un fundal în gradient sau o singură culoare, o culoare distinctă pentru butoane și opacitatea lor.",
+        "Quoi de neuf": "Ce e nou",
+        "Nouveautés de la version %@": "Noutăți în versiunea %@",
+        "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "Ecranul «Ce e nou»: la fiecare actualizare, vezi noutățile o dată, în limba aleasă.",
+        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "Anulează ultima acțiune din lista de ștergere sau dintre fotografiile păstrate.",
+        "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "Rezumat final derulabil după glisare, cu statistici și butonul Partajează.",
+        "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "Rezultatele pe date și triajul zilei mereu la zi; datele în formatul limbii tale.",
+        "Partagez une photo directement depuis la visionneuse.": "Partajează o fotografie direct din vizualizator.",
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Contrast mai bun al butoanelor, analiză mai fiabilă a fotografiilor iCloud și multe corecturi."
     ]
 }

@@ -485,7 +485,9 @@ final class SwipeSetupViewController: UIViewController, ThemeRefreshable {
             guard let date = item.creationDate else { return false }
             return today.matches(date)
         }
-        let rangeAll = sameDayAll
+        // La plage est choisie par l'utilisateur au toucher : aucun aperçu
+        // préréglé, donc pas de compteur ni de progression trompeurs.
+        let rangeAll: [MediaItem] = []
 
         func category(_ key: String, _ title: String, _ symbol: String,
                       allItems: [MediaItem], swipeItems: [MediaItem],
@@ -807,15 +809,24 @@ final class SwipeSetupViewController: UIViewController, ThemeRefreshable {
         glowView.applyTheme()
         sortButton.layer.borderColor = ThemeManager.shared.cardBorderColor.resolvedColor(with: traitCollection).cgColor
         sortButton.layer.shadowColor = ThemeManager.shared.shadowColor.cgColor
+        titleLabel.textColor = .label
+        statsLabel.textColor = .secondaryLabel
+        monthsCountLabel.textColor = .secondaryLabel
         categoryCards.forEach { $0.applyTheme() }
         monthRows.forEach { $0.applyTheme() }
         selectionPill.applyTheme()
         deleteButton.applyTheme()
         quickButton.applyTheme()
-        // L'état (coche verte / accent) et les anneaux dépendent du thème : on rafraîchit.
-        if isViewLoaded, PhotoLibraryService.shared.isLoaded {
-            refreshAll()
-        }
+        updateStatusIconTint()
+    }
+
+    /// Couleur de l'icône d'état selon le thème courant, sans reconstruire les cartes.
+    private func updateStatusIconTint() {
+        let library = PhotoLibraryService.shared
+        guard library.isLoaded, !library.items.isEmpty else { return }
+        let store = LibraryStore.shared
+        let visible = library.items.filter { !store.isExcluded($0.id) }
+        statusIcon.tintColor = visible.isEmpty ? ThemeManager.shared.successColor : ThemeManager.shared.accentColor
     }
 
     @objc private func handleChange() {

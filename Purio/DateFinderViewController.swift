@@ -307,7 +307,6 @@ final class DateFinderViewController: UIViewController, ThemeRefreshable {
         refreshPreviewColors()
         previewCard.applyTheme()
         toggle?.applyTheme()
-        previewCard.applyTheme()
         searchButton.applyStyle()
         updatePreview()
     }

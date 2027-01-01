@@ -28,6 +28,7 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
     private var versionRow: SettingsRowView?
     private var sourceRow: SettingsRowView?
     private var tutorialRow: SettingsRowView?
+    private var whatsNewRow: SettingsRowView?
     private let hapticsSwitch = UISwitch()
     private let reminderSwitch = UISwitch()
     private var hapticsBadge: IconBadgeView?
@@ -181,6 +182,10 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
                                                     rows: [access, kept, delete, reset]))
 
         // MARK: À propos
+        let whatsNew = SettingsRowView(symbol: "sparkles", title: L("Quoi de neuf"), showChevron: true)
+        whatsNew.addAction(UIAction { [weak self] _ in self?.presentWhatsNew() }, for: .touchUpInside)
+        whatsNewRow = whatsNew
+
         let tutorial = SettingsRowView(symbol: "questionmark.circle.fill", title: L("Revoir le tutoriel"), showChevron: true)
         tutorial.addAction(UIAction { [weak self] _ in self?.presentTutorial() }, for: .touchUpInside)
         tutorialRow = tutorial
@@ -192,7 +197,7 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
         source.addAction(UIAction { [weak self] _ in self?.openSource() }, for: .touchUpInside)
         sourceRow = source
 
-        contentStack.addArrangedSubview(makeSection(title: L("À propos"), rows: [tutorial, version, source]))
+        contentStack.addArrangedSubview(makeSection(title: L("À propos"), rows: [whatsNew, tutorial, version, source]))
 
         let privacy = UIFactory.captionLabel(L("Purio fonctionne entièrement sur votre iPhone. Vos photos ne quittent jamais l'appareil."))
         privacy.textAlignment = .center
@@ -313,8 +318,8 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
         keptRow?.setValue(LCount("%d photo", "%d photos", LibraryStore.shared.keptCount))
         deleteRow?.setValue(LCount("%d élément", "%d éléments", LibraryStore.shared.pendingCount))
 
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.4.0"
-        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "4"
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—"
         versionRow?.setValue("\(version) (\(build))")
         versionRow?.accessibilityValue = "\(version) (\(build))"
     }
@@ -393,6 +398,12 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
         present(controller, animated: true)
     }
 
+    private func presentWhatsNew() {
+        ThemeManager.shared.selectionHaptic()
+        guard presentedViewController == nil else { return }
+        WhatsNew.presentLatest(from: self)
+    }
+
     private func accessTapped() {
         ThemeManager.shared.selectionHaptic()
         let status = PhotoLibraryService.shared.status
@@ -427,6 +438,10 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
         alert.addAction(UIAlertAction(title: L("Annuler"), style: .cancel))
         alert.addAction(UIAlertAction(title: L("Réinitialiser"), style: .destructive) { [weak self] _ in
             LibraryStore.shared.resetAll()
+            // « Réinitialiser les choix » remet aussi le tri du jour à faire et
+            // relance l'analyse si elle n'est plus à jour pour la photothèque.
+            AppSettings.shared.resetDailyTriageState()
+            AnalysisCenter.shared.restartIfNeeded()
             ThemeManager.shared.notificationHaptic(.success)
             self?.refreshValues()
             if let view = self?.view {
@@ -459,6 +474,7 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
         versionRow?.applyTheme()
         sourceRow?.applyTheme()
         tutorialRow?.applyTheme()
+        whatsNewRow?.applyTheme()
         hapticsSwitch.onTintColor = ThemeManager.shared.accentColor
         reminderSwitch.onTintColor = ThemeManager.shared.accentColor
         hapticsBadge?.setTint(ThemeManager.shared.accentColor)
@@ -650,7 +666,7 @@ final class ReminderTimePickerViewController: UIViewController {
         datePicker.translatesAutoresizingMaskIntoConstraints = false
         datePicker.datePickerMode = .time
         datePicker.preferredDatePickerStyle = .wheels
-        datePicker.locale = Locale.current
+        datePicker.locale = Localizer.shared.locale
         var comps = DateComponents()
         comps.hour = hour
         comps.minute = minute

@@ -328,6 +328,14 @@ extension LocalizationTables {
         "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Wischen Sie ein Foto nach rechts zum Behalten, nach links zum Hinzufügen zur Löschliste. Prüfen Sie die Liste und bestätigen Sie: iOS verschiebt es 30 Tage lang in « Zuletzt gelöscht ».",
         "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Finden Sie denselben Tag in allen Jahren oder einen Datumsbereich, um Ihre Erinnerungen zu sortieren, zum Beispiel vergangene Sommer.",
         "Apparence et couleurs": "Erscheinungsbild und Farben",
-        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "Wählen Sie in den Einstellungen das Thema, einen Verlaufs- oder Einzelfarbhintergrund, eine eigene Buttonfarbe und deren Deckkraft."
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "Wählen Sie in den Einstellungen das Thema, einen Verlaufs- oder Einzelfarbhintergrund, eine eigene Buttonfarbe und deren Deckkraft.",
+        "Quoi de neuf": "Was ist neu",
+        "Nouveautés de la version %@": "Neuerungen in Version %@",
+        "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "Bildschirm „Was ist neu“: Bei jedem Update sehen Sie die Neuerungen einmal in Ihrer gewählten Sprache.",
+        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "Machen Sie die letzte Aktion in der Löschliste oder bei den behaltenen Fotos rückgängig.",
+        "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "Scrollbare Zusammenfassung nach dem Wischen mit Statistiken und Teilen-Button.",
+        "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "Datums-Ergebnisse und tägliche Auswahl immer aktuell; Datumsangaben im Format Ihrer Sprache.",
+        "Partagez une photo directement depuis la visionneuse.": "Teilen Sie ein Foto direkt aus der Ansicht.",
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Besserer Kontrast der Buttons, zuverlässigere Analyse von iCloud-Fotos und viele Korrekturen."
     ]
 }

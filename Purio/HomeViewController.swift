@@ -9,6 +9,7 @@
 //
 
 import UIKit
+import Photos
 
 final class HomeViewController: UIViewController, ThemeRefreshable {
 
@@ -316,7 +317,7 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
 
     private func refreshSubtitles() {
         let service = PhotoLibraryService.shared
-        limitedCard?.isHidden = service.hasFullAccess || !AppSettings.shared.hasCompletedOnboarding
+        updateLimitedCard(for: service)
 
         guard service.isLoaded else {
             sizeLabel.text = "—"
@@ -342,6 +343,28 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
         AnalysisCenter.shared.startIfNeeded()
         updateToolSubtitles()
         updateDailyCard()
+    }
+
+    /// Carte d'accès : message dédié quand l'accès est refusé ou restreint,
+    /// message « accès limité » tant que l'accès complet n'est pas donné.
+    private func updateLimitedCard(for service: PhotoLibraryService) {
+        guard let card = limitedCard else { return }
+        guard AppSettings.shared.hasCompletedOnboarding else {
+            card.isHidden = true
+            return
+        }
+        let status = service.status
+        if status == .denied || status == .restricted {
+            card.setContent(title: L("Accès refusé"),
+                            detail: L("Ouvrez les Réglages de l'iPhone, touchez Purio puis Photos, et choisissez « Accès complet ». Vos photos ne quittent jamais votre iPhone."))
+            card.isHidden = false
+        } else if service.hasFullAccess {
+            card.isHidden = true
+        } else {
+            card.setContent(title: L("Accès limité aux photos"),
+                            detail: L("Autorisez toutes les photos pour un nettoyage complet."))
+            card.isHidden = false
+        }
     }
 
     private func updateToolSubtitles() {
@@ -876,6 +899,8 @@ final class SwipePillButton: UIButton {
 private final class LimitedAccessCard: UIControl {
 
     private let badge = IconBadgeView(symbol: "exclamationmark.triangle.fill", tint: .white, background: UIColor.systemOrange, size: 38)
+    private let titleLabel = UILabel()
+    private let detailLabel = UILabel()
 
     init() {
         super.init(frame: .zero)
@@ -886,19 +911,17 @@ private final class LimitedAccessCard: UIControl {
         layer.borderWidth = 0.8
         layer.borderColor = UIColor.systemOrange.withAlphaComponent(0.45).cgColor
 
-        let title = UILabel()
-        title.font = ThemeManager.roundedScaledFont(size: 15, weight: .semibold, textStyle: .subheadline)
-        title.textColor = .label
-        title.text = L("Accès limité aux photos")
-        title.numberOfLines = 0
+        titleLabel.font = ThemeManager.roundedScaledFont(size: 15, weight: .semibold, textStyle: .subheadline)
+        titleLabel.adjustsFontForContentSizeCategory = true
+        titleLabel.textColor = .label
+        titleLabel.numberOfLines = 0
 
-        let detail = UILabel()
-        detail.font = .preferredFont(forTextStyle: .footnote)
-        detail.textColor = .secondaryLabel
-        detail.text = L("Autorisez toutes les photos pour un nettoyage complet.")
-        detail.numberOfLines = 0
+        detailLabel.font = .preferredFont(forTextStyle: .footnote)
+        detailLabel.adjustsFontForContentSizeCategory = true
+        detailLabel.textColor = .secondaryLabel
+        detailLabel.numberOfLines = 0
 
-        let textStack = UIStackView(arrangedSubviews: [title, detail])
+        let textStack = UIStackView(arrangedSubviews: [titleLabel, detailLabel])
         textStack.axis = .vertical
         textStack.spacing = 1
 
@@ -925,11 +948,18 @@ private final class LimitedAccessCard: UIControl {
 
         isAccessibilityElement = true
         accessibilityTraits = .button
-        accessibilityLabel = title.text
-        accessibilityHint = detail.text
+        setContent(title: L("Accès limité aux photos"),
+                   detail: L("Autorisez toutes les photos pour un nettoyage complet."))
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    func setContent(title: String, detail: String) {
+        titleLabel.text = title
+        detailLabel.text = detail
+        accessibilityLabel = title
+        accessibilityHint = detail
+    }
 
     func applyTheme() {
         badge.setTint(.white, background: .systemOrange)

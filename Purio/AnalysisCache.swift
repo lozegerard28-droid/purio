@@ -45,6 +45,9 @@ final class AnalysisCacheStore {
     static let shared = AnalysisCacheStore()
 
     private let ioQueue = DispatchQueue(label: "com.anonymousdev-1.purio.analysisCacheIO", qos: .utility)
+    /// Protège les mesures en mémoire (analyse en arrière-plan, vidage depuis les Réglages)
+    /// et l'ordre des écritures disque par rapport au vidage.
+    private let lock = NSLock()
     private var metrics: [String: AnalysisMetric] = [:]
     private var loaded = false
     private var lastSavedCount = -1
@@ -63,6 +66,8 @@ final class AnalysisCacheStore {
     /// Charge le cache (une seule fois, lecture synchrone très rapide).
     /// À appeler depuis la file d'analyse.
     func load() -> [String: AnalysisMetric] {
+        lock.lock()
+        defer { lock.unlock() }
         if loaded { return metrics }
         loaded = true
         guard let url = Self.fileURL, let data = try? Data(contentsOf: url) else { return metrics }
@@ -73,15 +78,21 @@ final class AnalysisCacheStore {
     }
 
     func metric(for id: String) -> AnalysisMetric? {
-        metrics[id]
+        lock.lock()
+        defer { lock.unlock() }
+        return metrics[id]
     }
 
     func set(_ metric: AnalysisMetric, for id: String) {
+        lock.lock()
+        defer { lock.unlock() }
         metrics[id] = metric
     }
 
     /// Remplace tout le contenu (après avoir retiré les éléments disparus).
     func replaceAll(_ newMetrics: [String: AnalysisMetric]) {
+        lock.lock()
+        defer { lock.unlock() }
         metrics = newMetrics
     }
 
@@ -99,22 +110,34 @@ final class AnalysisCacheStore {
 
     /// Enregistre le cache en arrière-plan (snapshot immuable).
     func save() {
-        guard loaded else { return }
+        lock.lock()
+        guard loaded else {
+            lock.unlock()
+            return
+        }
         let snapshot = metrics
         lastSavedCount = snapshot.count
+        // La mise en file est faite sous le verrou : une écriture ne peut pas se
+        // glisser après un vidage (clear) et recréer le fichier supprimé.
         ioQueue.async {
             Self.write(snapshot)
         }
+        lock.unlock()
     }
 
     /// Enregistre le cache et attend la fin de l'écriture (fin d'initialisation).
     func saveNow() {
-        guard loaded else { return }
+        lock.lock()
+        guard loaded else {
+            lock.unlock()
+            return
+        }
         let snapshot = metrics
         lastSavedCount = snapshot.count
         ioQueue.sync {
             Self.write(snapshot)
         }
+        lock.unlock()
     }
 
     private static func write(_ snapshot: [String: AnalysisMetric]) {
@@ -129,12 +152,18 @@ final class AnalysisCacheStore {
     }
 
     /// Supprime le cache (réinitialisation des choix).
+    /// Passe par la file d'écriture : les écritures déjà en attente se terminent
+    /// avant la suppression du fichier, qui ne peut donc pas être recréé après coup.
     func clear() {
+        lock.lock()
         loaded = true
         metrics = [:]
         lastSavedCount = -1
-        if let url = Self.fileURL {
-            try? FileManager.default.removeItem(at: url)
+        ioQueue.sync {
+            if let url = Self.fileURL {
+                try? FileManager.default.removeItem(at: url)
+            }
         }
+        lock.unlock()
     }
 }

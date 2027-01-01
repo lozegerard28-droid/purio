@@ -328,6 +328,14 @@ extension LocalizationTables {
         "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "ปัดรูปไปทางขวาเพื่อเก็บไว้ ไปทางซ้ายเพื่อเพิ่มในรายการลบ ตรวจสอบรายการแล้วยืนยัน: iOS จะย้ายไปที่ « ลบเมื่อเร็ว ๆ นี้ » นาน 30 วัน",
         "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "ค้นหาวันเดียวกันในทุกปีหรือช่วงวันที่เพื่อจัดระเบียบความทรงจำ เช่น ฤดูร้อนที่ผ่านมา",
         "Apparence et couleurs": "รูปลักษณ์และสี",
-        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "ในการตั้งค่า เลือกธีม พื้นหลังไล่โทนหรือสีเดียว สีต่างหากสำหรับปุ่ม และความทึบของปุ่ม"
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "ในการตั้งค่า เลือกธีม พื้นหลังไล่โทนหรือสีเดียว สีต่างหากสำหรับปุ่ม และความทึบของปุ่ม",
+        "Quoi de neuf": "มีอะไรใหม่",
+        "Nouveautés de la version %@": "มีอะไรใหม่ในเวอร์ชัน %@",
+        "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "หน้าจอ «มีอะไรใหม่»: หลังทุกการอัปเดต คุณจะเห็นฟีเจอร์ใหม่หนึ่งครั้งในภาษาที่เลือก",
+        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "เลิกทำการกระทำล่าสุดในรายการลบหรือในรูปภาพที่เก็บไว้",
+        "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "สรุปหลังปัดแบบเลื่อนได้ พร้อมสถิติและปุ่มแชร์",
+        "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "ผลลัพธ์ตามวันที่และการคัดแยกประจำวันอัปเดตเสมอ วันที่ในรูปแบบภาษาของคุณ",
+        "Partagez une photo directement depuis la visionneuse.": "แชร์รูปภาพได้โดยตรงจากตัวดูภาพ",
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "คอนทราสต์ของปุ่มดีขึ้น การวิเคราะห์รูป iCloud เชื่อถือได้มากขึ้น และแก้ไขปัญหาอีกมาก"
     ]
 }

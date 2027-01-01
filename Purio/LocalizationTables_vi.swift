@@ -328,6 +328,14 @@ extension LocalizationTables {
         "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Vuốt ảnh sang phải để giữ, sang trái để thêm vào danh sách xóa. Kiểm tra danh sách và xác nhận: iOS chuyển ảnh vào « Đã xóa gần đây » trong 30 ngày.",
         "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Tìm cùng một ngày trong mọi năm hoặc một khoảng ngày để sắp xếp kỷ niệm, ví dụ những mùa hè xưa.",
         "Apparence et couleurs": "Giao diện và màu sắc",
-        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "Trong Cài đặt, chọn chủ đề, nền chuyển màu hoặc một màu, màu khác cho nút và độ mờ của chúng."
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "Trong Cài đặt, chọn chủ đề, nền chuyển màu hoặc một màu, màu khác cho nút và độ mờ của chúng.",
+        "Quoi de neuf": "Có gì mới",
+        "Nouveautés de la version %@": "Có gì mới trong phiên bản %@",
+        "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "Màn hình «Có gì mới»: sau mỗi bản cập nhật, bạn xem tính năng mới một lần, bằng ngôn ngữ đã chọn.",
+        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "Hoàn tác thao tác cuối trong danh sách xóa hoặc ảnh đã giữ.",
+        "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "Tóm tắt cuối sau khi vuốt, có thể cuộn, kèm thống kê và nút Chia sẻ.",
+        "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "Kết quả theo ngày và phân loại hằng ngày luôn được cập nhật; ngày theo định dạng ngôn ngữ của bạn.",
+        "Partagez une photo directement depuis la visionneuse.": "Chia sẻ ảnh trực tiếp từ trình xem.",
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Độ tương phản nút tốt hơn, phân tích ảnh iCloud đáng tin cậy hơn và nhiều sửa lỗi."
     ]
 }

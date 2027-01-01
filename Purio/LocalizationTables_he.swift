@@ -328,6 +328,14 @@ extension LocalizationTables {
         "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "החליקו תמונה ימינה כדי לשמור, שמאלה כדי להוסיף לרשימת המחיקה. בדקו את הרשימה ואשרו: iOS מעביר אותה ל« נמחקו לאחרונה » ל-30 יום.",
         "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "מצאו את אותו יום בכל השנים או טווח תאריכים כדי לסדר את הזיכרונות, למשל קיצים קודמים.",
         "Apparence et couleurs": "מראה וצבעים",
-        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "בהגדרות בחרו ערכת נושא, רקע במעבר צבע או צבע אחד, צבע נפרד לכפתורים והאטימות שלהם."
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "בהגדרות בחרו ערכת נושא, רקע במעבר צבע או צבע אחד, צבע נפרד לכפתורים והאטימות שלהם.",
+        "Quoi de neuf": "מה חדש",
+        "Nouveautés de la version %@": "החידושים בגרסה %@",
+        "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "מסך «מה חדש»: לאחר כל עדכון, ראו את החידושים פעם אחת בשפה שנבחרה.",
+        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "בטלו את הפעולה האחרונה ברשימת המחיקה או בתמונות השמורות.",
+        "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "סיכום סופי ניתן לגלילה לאחר ההחלקה, עם סטטיסטיקות וכפתור שיתוף.",
+        "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "תוצאות לפי תאריך והמיון היומי תמיד מעודכנים; תאריכים בפורמט של השפה שלכם.",
+        "Partagez une photo directement depuis la visionneuse.": "שתפו תמונה ישירות מהמציג.",
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "ניגודיות טובה יותר לכפתורים, ניתוח אמין יותר של תמונות iCloud ותיקונים רבים."
     ]
 }

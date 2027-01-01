@@ -18,6 +18,7 @@ final class OnboardingViewController: UIViewController {
     }
 
     private var state: ScreenState = .welcome
+    private var didComplete = false
     private let glowView = BackgroundGlowView()
     private let scrollView = UIScrollView()
     private let contentStack = UIStackView()
@@ -363,6 +364,8 @@ final class OnboardingViewController: UIViewController {
     }
 
     private func completeOnboarding() {
+        guard !didComplete else { return }
+        didComplete = true
         AppSettings.shared.hasCompletedOnboarding = true
         PhotoLibraryService.shared.refresh()
         AppRouter.setRoot(TabBarController(), animated: true) {

@@ -29,6 +29,8 @@ final class SwipeCardView: UIView, UIScrollViewDelegate {
     private var requestID: PHImageRequestID?
     private var currentID: String?
     private var currentItem: MediaItem?
+    /// Action VoiceOver : vrai pour garder, faux pour ajouter à la liste à supprimer.
+    var onDecision: ((Bool) -> Void)?
     private var player: AVPlayer?
     private var playerLayer: AVPlayerLayer?
     private var endObserver: NSObjectProtocol?
@@ -133,7 +135,8 @@ final class SwipeCardView: UIView, UIScrollViewDelegate {
         playButton.isHidden = true
         clipView.addSubview(playButton)
 
-        isAccessibilityElement = false
+        isAccessibilityElement = true
+        accessibilityTraits = .image
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -205,6 +208,34 @@ final class SwipeCardView: UIView, UIScrollViewDelegate {
 
         accessibilityLabel = item.kindTitle ?? L("Photo")
         accessibilityValue = item.detailText
+        accessibilityCustomActions = isAccessibilityElement ? makeAccessibilityActions() : nil
+    }
+
+    /// Active ou désactive la carte pour VoiceOver (la carte arrière n'est pas lue).
+    func setInteractiveAccessibilityEnabled(_ enabled: Bool) {
+        isAccessibilityElement = enabled
+        accessibilityElementsHidden = !enabled
+        accessibilityCustomActions = enabled ? makeAccessibilityActions() : nil
+    }
+
+    private func makeAccessibilityActions() -> [UIAccessibilityCustomAction] {
+        let keep = UIAccessibilityCustomAction(name: L("Garder")) { [weak self] _ in
+            self?.onDecision?(true)
+            return true
+        }
+        let delete = UIAccessibilityCustomAction(name: L("Supprimer")) { [weak self] _ in
+            self?.onDecision?(false)
+            return true
+        }
+        var actions = [keep, delete]
+        if currentItem?.isVideo == true {
+            let play = UIAccessibilityCustomAction(name: L("Lire la vidéo")) { [weak self] _ in
+                self?.togglePlayback()
+                return true
+            }
+            actions.append(play)
+        }
+        return actions
     }
 
     // MARK: - Lecture vidéo

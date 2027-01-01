@@ -16,12 +16,54 @@ struct DayMonth: Equatable, Hashable {
     /// Clé ordonnable : mois * 100 + jour.
     var key: Int { month * 100 + day }
 
-    var text: String {
-        "\(day) \(Localizer.shared.monthName(month))"
-    }
+    var text: String { Self.formatted(day: day, month: month, short: false) }
 
-    var shortText: String {
-        "\(day) \(Localizer.shared.shortMonthName(month))"
+    var shortText: String { Self.formatted(day: day, month: month, short: true) }
+
+    // Formateurs de date localisés (ordre jour/mois correct : « 31 décembre »,
+    // « 12月31日 », etc.), mis en cache par langue.
+    private static let formatterLock = NSLock()
+    private static var cachedLocaleIdentifier = ""
+    private static var fullFormatter: DateFormatter?
+    private static var shortFormatter: DateFormatter?
+
+    private static func formatted(day: Int, month: Int, short: Bool) -> String {
+        let locale = Localizer.shared.locale
+        formatterLock.lock()
+        defer { formatterLock.unlock() }
+        if cachedLocaleIdentifier != locale.identifier {
+            cachedLocaleIdentifier = locale.identifier
+            fullFormatter = nil
+            shortFormatter = nil
+        }
+        let formatter: DateFormatter
+        if short {
+            if let cached = shortFormatter {
+                formatter = cached
+            } else {
+                let created = DateFormatter()
+                created.locale = locale
+                created.setLocalizedDateFormatFromTemplate("d MMM")
+                shortFormatter = created
+                formatter = created
+            }
+        } else {
+            if let cached = fullFormatter {
+                formatter = cached
+            } else {
+                let created = DateFormatter()
+                created.locale = locale
+                created.setLocalizedDateFormatFromTemplate("d MMMM")
+                fullFormatter = created
+                formatter = created
+            }
+        }
+        var comps = DateComponents()
+        comps.year = 2000 // année bissextile : le 29 février reste valide
+        comps.month = month
+        comps.day = day
+        guard let date = Calendar.current.date(from: comps) else { return "\(day)" }
+        return formatter.string(from: date)
     }
 
     static let maxDays: [Int] = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
@@ -134,8 +176,14 @@ struct MediaItem: Equatable, Hashable {
     }
 
     var durationText: String {
-        let total = Int(duration.rounded())
-        return String(format: "%d:%02d", total / 60, total % 60)
+        let total = max(0, Int(duration.rounded()))
+        let hours = total / 3600
+        let minutes = (total % 3600) / 60
+        let seconds = total % 60
+        if hours > 0 {
+            return String(format: "%d:%02d:%02d", hours, minutes, seconds)
+        }
+        return String(format: "%d:%02d", minutes, seconds)
     }
 
     var dateText: String {

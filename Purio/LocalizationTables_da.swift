@@ -328,6 +328,14 @@ extension LocalizationTables {
         "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Swipe et billede til højre for at beholde det, til venstre for at føje det til slette listen. Kontroller listen, og bekræft: iOS flytter det til « Senest slettede » i 30 dage.",
         "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Find den samme dag i alle år eller et datointerval for at sortere dine minder, for eksempel tidligere somre.",
         "Apparence et couleurs": "Udseende og farver",
-        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "Vælg i Indstillinger tema, baggrund med gradient eller én farve, en særskilt farve til knapper og deres opacitet."
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "Vælg i Indstillinger tema, baggrund med gradient eller én farve, en særskilt farve til knapper og deres opacitet.",
+        "Quoi de neuf": "Nyheder",
+        "Nouveautés de la version %@": "Nyheder i version %@",
+        "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "Skærmen «Nyheder»: Ved hver opdatering ser du nyhederne én gang på det valgte sprog.",
+        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "Fortryd den sidste handling i slette-listen eller blandt de gemte billeder.",
+        "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "Rulbar opsummering efter swiping med statistik og en Del-knap.",
+        "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "Datorresultater og dagens udvælgelse altid opdaterede; datoer i dit sprogs format.",
+        "Partagez une photo directement depuis la visionneuse.": "Del et billede direkte fra viseren.",
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Bedre kontrast på knapperne, mere pålidelig analyse af iCloud-billeder og mange rettelser."
     ]
 }

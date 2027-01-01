@@ -328,6 +328,14 @@ extension LocalizationTables {
         "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Húzza a fotót jobbra a megtartáshoz, balra a törlési listához. Ellenőrizze a listát, majd erősítse meg: az iOS 30 napra a « Nemrég törölt » mappába helyezi.",
         "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Keresse meg ugyanazt a napot minden évben vagy egy dátumtartományt emlékei rendezéséhez, például a korábbi nyarakat.",
         "Apparence et couleurs": "Megjelenés és színek",
-        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "A Beállításokban válassza ki a témát, a színátmenetes vagy egyszínű hátteret, a gombok külön színét és azok átlátszóságát."
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "A Beállításokban válassza ki a témát, a színátmenetes vagy egyszínű hátteret, a gombok külön színét és azok átlátszóságát.",
+        "Quoi de neuf": "Újdonságok",
+        "Nouveautés de la version %@": "Újdonságok a(z) %@ verzióban",
+        "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "«Újdonságok» képernyő: minden frissítés után egyszer látod az újdonságokat, a választott nyelven.",
+        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "Vonja vissza az utolsó műveletet a törlési listán vagy a megtartott fotóknál.",
+        "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "Görgethető összefoglaló pöccintés után, statisztikákkal és Megosztás gombbal.",
+        "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "A dátum szerinti találatok és a napi válogatás mindig naprakészek; a dátumok az Ön nyelvének formátumában.",
+        "Partagez une photo directement depuis la visionneuse.": "Osszon meg egy fotót közvetlenül a nézegetőből.",
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Jobb gombkontraszt, megbízhatóbb iCloud-fotóelemzés és sok javítás."
     ]
 }

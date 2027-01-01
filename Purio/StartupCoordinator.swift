@@ -81,6 +81,8 @@ final class StartupCoordinator {
             let diff = store.diff(items: items)
             // L'instantané est construit ici, hors du thread principal, pour ne
             // jamais figer l'animation de la barre de démarrage.
+            // Enregistre aussi le cache des tailles pour ne pas relire les ressources
+            // Photos au prochain lancement.
             store.save(items: items, sizes: sizes)
 
             // Le cache d'analyse est nettoyé par AnalysisCenter au démarrage de

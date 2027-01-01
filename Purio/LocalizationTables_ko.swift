@@ -328,6 +328,14 @@ extension LocalizationTables {
         "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "사진을 오른쪽으로 스와이프하면 보관하고 왼쪽으로 스와이프하면 삭제 목록에 추가합니다. 목록을 확인하고 승인하면 iOS가 30일 동안 « 최근 삭제된 항목 »으로 이동합니다.",
         "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "같은 날짜를 모든 연도에서 찾거나 날짜 범위로 추억을 정리해 보세요. 예를 들어 지난 여름처럼요.",
         "Apparence et couleurs": "모양 및 색상",
-        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "설정에서 테마, 그라데이션 또는 단색 배경, 버튼의 다른 색상과 불투명도를 선택하세요."
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "설정에서 테마, 그라데이션 또는 단색 배경, 버튼의 다른 색상과 불투명도를 선택하세요.",
+        "Quoi de neuf": "새로운 기능",
+        "Nouveautés de la version %@": "버전 %@의 새로운 기능",
+        "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "「새로운 기능」 화면: 업데이트할 때마다 선택한 언어로 새로운 기능을 한 번 보여 줍니다.",
+        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "삭제 목록이나 보관한 사진에서 마지막 작업을 되돌립니다.",
+        "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "통계와 공유 버튼이 있는 스크롤 가능한 스와이프 완료 요약.",
+        "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "날짜별 결과와 오늘의 정리가 항상 최신으로 유지되며, 날짜는 선택한 언어 형식으로 표시됩니다.",
+        "Partagez une photo directement depuis la visionneuse.": "뷰어에서 바로 사진을 공유합니다.",
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "버튼 대비 개선, iCloud 사진 분석 안정성 향상 및 다양한 수정."
     ]
 }

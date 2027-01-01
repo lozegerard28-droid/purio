@@ -328,6 +328,14 @@ extension LocalizationTables {
         "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Leret foto ke kanan untuk simpan, ke kiri untuk tambah ke senarai padam. Semak senarai dan sahkan: iOS memindahkannya ke « Baru Dipadam » selama 30 hari.",
         "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Cari hari yang sama dalam semua tahun atau julat tarikh untuk menyusun kenangan, contohnya musim panas lalu.",
         "Apparence et couleurs": "Penampilan dan warna",
-        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "Dalam Tetapan, pilih tema, latar kecerunan atau satu warna, warna berbeza untuk butang dan kelegapannya."
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "Dalam Tetapan, pilih tema, latar kecerunan atau satu warna, warna berbeza untuk butang dan kelegapannya.",
+        "Quoi de neuf": "Apa yang baharu",
+        "Nouveautés de la version %@": "Apa yang baharu dalam versi %@",
+        "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "Skrin «Apa yang baharu»: selepas setiap kemas kini, lihat ciri baharu sekali, dalam bahasa yang dipilih.",
+        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "Buat asal tindakan terakhir dalam senarai padam atau foto yang disimpan.",
+        "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "Ringkasan akhir leretan yang boleh ditatal, dengan statistik dan butang Kongsi.",
+        "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "Hasil mengikut tarikh dan pemilihan harian sentiasa dikemas kini; tarikh dalam format bahasa anda.",
+        "Partagez une photo directement depuis la visionneuse.": "Kongsi foto terus dari paparan.",
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Kontras butang lebih baik, analisis foto iCloud lebih dipercayai dan banyak pembaikan."
     ]
 }

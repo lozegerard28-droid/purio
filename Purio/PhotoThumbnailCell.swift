@@ -167,7 +167,14 @@ final class PhotoThumbnailCell: UICollectionViewCell {
         self.allowsSelection = allowsSelection
         self.allowsRemoval = allowsRemoval
 
-        placeholderIcon.isHidden = imageView.image != nil
+        // Annule la requête précédente et vide l'ancienne image avant la nouvelle :
+        // configure() peut être rappelé sur une cellule déjà utilisée (reloadItems).
+        if let requestID = requestID {
+            PhotoLibraryService.shared.cancelImageRequest(requestID)
+            self.requestID = nil
+        }
+        imageView.image = nil
+        placeholderIcon.isHidden = false
 
         sizeLabel.text = item.bytesText
         durationLabel.text = item.isVideo ? item.durationText : nil

@@ -328,6 +328,14 @@ extension LocalizationTables {
         "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Pyyhkäise kuva oikealle säilyttääksesi sen, vasemmalle lisätäksesi sen poistolistalle. Tarkista lista ja vahvista: iOS siirtää sen 30 päiväksi « Äskettäin poistetut » -kohtaan.",
         "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Löydä sama päivä kaikilta vuosilta tai päivämääräväli muistojesi järjestämiseksi, esimerkiksi menneet kesät.",
         "Apparence et couleurs": "Ulkoasu ja värit",
-        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "Valitse Asetuksissa teema, liukuväri- tai yksivärinen tausta, painikkeille eri väri ja niiden peittävyys."
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "Valitse Asetuksissa teema, liukuväri- tai yksivärinen tausta, painikkeille eri väri ja niiden peittävyys.",
+        "Quoi de neuf": "Uutta",
+        "Nouveautés de la version %@": "Uutta versiossa %@",
+        "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "Uudet ominaisuudet -näyttö: jokaisen päivityksen jälkeen näet uudet ominaisuudet kerran valitsemallasi kielellä.",
+        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "Kumoa viimeisin toiminto poistolistalla tai säilytetyissä kuvissa.",
+        "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "Vieritettävä yhteenveto pyyhkäisyn jälkeen, tilastoineen ja Jaa-painikkeineen.",
+        "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "Päivämäärätulokset ja päivän valinta aina ajan tasalla; päivämäärät kielesi muodossa.",
+        "Partagez une photo directement depuis la visionneuse.": "Jaa kuva suoraan katselimesta.",
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Parempi painikkeiden kontrasti, luotettavampi iCloud-kuvien analyysi ja paljon korjauksia."
     ]
 }

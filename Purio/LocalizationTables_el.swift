@@ -328,6 +328,14 @@ extension LocalizationTables {
         "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Σύρετε μια φωτογραφία δεξιά για διατήρηση, αριστερά για προσθήκη στη λίστα διαγραφής. Ελέγξτε τη λίστα και επιβεβαιώστε: το iOS τη μετακινεί στις « Πρόσφατα διαγραμμένες » για 30 ημέρες.",
         "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Βρείτε την ίδια ημέρα σε όλα τα έτη ή ένα εύρος ημερομηνιών για να οργανώσετε τις αναμνήσεις σας, για παράδειγμα περασμένα καλοκαίρια.",
         "Apparence et couleurs": "Εμφάνιση και χρώματα",
-        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "Στις Ρυθμίσεις, επιλέξτε θέμα, φόντο με διαβάθμιση ή ένα χρώμα, διαφορετικό χρώμα για τα κουμπιά και την αδιαφάνειά τους."
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "Στις Ρυθμίσεις, επιλέξτε θέμα, φόντο με διαβάθμιση ή ένα χρώμα, διαφορετικό χρώμα για τα κουμπιά και την αδιαφάνειά τους.",
+        "Quoi de neuf": "Τι νέο υπάρχει",
+        "Nouveautés de la version %@": "Νέο στη έκδοση %@",
+        "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "Οθόνη «Τι νέο υπάρχει»: μετά από κάθε ενημέρωση, δείτε τα νέα μία φορά, στην επιλεγμένη γλώσσα.",
+        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "Ακυρώστε την τελευταία ενέργεια στη λίστα διαγραφής ή στις φωτογραφίες που κρατήσατε.",
+        "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "Κυλιόμενη σύνοψη μετά το σύρσιμο, με στατιστικά και κουμπί Κοινοποίηση.",
+        "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "Αποτελέσματα ανά ημερομηνία και ημερήσια επιλογή πάντα ενημερωμένα· ημερομηνίες στη μορφή της γλώσσας σας.",
+        "Partagez une photo directement depuis la visionneuse.": "Κοινοποιήστε μια φωτογραφία απευθείας από τον προβολέα.",
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Καλύτερη αντίθεση κουμπιών, πιο αξιόπιστη ανάλυση φωτογραφιών iCloud και πολλές διορθώσεις."
     ]
 }

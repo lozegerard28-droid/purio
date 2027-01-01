@@ -328,6 +328,14 @@ extension LocalizationTables {
         "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Veeg een foto naar rechts om te bewaren, naar links om aan de verwijderlijst toe te voegen. Controleer de lijst en bevestig: iOS verplaatst hem 30 dagen naar « Onlangs verwijderd ».",
         "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Vind dezelfde dag in alle jaren of een datumbereik om je herinneringen te sorteren, bijvoorbeeld zomers van vroeger.",
         "Apparence et couleurs": "Uiterlijk en kleuren",
-        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "Kies in Instellingen het thema, een achtergrond met verloop of één kleur, een aparte kleur voor knoppen en hun dekking."
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "Kies in Instellingen het thema, een achtergrond met verloop of één kleur, een aparte kleur voor knoppen en hun dekking.",
+        "Quoi de neuf": "Wat is er nieuw",
+        "Nouveautés de la version %@": "Nieuw in versie %@",
+        "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "Scherm «Wat is er nieuw»: bij elke update zie je één keer de nieuwigheden, in je gekozen taal.",
+        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "Maak de laatste actie ongedaan in de verwijderlijst of bij de bewaarde foto's.",
+        "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "Scrollbare samenvatting na het vegen, met statistieken en een Deel-knop.",
+        "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "Datumresultaten en dagelijkse selectie altijd actueel; datums in de notatie van jouw taal.",
+        "Partagez une photo directement depuis la visionneuse.": "Deel een foto rechtstreeks vanuit de viewer.",
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Beter contrast van de knoppen, betrouwbaardere analyse van iCloud-foto's en veel correcties."
     ]
 }

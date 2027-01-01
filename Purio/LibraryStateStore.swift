@@ -131,16 +131,20 @@ final class LibraryStateStore {
 
     /// Enregistre l'état en arrière-plan (écriture atomique). `sizes` remplace le
     /// cache des tailles ; s'il est nil, le cache précédent est conservé.
+    /// L'instantané est construit ET mis en file sur la même file sérialisée :
+    /// le thread principal n'est jamais bloqué et deux sauvegardes ne peuvent pas
+    /// se terminer dans le désordre.
     func save(items: [MediaItem], sizes: [String: String]? = nil, completion: (() -> Void)? = nil) {
-        lock.lock()
-        let previousSizes = snapshot?.sizeCache
-        lock.unlock()
-        let newSnapshot = makeSnapshot(items: items, sizes: sizes ?? previousSizes)
-        lock.lock()
-        snapshot = newSnapshot
-        loaded = true
-        lock.unlock()
-        ioQueue.async {
+        ioQueue.async { [weak self] in
+            guard let self = self else { return }
+            self.lock.lock()
+            let previousSizes = self.snapshot?.sizeCache
+            self.lock.unlock()
+            let newSnapshot = self.makeSnapshot(items: items, sizes: sizes ?? previousSizes)
+            self.lock.lock()
+            self.snapshot = newSnapshot
+            self.loaded = true
+            self.lock.unlock()
             Self.write(newSnapshot)
             if let completion = completion {
                 DispatchQueue.main.async { completion() }
@@ -149,16 +153,16 @@ final class LibraryStateStore {
     }
 
     /// Enregistre l'état et attend la fin de l'écriture (à appeler hors thread principal).
-    func saveNow(items: [MediaItem]) {
-        lock.lock()
-        let previousSizes = snapshot?.sizeCache
-        lock.unlock()
-        let newSnapshot = makeSnapshot(items: items, sizes: previousSizes)
-        lock.lock()
-        snapshot = newSnapshot
-        loaded = true
-        lock.unlock()
+    func saveNow(items: [MediaItem], sizes: [String: String]? = nil) {
         ioQueue.sync {
+            lock.lock()
+            let previousSizes = snapshot?.sizeCache
+            lock.unlock()
+            let newSnapshot = makeSnapshot(items: items, sizes: sizes ?? previousSizes)
+            lock.lock()
+            snapshot = newSnapshot
+            loaded = true
+            lock.unlock()
             Self.write(newSnapshot)
         }
     }
@@ -177,13 +181,17 @@ final class LibraryStateStore {
     }
 
     /// Supprime l'état enregistré (réinitialisation).
+    /// Passe par la file d'écriture pour qu'une sauvegarde en attente ne recrée
+    /// pas le fichier après sa suppression.
     func clear() {
-        lock.lock()
-        snapshot = nil
-        loaded = true
-        lock.unlock()
-        if let url = Self.fileURL {
-            try? FileManager.default.removeItem(at: url)
+        ioQueue.sync {
+            lock.lock()
+            snapshot = nil
+            loaded = true
+            lock.unlock()
+            if let url = Self.fileURL {
+                try? FileManager.default.removeItem(at: url)
+            }
         }
     }
 }

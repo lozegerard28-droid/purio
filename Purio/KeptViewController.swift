@@ -239,7 +239,7 @@ final class KeptViewController: UIViewController, ThemeRefreshable,
         ThemeManager.shared.selectionHaptic()
         LibraryStore.shared.removeFromKept(id)
         Toast.show(L("Retirée des photos gardées"), in: view)
-        refresh()
+        // Le changement du store poste .libraryStoreDidChange → handleStoreChange → refresh().
     }
 
     @objc private func clearTapped() {
@@ -248,9 +248,9 @@ final class KeptViewController: UIViewController, ThemeRefreshable,
                                       message: L("Ces photos réapparaîtront dans les listes de nettoyage."),
                                       preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: L("Annuler"), style: .cancel))
-        alert.addAction(UIAlertAction(title: L("Vider"), style: .destructive) { [weak self] _ in
+        alert.addAction(UIAlertAction(title: L("Vider"), style: .destructive) { _ in
+            // Le changement du store poste .libraryStoreDidChange → refresh().
             LibraryStore.shared.clearKept()
-            self?.refresh()
         })
         present(alert, animated: true)
     }

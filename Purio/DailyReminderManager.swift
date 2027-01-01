@@ -11,6 +11,11 @@ import Foundation
 import UserNotifications
 import UIKit
 
+extension Notification.Name {
+    /// Émis quand l'utilisateur touche la notification de rappel quotidien.
+    static let openDailyTriageRequested = Notification.Name("purio.openDailyTriageRequested")
+}
+
 final class DailyReminderManager {
 
     static let shared = DailyReminderManager()
@@ -65,6 +70,8 @@ final class DailyReminderManager {
         content.title = L("Tri du jour")
         content.body = L("Triez les photos du jour, les années d'avant.")
         content.sound = .default
+        // Permet d'ouvrir directement le tri du jour quand on touche la notification.
+        content.userInfo = ["screen": "dailyTriage"]
 
         var comps = DateComponents()
         comps.hour = settings.dailyReminderHour
