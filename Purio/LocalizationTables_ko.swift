@@ -305,6 +305,8 @@ extension LocalizationTables {
         "C'est parti…": "시작합니다…",
         "On s'occupe de tout…": "저희가 처리할게요…",
         "Presque là…": "거의 다 됐어요…",
-        "Dernière ligne droite…": "마지막 단계…"
+        "Dernière ligne droite…": "마지막 단계…",
+        "Mois précédent": "이전 달",
+        "Mois suivant": "다음 달"
     ]
 }

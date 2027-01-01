@@ -305,6 +305,8 @@ extension LocalizationTables {
         "C'est parti…": "Ξεκινάμε…",
         "On s'occupe de tout…": "Τα αναλαμβάνουμε εμείς…",
         "Presque là…": "Σχεδόν έτοιμο…",
-        "Dernière ligne droite…": "Τελική ευθεία…"
+        "Dernière ligne droite…": "Τελική ευθεία…",
+        "Mois précédent": "Προηγούμενος μήνας",
+        "Mois suivant": "Επόμενος μήνας"
     ]
 }

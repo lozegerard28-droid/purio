@@ -305,6 +305,8 @@ extension LocalizationTables {
         "C'est parti…": "Jom mula…",
         "On s'occupe de tout…": "Kami uruskan semuanya…",
         "Presque là…": "Hampir siap…",
-        "Dernière ligne droite…": "Langkah terakhir…"
+        "Dernière ligne droite…": "Langkah terakhir…",
+        "Mois précédent": "Bulan sebelumnya",
+        "Mois suivant": "Bulan seterusnya"
     ]
 }

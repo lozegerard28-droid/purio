@@ -305,6 +305,8 @@ extension LocalizationTables {
         "C'est parti…": "Here we go…",
         "On s'occupe de tout…": "We're on it…",
         "Presque là…": "Almost there…",
-        "Dernière ligne droite…": "Home stretch…"
+        "Dernière ligne droite…": "Home stretch…",
+        "Mois précédent": "Previous month",
+        "Mois suivant": "Next month"
     ]
 }

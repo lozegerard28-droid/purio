@@ -305,6 +305,8 @@ extension LocalizationTables {
         "C'est parti…": "さあ、始めます…",
         "On s'occupe de tout…": "おまかせください…",
         "Presque là…": "もうすぐです…",
-        "Dernière ligne droite…": "ラストスパート…"
+        "Dernière ligne droite…": "ラストスパート…",
+        "Mois précédent": "前の月",
+        "Mois suivant": "次の月"
     ]
 }

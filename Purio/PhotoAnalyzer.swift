@@ -32,13 +32,14 @@ enum PhotoAnalyzer {
 
     // MARK: - Doublons exacts
 
-    /// Doublons exacts par métadonnées fiables : même type, mêmes dimensions,
-    /// même durée (au millième) et même poids RÉEL de fichier. Une taille
-    /// estimée n'est jamais utilisée comme preuve.
+    /// Doublons de vidéos par métadonnées fiables : mêmes dimensions, même
+    /// durée (au millième) et même poids RÉEL de fichier. Une taille estimée
+    /// n'est jamais utilisée comme preuve. Les photos ne passent jamais par
+    /// ici : elles sont comparées uniquement par la ressemblance des images.
     static func exactDuplicatesByMetadata(in items: [MediaItem]) -> [Group] {
         var buckets: [String: [MediaItem]] = [:]
-        for item in items where item.fileSize > 0 && !item.sizeIsEstimated {
-            let key = "\(item.isVideo ? "v" : "p")-\(item.pixelWidth)x\(item.pixelHeight)-\(exactDurationKey(item))-\(item.fileSize)"
+        for item in items where item.isVideo && item.fileSize > 0 && !item.sizeIsEstimated {
+            let key = "v-\(item.pixelWidth)x\(item.pixelHeight)-\(exactDurationKey(item))-\(item.fileSize)"
             buckets[key, default: []].append(item)
         }
         var groups: [Group] = []
@@ -48,27 +49,101 @@ enum PhotoAnalyzer {
         return groups.sorted { $0.totalBytes > $1.totalBytes }
     }
 
-    /// Doublons exacts de photos dont le poids est estimé : seules les photos
-    /// réellement identiques (même vignette 64 px, mêmes dimensions et durée)
-    /// sont regroupées. Aucune photo sans empreinte de contenu n'est groupée.
-    static func exactDuplicatesByContent(in items: [MediaItem], contents: [String: String]) -> [Group] {
-        var buckets: [String: [MediaItem]] = [:]
-        for item in items where item.isPhoto && item.fileSize > 0 && item.sizeIsEstimated {
-            let key = "p-\(item.pixelWidth)x\(item.pixelHeight)-\(exactDurationKey(item))"
-            buckets[key, default: []].append(item)
+    /// Signature visuelle d'une photo pour repérer les doublons.
+    private struct PhotoSignature {
+        let item: MediaItem
+        let hash: UInt64
+        let thumb: Data
+    }
+
+    /// Doublons de photos par ressemblance des images. Le poids du fichier
+    /// n'est JAMAIS utilisé : deux photos font partie du même groupe quand
+    /// elles montrent la même image — empreinte perceptuelle très proche,
+    /// proportions équivalentes et vignettes 16 px presque identiques.
+    /// Deux photos différentes de même poids restent donc séparées.
+    static func exactPhotoDuplicates(in items: [MediaItem],
+                                     hashes: [String: UInt64],
+                                     thumbs: [String: Data]) -> [Group] {
+        var signatures: [PhotoSignature] = []
+        for item in items where item.isPhoto {
+            guard let hash = hashes[item.id],
+                  let thumb = thumbs[item.id], thumb.count == 256,
+                  item.pixelWidth > 0, item.pixelHeight > 0 else { continue }
+            signatures.append(PhotoSignature(item: item, hash: hash, thumb: thumb))
+        }
+        let count = signatures.count
+        guard count > 1 else { return [] }
+
+        var parent = Array(0..<count)
+        func find(_ x: Int) -> Int {
+            var root = x
+            while parent[root] != root {
+                parent[root] = parent[parent[root]]
+                root = parent[root]
+            }
+            return root
+        }
+        func union(_ a: Int, _ b: Int) {
+            let ra = find(a)
+            let rb = find(b)
+            if ra != rb { parent[rb] = ra }
+        }
+
+        // Index par octet de l'empreinte : deux empreintes à distance ≤ 6 bits
+        // partagent forcément au moins un octet, ce qui limite les comparaisons.
+        var buckets: [Int: [Int]] = [:]
+        for (index, signature) in signatures.enumerated() {
+            for byteIndex in 0..<8 {
+                let value = Int((signature.hash >> UInt64(byteIndex * 8)) & 0xFF)
+                buckets[(byteIndex << 8) | value, default: []].append(index)
+            }
+        }
+        for (_, bucket) in buckets where bucket.count > 1 {
+            for a in 0..<bucket.count {
+                let i = bucket[a]
+                for b in (a + 1)..<bucket.count {
+                    let j = bucket[b]
+                    if find(i) == find(j) { continue }
+                    if isLookalike(signatures[i], signatures[j]) {
+                        union(i, j)
+                    }
+                }
+            }
+        }
+
+        var clusters: [Int: [MediaItem]] = [:]
+        for index in 0..<count {
+            clusters[find(index), default: []].append(signatures[index].item)
         }
         var groups: [Group] = []
-        for (_, list) in buckets where list.count > 1 {
-            var byContent: [String: [MediaItem]] = [:]
-            for item in list {
-                guard let content = contents[item.id], !content.isEmpty else { continue }
-                byContent[content, default: []].append(item)
-            }
-            for (_, same) in byContent where same.count > 1 {
-                groups.append(makeExactGroup(same))
-            }
+        for (_, list) in clusters where list.count > 1 {
+            groups.append(makeExactGroup(list))
         }
         return groups.sorted { $0.totalBytes > $1.totalBytes }
+    }
+
+    /// Deux photos montrent-elles la même image ? Empreinte perceptuelle à
+    /// distance ≤ 6 bits, proportions équivalentes (écart ≤ 2 %) et vignettes
+    /// 16 px presque identiques (écart moyen ≤ 6 niveaux sur 255).
+    private static func isLookalike(_ a: PhotoSignature, _ b: PhotoSignature) -> Bool {
+        if (a.hash ^ b.hash).nonzeroBitCount > 6 { return false }
+        let ratioA = Double(a.item.pixelWidth) / Double(a.item.pixelHeight)
+        let ratioB = Double(b.item.pixelWidth) / Double(b.item.pixelHeight)
+        let maxRatio = max(ratioA, ratioB)
+        if maxRatio > 0, abs(ratioA - ratioB) / maxRatio > 0.02 { return false }
+        let length = min(a.thumb.count, b.thumb.count)
+        guard length > 0 else { return false }
+        var difference = 0
+        a.thumb.withUnsafeBytes { rawA in
+            b.thumb.withUnsafeBytes { rawB in
+                let bytesA = rawA.bindMemory(to: UInt8.self)
+                let bytesB = rawB.bindMemory(to: UInt8.self)
+                for index in 0..<length {
+                    difference += abs(Int(bytesA[index]) - Int(bytesB[index]))
+                }
+            }
+        }
+        return Double(difference) / Double(length) <= 6.0
     }
 
     private static func exactDurationKey(_ item: MediaItem) -> Int {
@@ -183,24 +258,30 @@ enum PhotoAnalyzer {
 
     // MARK: - Analyse incrémentale (cache persistant)
 
+    /// Version des mesures enregistrées dans le cache (2 = miniature de
+    /// ressemblance 16 px incluse pour les doublons de photos).
+    static let metricsVersion = 2
+
     /// Mesures d'une photo calculées en une seule vignette.
     struct PhotoMetrics {
         let sharpness: Double?
         let dHash: UInt64?
         let content: String?
+        let thumb: Data?
     }
 
-    /// Calcule netteté + empreinte perceptuelle + empreinte de contenu à partir
-    /// d'une même vignette 64 px.
+    /// Calcule netteté + empreinte perceptuelle + empreinte de contenu +
+    /// miniature de ressemblance 16 px à partir d'une même vignette 64 px.
     static func metrics(for id: String) -> PhotoMetrics {
         guard let image = requestThumbnail(for: id, size: CGSize(width: 64, height: 64)),
               let cgImage = image.cgImage else {
-            return PhotoMetrics(sharpness: nil, dHash: nil, content: nil)
+            return PhotoMetrics(sharpness: nil, dHash: nil, content: nil, thumb: nil)
         }
         let pixels = grayscalePixels(of: cgImage, width: 64, height: 64)
         let sharp = pixels.flatMap { sharpness(ofPixels: $0, width: 64, height: 64) }
         let content = pixels.flatMap { contentFingerprint(ofPixels: $0) }
-        return PhotoMetrics(sharpness: sharp, dHash: differenceHash(of: cgImage), content: content)
+        let thumb = grayscalePixels(of: cgImage, width: 16, height: 16).map { Data($0) }
+        return PhotoMetrics(sharpness: sharp, dHash: differenceHash(of: cgImage), content: content, thumb: thumb)
     }
 
     /// Photos floues reconstruites à partir des scores de netteté déjà connus.

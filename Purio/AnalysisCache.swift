@@ -20,9 +20,14 @@ struct AnalysisMetric: Codable {
     var dhash: String?
     /// true = analyse terminée pour cette empreinte (même si les deux mesures sont nil).
     var done: Bool
-    /// Empreinte de contenu 128 bits de la vignette 64 px (hexadécimal), qui
-    /// confirme les doublons exacts quand le poids du fichier est estimé.
+    /// Empreinte de contenu 128 bits de la vignette 64 px.
     var content: String?
+    /// Miniature 16 × 16 en niveaux de gris (base64) : elle sert à comparer
+    /// la ressemblance des images pour les doublons de photos.
+    var thumb: String?
+    /// Version du calcul (2 = miniature de ressemblance incluse) ; les mesures
+    /// plus anciennes sont recalculées une fois.
+    var version: Int?
 }
 
 extension MediaItem {

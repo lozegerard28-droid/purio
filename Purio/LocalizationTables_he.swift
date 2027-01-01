@@ -305,6 +305,8 @@ extension LocalizationTables {
         "C'est parti…": "יוצאים לדרך…",
         "On s'occupe de tout…": "אנחנו מסדרים הכול…",
         "Presque là…": "כמעט שם…",
-        "Dernière ligne droite…": "הישורת האחרונה…"
+        "Dernière ligne droite…": "הישורת האחרונה…",
+        "Mois précédent": "החודש הקודם",
+        "Mois suivant": "החודש הבא"
     ]
 }

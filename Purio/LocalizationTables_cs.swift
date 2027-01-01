@@ -305,6 +305,8 @@ extension LocalizationTables {
         "C'est parti…": "Jdeme na to…",
         "On s'occupe de tout…": "Postaráme se o vše…",
         "Presque là…": "Skoro hotovo…",
-        "Dernière ligne droite…": "Poslední rovinka…"
+        "Dernière ligne droite…": "Poslední rovinka…",
+        "Mois précédent": "Předchozí měsíc",
+        "Mois suivant": "Následující měsíc"
     ]
 }

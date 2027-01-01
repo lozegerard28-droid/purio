@@ -305,6 +305,8 @@ extension LocalizationTables {
         "C'est parti…": "开始啦…",
         "On s'occupe de tout…": "交给我们吧…",
         "Presque là…": "马上就好…",
-        "Dernière ligne droite…": "最后冲刺…"
+        "Dernière ligne droite…": "最后冲刺…",
+        "Mois précédent": "上个月",
+        "Mois suivant": "下个月"
     ]
 }

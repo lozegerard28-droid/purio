@@ -305,6 +305,8 @@ extension LocalizationTables {
         "C'est parti…": "Nyt mennään…",
         "On s'occupe de tout…": "Me hoidamme kaiken…",
         "Presque là…": "Kohta valmista…",
-        "Dernière ligne droite…": "Loppusuora…"
+        "Dernière ligne droite…": "Loppusuora…",
+        "Mois précédent": "Edellinen kuukausi",
+        "Mois suivant": "Seuraava kuukausi"
     ]
 }

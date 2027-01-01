@@ -305,6 +305,8 @@ extension LocalizationTables {
         "C'est parti…": "Kezdjük…",
         "On s'occupe de tout…": "Mi mindent elintézünk…",
         "Presque là…": "Mindjárt kész…",
-        "Dernière ligne droite…": "Utolsó szakasz…"
+        "Dernière ligne droite…": "Utolsó szakasz…",
+        "Mois précédent": "Előző hónap",
+        "Mois suivant": "Következő hónap"
     ]
 }

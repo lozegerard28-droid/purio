@@ -305,6 +305,8 @@ extension LocalizationTables {
         "C'est parti…": "Bắt đầu nào…",
         "On s'occupe de tout…": "Cứ để chúng tôi lo…",
         "Presque là…": "Sắp xong rồi…",
-        "Dernière ligne droite…": "Chặng cuối cùng…"
+        "Dernière ligne droite…": "Chặng cuối cùng…",
+        "Mois précédent": "Tháng trước",
+        "Mois suivant": "Tháng sau"
     ]
 }

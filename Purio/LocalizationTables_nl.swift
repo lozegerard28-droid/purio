@@ -305,6 +305,8 @@ extension LocalizationTables {
         "C'est parti…": "Daar gaan we…",
         "On s'occupe de tout…": "Wij regelen het…",
         "Presque là…": "Bijna klaar…",
-        "Dernière ligne droite…": "Eindspurt…"
+        "Dernière ligne droite…": "Eindspurt…",
+        "Mois précédent": "Vorige maand",
+        "Mois suivant": "Volgende maand"
     ]
 }

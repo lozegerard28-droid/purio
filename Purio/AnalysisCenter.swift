@@ -121,12 +121,11 @@ final class AnalysisCenter {
         isRunningSimilar = true
         post()
 
-        // À chaque démarrage d'analyse (lancement, ajout/suppression de photos),
-        // l'état de la photothèque est enregistré pour le prochain lancement.
-        LibraryStateStore.shared.save(items: items)
-
         queue.async { [weak self] in
             guard let self = self, !flag.isCancelled else { return }
+            // À chaque démarrage d'analyse (lancement, ajout/suppression de photos),
+            // l'état est enregistré hors du thread principal pour le prochain lancement.
+            LibraryStateStore.shared.save(items: items)
             self.process(items: items, flag: flag)
         }
     }
@@ -147,7 +146,7 @@ final class AnalysisCenter {
         }
         if flag.isCancelled { cache.save(); return }
 
-        // 2. Doublons exacts par métadonnées fiables (très rapide).
+        // 2. Doublons de vidéos par métadonnées fiables (très rapide).
         let metadataDuplicates = PhotoAnalyzer.exactDuplicatesByMetadata(in: items)
         DispatchQueue.main.async {
             guard self.currentFlag === flag else { return }
@@ -158,21 +157,18 @@ final class AnalysisCenter {
         if flag.isCancelled { cache.save(); return }
 
         // 3. Mesures des photos (une seule vignette par photo, réutilisée si déjà
-        // en cache). Les captures sont mesurées aussi : leur empreinte de contenu
-        // sert à confirmer les doublons exacts.
+        // en cache). Les captures sont mesurées aussi : leur empreinte
+        // perceptuelle et leur miniature servent aux doublons par ressemblance.
         let photos = items.filter { !$0.isVideo }
         var hashesByID: [String: UInt64] = [:]
         var sharpnessByID: [String: Double] = [:]
-        var contentsByID: [String: String] = [:]
+        var thumbsByID: [String: Data] = [:]
         var toCompute: [MediaItem] = []
-        var needsContentVerification = false
         var finished = 0
         for item in photos {
             let fingerprint = item.analysisFingerprint
-            let wantsContent = item.sizeIsEstimated
-            if wantsContent { needsContentVerification = true }
             if let entry = metrics[item.id], entry.done, entry.fingerprint == fingerprint,
-               !wantsContent || entry.content != nil {
+               (entry.version ?? 1) >= PhotoAnalyzer.metricsVersion {
                 finished += 1
                 if let hex = entry.dhash, let value = UInt64(hex, radix: 16) {
                     hashesByID[item.id] = value
@@ -180,12 +176,11 @@ final class AnalysisCenter {
                 if let blur = entry.blur {
                     sharpnessByID[item.id] = blur
                 }
-                if let content = entry.content {
-                    contentsByID[item.id] = content
+                if let encoded = entry.thumb, let data = Data(base64Encoded: encoded) {
+                    thumbsByID[item.id] = data
                 }
             } else {
                 toCompute.append(item)
-                if wantsContent { needsContentVerification = true }
             }
         }
         let total = max(photos.count, 1)
@@ -199,11 +194,13 @@ final class AnalysisCenter {
                                            blur: result.sharpness,
                                            dhash: result.dHash.map { String($0, radix: 16) },
                                            done: true,
-                                           content: result.content)
+                                           content: result.content,
+                                           thumb: result.thumb?.base64EncodedString(),
+                                           version: PhotoAnalyzer.metricsVersion)
                 cache.set(entry, for: item.id)
                 if let sharp = result.sharpness { sharpnessByID[item.id] = sharp }
                 if let hash = result.dHash { hashesByID[item.id] = hash }
-                if let content = result.content { contentsByID[item.id] = content }
+                if let thumb = result.thumb { thumbsByID[item.id] = thumb }
                 finished += 1
 
                 // Progression discrète (throttlée) pour les écrans d'attente.
@@ -229,19 +226,17 @@ final class AnalysisCenter {
         }
         if flag.isCancelled { cache.save(); return }
 
-        // 3 bis. Doublons exacts des photos au poids estimé : confirmation par le
-        // contenu réel (même vignette), pour ne jamais regrouper des photos
-        // différentes qui partagent seulement les mêmes dimensions.
-        if needsContentVerification {
-            let contentDuplicates = PhotoAnalyzer.exactDuplicatesByContent(in: items, contents: contentsByID)
-            let merged = (metadataDuplicates + contentDuplicates).sorted { $0.totalBytes > $1.totalBytes }
-            DispatchQueue.main.async {
-                guard self.currentFlag === flag else { return }
-                self.duplicateGroups = merged
-                self.post()
-            }
-            if flag.isCancelled { cache.save(); return }
+        // 3 bis. Doublons de photos par ressemblance des images : le poids du
+        // fichier n'est jamais utilisé, deux photos différentes de même poids
+        // ne sont donc jamais regroupées.
+        let photoDuplicates = PhotoAnalyzer.exactPhotoDuplicates(in: items, hashes: hashesByID, thumbs: thumbsByID)
+        let merged = (metadataDuplicates + photoDuplicates).sorted { $0.totalBytes > $1.totalBytes }
+        DispatchQueue.main.async {
+            guard self.currentFlag === flag else { return }
+            self.duplicateGroups = merged
+            self.post()
         }
+        if flag.isCancelled { cache.save(); return }
 
         // 4. Photos floues (reconstruction instantanée depuis les scores).
         let blurry = PhotoAnalyzer.blurryItems(from: items, scores: sharpnessByID)

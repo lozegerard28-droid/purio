@@ -305,6 +305,8 @@ extension LocalizationTables {
         "C'est parti…": "Nu kör vi…",
         "On s'occupe de tout…": "Vi fixar allt…",
         "Presque là…": "Nästan klar…",
-        "Dernière ligne droite…": "Upploppet…"
+        "Dernière ligne droite…": "Upploppet…",
+        "Mois précédent": "Föregående månad",
+        "Mois suivant": "Nästa månad"
     ]
 }

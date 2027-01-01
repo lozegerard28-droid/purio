@@ -305,6 +305,8 @@ extension LocalizationTables {
         "C'est parti…": "Si parte…",
         "On s'occupe de tout…": "Ci pensiamo noi…",
         "Presque là…": "Ci siamo quasi…",
-        "Dernière ligne droite…": "Rettilineo finale…"
+        "Dernière ligne droite…": "Rettilineo finale…",
+        "Mois précédent": "Mese precedente",
+        "Mois suivant": "Mese successivo"
     ]
 }

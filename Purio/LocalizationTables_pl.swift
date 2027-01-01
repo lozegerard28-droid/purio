@@ -305,6 +305,8 @@ extension LocalizationTables {
         "C'est parti…": "Zaczynamy…",
         "On s'occupe de tout…": "Zajmiemy się wszystkim…",
         "Presque là…": "Już prawie…",
-        "Dernière ligne droite…": "Ostatnia prosta…"
+        "Dernière ligne droite…": "Ostatnia prosta…",
+        "Mois précédent": "Poprzedni miesiąc",
+        "Mois suivant": "Następny miesiąc"
     ]
 }

@@ -305,6 +305,8 @@ extension LocalizationTables {
         "C'est parti…": "ไปกันเลย…",
         "On s'occupe de tout…": "เดี๋ยวเราจัดการให้…",
         "Presque là…": "ใกล้เสร็จแล้ว…",
-        "Dernière ligne droite…": "ช่วงสุดท้ายแล้ว…"
+        "Dernière ligne droite…": "ช่วงสุดท้ายแล้ว…",
+        "Mois précédent": "เดือนก่อนหน้า",
+        "Mois suivant": "เดือนถัดไป"
     ]
 }

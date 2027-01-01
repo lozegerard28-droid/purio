@@ -594,7 +594,8 @@ final class SwipeSetupViewController: UIViewController, ThemeRefreshable {
     }
 
     private func launchSwipe(items: [MediaItem], title: String, shuffle: Bool,
-                             filterExcluded: Bool, mode: SwipeViewController.Mode) {
+                             filterExcluded: Bool, mode: SwipeViewController.Mode,
+                             monthKey: Int? = nil) {
         var list = filterExcluded ? items.filter { !LibraryStore.shared.isExcluded($0.id) } : items
         guard !list.isEmpty else {
             Toast.show(L("Aucun élément ne correspond dans votre photothèque."), in: view)
@@ -604,8 +605,34 @@ final class SwipeSetupViewController: UIViewController, ThemeRefreshable {
         ThemeManager.shared.selectionHaptic()
         if shuffle { list.shuffle() }
         let controller = SwipeViewController(items: list, mode: mode, sessionTitle: title)
+        if let monthKey = monthKey {
+            let neighbors = monthNeighbors(of: monthKey)
+            controller.monthNavigation = SwipeViewController.MonthNavigation(
+                previousKey: neighbors.previous,
+                nextKey: neighbors.next) { [weak self] key in
+                    self?.openMonthAfterSwipe(key)
+                }
+        }
         controller.modalPresentationStyle = .fullScreen
         present(controller, animated: true)
+    }
+
+    /// Mois voisins dans l'ordre du calendrier : « précédent » = mois plus
+    /// ancien, « suivant » = mois plus récent, seulement s'ils existent.
+    private func monthNeighbors(of key: Int) -> (previous: Int?, next: Int?) {
+        let keys = PhotoAnalyzer.months(in: PhotoLibraryService.shared.items).map { $0.key }
+        guard let index = keys.firstIndex(of: key) else { return (nil, nil) }
+        let next = index > 0 ? keys[index - 1] : nil
+        let previous = index + 1 < keys.count ? keys[index + 1] : nil
+        return (previous, next)
+    }
+
+    /// Après un balayage terminé, ouvre le mois voisin demandé avec l'état
+    /// des listes à jour (éléments gardés et à supprimer exclus).
+    private func openMonthAfterSwipe(_ key: Int) {
+        needsRefresh = false
+        refreshAll()
+        openMonth(key)
     }
 
     // MARK: - Mois
@@ -661,10 +688,16 @@ final class SwipeSetupViewController: UIViewController, ThemeRefreshable {
     }
 
     private func monthTapped(_ key: Int) {
+        openMonth(key)
+    }
+
+    /// Ouvre un mois : balayage des éléments restants, ou grille de révision
+    /// si tout le mois est déjà trié.
+    private func openMonth(_ key: Int) {
         guard let model = monthModels.first(where: { $0.key == key }) else { return }
         if !model.untriaged.isEmpty {
             launchSwipe(items: model.untriaged, title: model.title, shuffle: false,
-                        filterExcluded: true, mode: .normal)
+                        filterExcluded: true, mode: .normal, monthKey: key)
             return
         }
         // Tout le mois est trié : grille de révision (voir, remettre, retirer).

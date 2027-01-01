@@ -3,11 +3,13 @@
 //  Purio
 //
 //  Écran de démarrage (logo) : fond fluide tricolore avec voile clair/sombre,
-//  logo qui zoome, barre de progression fluide avec ralentissements doux et
-//  aléatoires autour du quart, de la moitié et des trois quarts (jamais figée,
-//  durée courte), petit spinner et message d'encouragement traduit dans la
-//  langue choisie. La barre avance toujours, même si la vérification de
-//  démarrage est instantanée.
+//  logo qui zoome, barre de progression fluide avec de vraies pauses autour
+//  du quart, de la moitié et des trois quarts, petit spinner et message
+//  d'encouragement traduit dans la langue choisie. La progression est longue
+//  (plusieurs secondes) pour couvrir le chargement réel ; quand le démarrage
+//  est prêt, la barre accélère doucement, termine sa course jusqu'au bout et
+//  l'app s'ouvre. Si le démarrage prend plus de temps, la barre attend près
+//  du bout sans se figer puis termine en douceur.
 //  Respecte « Réduire les animations » (simple fondu court, barre conservée).
 //
 
@@ -105,30 +107,39 @@ final class LaunchSplashView: UIView {
 
     // Initialisation réelle (vérification de la photothèque + état enregistré).
     private var initFinished = false
-    private var initFinishedTime: CFTimeInterval = 0
 
     // Moteur d'affichage de la barre (chorégraphié, toujours en mouvement).
     private var displayProgress: Double = 0
-    private var targetProgress: Double = 0
     private var displayFinished = false
-    private var startTime: CFTimeInterval = 0
     private var timer: Timer?
+
+    // Horloge de la chorégraphie : elle avance à vitesse normale tant que le
+    // démarrage n'est pas prêt, puis accélère doucement une fois qu'il l'est.
+    private var crawlClock: CFTimeInterval = 0
+    private var lastTickTime: CFTimeInterval = 0
+    private var crawlRate: Double = 1
+    private var crawlFinishedAt: CFTimeInterval = 0
+    private var settleStartAt: CFTimeInterval?
+    private var settleBase: Double = 0
 
     private var onComplete: (() -> Void)?
 
-    // Réglages de la fin de la chorégraphie (montée courte et aléatoire).
-    private static let settleDuration: CFTimeInterval = 0.18
+    // Réglages de la fin de la chorégraphie (montée douce vers 100 %).
+    private var settleDuration: CFTimeInterval = 0.55
+    private var crawlTarget: Double = 0.97
+    /// Accélération de la chorégraphie quand le démarrage est prêt.
+    private let readyRate: Double = 1.5
     private static let revealDelay: CFTimeInterval = 0.03
     private static let revealDuration: CFTimeInterval = 0.30
 
-    // Ralentissements aléatoires autour du quart, de la moitié et des trois quarts.
+    // Pauses aléatoires autour du quart, de la moitié et des trois quarts.
     private struct SlowZone {
         let center: Double
         let halfWidth: Double
         let depth: Double
     }
     private var slowZones: [SlowZone] = []
-    private var crawlDuration: CFTimeInterval = 1.45
+    private var crawlDuration: CFTimeInterval = 4.8
     /// Table du temps cumulé normalisé (0 à 1) pour chaque pas de progression.
     private var crawlTable: [Double] = []
     private var encouragementStep = -1
@@ -304,12 +315,8 @@ final class LaunchSplashView: UIView {
             taglineLabel.widthAnchor.constraint(lessThanOrEqualToConstant: 300)
         ])
 
-        // Plan de montée propre à ce lancement (ralentissements aléatoires).
+        // Plan de montée propre à ce lancement (pauses aléatoires).
         makeCrawlPlan()
-
-        // Départ du chrono dès la création : la chorégraphie de la barre garde
-        // sa durée minimale, courte, même si la vérification est instantanée.
-        startTime = CACurrentMediaTime()
 
         // État de départ de l'animation : logo réduit et invisible, textes en attente.
         if ThemeManager.shared.animationsEnabled {
@@ -369,23 +376,22 @@ final class LaunchSplashView: UIView {
     /// sa chorégraphie fluide ; la progression réelle sert de repère.
     func setProgress(_ value: Double, stage: String) {
         let clamped = min(max(value, 0), 1)
-        targetProgress = max(targetProgress, clamped)
         if clamped < 0.999, !displayFinished, !stage.isEmpty, stage != L("Prêt") {
             stageLabel.text = stage
         }
     }
 
-    /// La vérification de démarrage est terminée : la barre termine sa fin douce
-    /// puis l'app est révélée.
+    /// La vérification de démarrage est terminée : la barre termine sa course
+    /// en douceur (ou accélère si la chorégraphie n'est pas finie) puis l'app
+    /// est révélée.
     func completeInitialization() {
         guard !initFinished else { return }
         initFinished = true
-        initFinishedTime = CACurrentMediaTime()
     }
 
     private func startTimerIfNeeded() {
         guard timer == nil else { return }
-        let t = Timer(timeInterval: 1.0 / 30.0, repeats: true) { [weak self] _ in
+        let t = Timer(timeInterval: 1.0 / 60.0, repeats: true) { [weak self] _ in
             self?.tick()
         }
         RunLoop.main.add(t, forMode: .common)
@@ -397,22 +403,25 @@ final class LaunchSplashView: UIView {
         timer = nil
     }
 
-    /// Prépare la montée propre à ce lancement : trois ralentissements doux,
-    /// centrés au hasard autour de 25 %, 50 % et 75 %, plus larges que de
-    /// simples paliers et jamais figés (la barre garde toujours au moins ~40 %
-    /// de sa vitesse). La durée totale est courte (environ 1,3 à 1,5 s, encore
-    /// moins si « Réduire les animations » est actif).
+    /// Prépare la montée propre à ce lancement : trois pauses nettes,
+    /// centrées au hasard autour de 25 %, 50 % et 75 %, plus longues que la
+    /// normale (la barre ralentit fortement sans jamais se figer). La durée
+    /// totale est volontairement longue (environ 4,6 à 5 s ; plus courte si
+    /// « Réduire les animations » est actif) pour que le chargement réel se
+    /// fasse pendant la progression et non après la barre.
     private func makeCrawlPlan() {
+        let animations = ThemeManager.shared.animationsEnabled
         let anchors: [Double] = [0.25, 0.50, 0.75]
+        let halfWidth = animations ? Double.random(in: 0.066...0.084) : 0.055
+        let depth = animations ? Double.random(in: 0.88...0.93) : 0.68
         slowZones = anchors.map { anchor in
-            let center = min(max(anchor + Double.random(in: -0.05...0.05), 0.10), 0.90)
-            let halfWidth = Double.random(in: 0.080...0.105)
-            let depth = Double.random(in: 0.48...0.58)
+            let center = min(max(anchor + Double.random(in: -0.035...0.035), 0.12), 0.88)
             return SlowZone(center: center, halfWidth: halfWidth, depth: depth)
         }
-        crawlDuration = ThemeManager.shared.animationsEnabled
-            ? Double.random(in: 1.28...1.52)
-            : Double.random(in: 0.55...0.75)
+        crawlDuration = animations ? Double.random(in: 4.6...5.0) : Double.random(in: 1.8...2.1)
+        settleDuration = animations ? 0.55 : 0.22
+        crawlRate = 1
+        crawlClock = 0
 
         // Intègre 1 / vitesse le long de la barre : le temps cumulé obtenu
         // sert de table de correspondance temps → progression.
@@ -440,13 +449,14 @@ final class LaunchSplashView: UIView {
                 reduction = max(reduction, zone.depth * bump)
             }
         }
-        return max(1 - reduction, 0.25)
+        return max(1 - reduction, 0.08)
     }
 
-    /// Progression (plafonnée à 0,985) pour un temps écoulé depuis le départ.
+    /// Progression (plafonnée à la cible du crawl) pour un temps de
+    /// chorégraphie écoulé depuis le départ.
     private func crawlProgress(at elapsed: CFTimeInterval) -> Double {
         guard crawlTable.count > 1 else {
-            return min(max(elapsed / crawlDuration, 0), 1) * 0.985
+            return min(max(elapsed / crawlDuration, 0), 1) * crawlTarget
         }
         let target = min(max(elapsed / crawlDuration, 0), 1)
         var low = 0
@@ -464,7 +474,7 @@ final class LaunchSplashView: UIView {
         let span = max(t1 - t0, 0.0000001)
         let fraction = min(max((target - t0) / span, 0), 1)
         let progress = (Double(low) + fraction) / Double(crawlTable.count - 1)
-        return min(progress * 0.985, 0.985)
+        return min(progress, 1) * crawlTarget
     }
 
     private static func encouragementIndex(for progress: Double) -> Int {
@@ -496,29 +506,48 @@ final class LaunchSplashView: UIView {
         }
     }
 
-    private static func easeOut(_ p: Double) -> Double {
+    private static func smoothStep(_ p: Double) -> Double {
         let x = min(max(p, 0), 1)
-        return 1 - pow(1 - x, 3)
+        return x * x * (3 - 2 * x)
     }
 
     private func tick() {
         guard !displayFinished else { return }
         let now = CACurrentMediaTime()
-        let t = now - startTime
-        var value = displayProgress
+        if lastTickTime == 0 { lastTickTime = now }
+        let delta = max(0, now - lastTickTime)
+        lastTickTime = now
 
-        if t <= crawlDuration {
-            value = max(displayProgress, crawlProgress(at: t))
+        // La chorégraphie avance à vitesse normale ; dès que le démarrage est
+        // prêt, elle accélère progressivement pour terminer plus tôt, sans
+        // sauter les pauses déjà faites.
+        let wantedRate = (initFinished && crawlClock < crawlDuration) ? readyRate : 1.0
+        if delta > 0 {
+            crawlRate += (wantedRate - crawlRate) * min(1, delta * 4.0)
+            if crawlClock < crawlDuration {
+                crawlClock = min(crawlDuration, crawlClock + delta * crawlRate)
+            }
+        }
+
+        var value = displayProgress
+        if crawlClock < crawlDuration {
+            value = max(displayProgress, crawlProgress(at: crawlClock))
         } else if !initFinished {
-            // Le travail réel prend plus de temps : la barre continue d'avancer
-            // très lentement (elle ne se fige jamais).
-            let slow = 0.985 + min(0.006, (t - crawlDuration) * 0.0006)
-            value = max(displayProgress, slow)
+            // Le travail réel prend plus de temps que la barre : elle attend
+            // tout près du bout en avançant à peine, sans jamais se figer.
+            if crawlFinishedAt == 0 { crawlFinishedAt = now }
+            let creep = crawlTarget + min(0.012, (now - crawlFinishedAt) * 0.0005)
+            value = max(displayProgress, creep)
         } else {
-            // Fin douce : la barre rejoint 1 en quelques dixièmes de seconde.
-            let settleStart = max(initFinishedTime, crawlDuration)
-            let p = min(max((now - settleStart) / Self.settleDuration, 0), 1)
-            value = max(displayProgress, 0.985 + 0.015 * Self.easeOut(p))
+            // Le démarrage est prêt : la barre termine sa course en douceur
+            // (montée régulière jusqu'à 100 %), puis l'app s'ouvre.
+            if settleStartAt == nil {
+                settleStartAt = now
+                settleBase = max(displayProgress, crawlTarget)
+            }
+            let elapsed = now - (settleStartAt ?? now)
+            let p = min(max(elapsed / settleDuration, 0), 1)
+            value = max(displayProgress, settleBase + (1 - settleBase) * Self.smoothStep(p))
             if p >= 1 { value = 1 }
         }
 

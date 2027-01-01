@@ -79,14 +79,15 @@ final class StartupCoordinator {
             guard let self = self else { return }
             let store = LibraryStateStore.shared
             let diff = store.diff(items: items)
+            // L'instantané est construit ici, hors du thread principal, pour ne
+            // jamais figer l'animation de la barre de démarrage.
+            store.save(items: items, sizes: sizes)
 
             // Le cache d'analyse est nettoyé par AnalysisCenter au démarrage de
             // son analyse en arrière-plan : aucune lecture lourde pendant le splash.
             DispatchQueue.main.async { [weak self] in
                 guard let self = self else { return }
                 self.lastDiff = diff
-                self.report(0.90, L("Enregistrement de l'état…"))
-                store.save(items: items, sizes: sizes)
                 self.report(1, L("Prêt"))
                 self.finish()
             }

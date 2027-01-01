@@ -305,6 +305,8 @@ extension LocalizationTables {
         "C'est parti…": "Lá vamos nós…",
         "On s'occupe de tout…": "Deixa com a gente…",
         "Presque là…": "Quase lá…",
-        "Dernière ligne droite…": "Reta final…"
+        "Dernière ligne droite…": "Reta final…",
+        "Mois précédent": "Mês anterior",
+        "Mois suivant": "Próximo mês"
     ]
 }

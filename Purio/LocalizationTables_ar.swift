@@ -305,6 +305,8 @@ extension LocalizationTables {
         "C'est parti…": "لنبدأ…",
         "On s'occupe de tout…": "نتولى الأمر كله…",
         "Presque là…": "أوشكنا على الانتهاء…",
-        "Dernière ligne droite…": "الخطوة الأخيرة…"
+        "Dernière ligne droite…": "الخطوة الأخيرة…",
+        "Mois précédent": "الشهر السابق",
+        "Mois suivant": "الشهر التالي"
     ]
 }

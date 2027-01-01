@@ -305,6 +305,8 @@ extension LocalizationTables {
         "C'est parti…": "Som-hi…",
         "On s'occupe de tout…": "Ens n'ocupem nosaltres…",
         "Presque là…": "Ja gairebé hi som…",
-        "Dernière ligne droite…": "Recta final…"
+        "Dernière ligne droite…": "Recta final…",
+        "Mois précédent": "Mes anterior",
+        "Mois suivant": "Mes següent"
     ]
 }

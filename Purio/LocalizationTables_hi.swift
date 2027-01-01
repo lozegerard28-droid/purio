@@ -305,6 +305,8 @@ extension LocalizationTables {
         "C'est parti…": "चलिए शुरू करते हैं…",
         "On s'occupe de tout…": "हम सब संभाल लेंगे…",
         "Presque là…": "बस थोड़ी देर और…",
-        "Dernière ligne droite…": "आख़िरी पड़ाव…"
+        "Dernière ligne droite…": "आख़िरी पड़ाव…",
+        "Mois précédent": "पिछला महीना",
+        "Mois suivant": "अगला महीना"
     ]
 }

@@ -305,6 +305,8 @@ extension LocalizationTables {
         "C'est parti…": "Să începem…",
         "On s'occupe de tout…": "Ne ocupăm noi de tot…",
         "Presque là…": "Aproape gata…",
-        "Dernière ligne droite…": "Sprintul final…"
+        "Dernière ligne droite…": "Sprintul final…",
+        "Mois précédent": "Luna anterioară",
+        "Mois suivant": "Luna următoare"
     ]
 }

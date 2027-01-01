@@ -24,6 +24,15 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
     var onDismiss: (() -> Void)?
     private var didNotifyFinish = false
 
+    /// Navigation vers les mois voisins depuis le récapitulatif de fin
+    /// (renseignée uniquement quand le balayage porte sur un mois).
+    struct MonthNavigation {
+        let previousKey: Int?
+        let nextKey: Int?
+        let onMove: (Int) -> Void
+    }
+    var monthNavigation: MonthNavigation?
+
     private var index = 0
     private var decisions: [(item: MediaItem, kept: Bool)] = []
     private var isAnimating = false
@@ -618,6 +627,13 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
         }
     }
 
+    /// Ferme le balayage puis ouvre le mois demandé (précédent ou suivant).
+    private func moveToMonth(_ key: Int?) {
+        guard let key = key, let navigation = monthNavigation else { return }
+        ThemeManager.shared.selectionHaptic()
+        dismiss(animated: true) { navigation.onMove(key) }
+    }
+
     private func undoLast() {
         guard !isAnimating, let last = decisions.popLast() else { return }
         ThemeManager.shared.selectionHaptic()
@@ -682,7 +698,9 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
                                           keptCount: keptCount,
                                           deletedCount: deletedCount,
                                           pendingCount: LibraryStore.shared.pendingCount,
-                                          canUndo: !decisions.isEmpty) { [weak self] action in
+                                          canUndo: !decisions.isEmpty,
+                                          previousMonthKey: monthNavigation?.previousKey,
+                                          nextMonthKey: monthNavigation?.nextKey) { [weak self] action in
             guard let self = self else { return }
             switch action {
             case .openDeleteList:
@@ -695,6 +713,10 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
                 self.dismiss(animated: true)
             case .undo:
                 self.undoLast()
+            case .previousMonth:
+                self.moveToMonth(self.monthNavigation?.previousKey)
+            case .nextMonth:
+                self.moveToMonth(self.monthNavigation?.nextKey)
             }
         }
         view.addSubview(overlay)
@@ -748,12 +770,15 @@ private final class SwipeSummaryOverlay: UIView {
         case openDeleteList
         case close
         case undo
+        case previousMonth
+        case nextMonth
     }
 
     private let onAction: (Action) -> Void
 
     init(mode: SwipeViewController.Mode, keptCount: Int, deletedCount: Int, pendingCount: Int,
-         canUndo: Bool, onAction: @escaping (Action) -> Void) {
+         canUndo: Bool, previousMonthKey: Int? = nil, nextMonthKey: Int? = nil,
+         onAction: @escaping (Action) -> Void) {
         self.onAction = onAction
         super.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false
@@ -820,6 +845,28 @@ private final class SwipeSummaryOverlay: UIView {
             stack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 22),
             stack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -22)
         ]
+
+        // Mois voisins : « Mois précédent » (plus ancien) et « Mois suivant »
+        // (plus récent), affichés seulement s'ils existent dans la photothèque.
+        if previousMonthKey != nil || nextMonthKey != nil {
+            let monthRow = UIStackView()
+            monthRow.translatesAutoresizingMaskIntoConstraints = false
+            monthRow.axis = .horizontal
+            monthRow.spacing = 10
+            monthRow.distribution = .fillEqually
+            if previousMonthKey != nil {
+                let previousButton = ActionButton(style: .outline, title: L("Mois précédent"), height: 48)
+                previousButton.addAction(UIAction { [weak self] _ in self?.onAction(.previousMonth) }, for: .touchUpInside)
+                monthRow.addArrangedSubview(previousButton)
+            }
+            if nextMonthKey != nil {
+                let nextButton = ActionButton(style: .outline, title: L("Mois suivant"), height: 48)
+                nextButton.addAction(UIAction { [weak self] _ in self?.onAction(.nextMonth) }, for: .touchUpInside)
+                monthRow.addArrangedSubview(nextButton)
+            }
+            stack.addArrangedSubview(monthRow)
+            constraints.append(monthRow.widthAnchor.constraint(equalTo: stack.widthAnchor))
+        }
 
         if pendingCount > 0 {
             let listButton = ActionButton(style: .primary, title: LF("Voir la liste à supprimer (%d)", pendingCount),

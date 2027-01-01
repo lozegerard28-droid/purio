@@ -305,6 +305,8 @@ extension LocalizationTables {
         "C'est parti…": "Поїхали…",
         "On s'occupe de tout…": "Ми все зробимо…",
         "Presque là…": "Майже готово…",
-        "Dernière ligne droite…": "Фінішна пряма…"
+        "Dernière ligne droite…": "Фінішна пряма…",
+        "Mois précédent": "Попередній місяць",
+        "Mois suivant": "Наступний місяць"
     ]
 }

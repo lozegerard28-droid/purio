@@ -305,6 +305,8 @@ extension LocalizationTables {
         "C'est parti…": "Başlıyoruz…",
         "On s'occupe de tout…": "Gerisini bize bırakın…",
         "Presque là…": "Az kaldı…",
-        "Dernière ligne droite…": "Son düzlük…"
+        "Dernière ligne droite…": "Son düzlük…",
+        "Mois précédent": "Önceki ay",
+        "Mois suivant": "Sonraki ay"
     ]
 }
