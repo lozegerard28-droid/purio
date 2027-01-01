@@ -12,12 +12,15 @@ import Foundation
 
 /// Instantané persistant de la photothèque (Application Support/Purio/library-state.json).
 struct LibraryStateSnapshot: Codable {
-    var version: Int = 1
+    var version: Int = 2
     var savedAt: Date
     var photoCount: Int
     var videoCount: Int
     var totalBytes: Int64
     var fingerprints: [String: String]
+    /// Cache léger des tailles : identifiant → « date de modification arrondie|taille ».
+    /// Il permet de ne pas relire les ressources Photos des éléments inchangés.
+    var sizeCache: [String: String]? = nil
 }
 
 /// Différences entre la photothèque actuelle et le dernier état enregistré.
@@ -35,6 +38,7 @@ final class LibraryStateStore {
     static let shared = LibraryStateStore()
 
     private let ioQueue = DispatchQueue(label: "com.anonymousdev-1.purio.libraryStateIO", qos: .utility)
+    private let lock = NSLock()
     private var snapshot: LibraryStateSnapshot?
     private var loaded = false
 
@@ -52,6 +56,8 @@ final class LibraryStateStore {
     /// Charge l'état enregistré (une seule fois, lecture très rapide).
     @discardableResult
     func loadSnapshot() -> LibraryStateSnapshot? {
+        lock.lock()
+        defer { lock.unlock() }
         if loaded { return snapshot }
         loaded = true
         guard let url = Self.fileURL, let data = try? Data(contentsOf: url) else { return nil }
@@ -62,6 +68,9 @@ final class LibraryStateStore {
         }
         return snapshot
     }
+
+    /// Cache des tailles enregistré au lancement précédent (lecture unique).
+    var cachedSizeEntries: [String: String] { loadSnapshot()?.sizeCache ?? [:] }
 
     var lastSavedAt: Date? { loadSnapshot()?.savedAt }
 
@@ -91,8 +100,8 @@ final class LibraryStateStore {
         return LibraryDiff(added: added, removedIDs: removed, modified: modified, unchangedCount: unchanged)
     }
 
-    /// Construit l'instantané de la photothèque (empreintes uniquement).
-    private func makeSnapshot(items: [MediaItem]) -> LibraryStateSnapshot {
+    /// Construit l'instantané de la photothèque (empreintes + cache des tailles).
+    private func makeSnapshot(items: [MediaItem], sizes: [String: String]?) -> LibraryStateSnapshot {
         var prints: [String: String] = [:]
         prints.reserveCapacity(items.count)
         var photos = 0
@@ -107,15 +116,30 @@ final class LibraryStateStore {
             }
             bytes += item.fileSize
         }
+        var cache: [String: String]? = nil
+        if let sizes = sizes {
+            var filtered: [String: String] = [:]
+            filtered.reserveCapacity(items.count)
+            for item in items {
+                if let entry = sizes[item.id] { filtered[item.id] = entry }
+            }
+            cache = filtered
+        }
         return LibraryStateSnapshot(savedAt: Date(), photoCount: photos, videoCount: videos,
-                                    totalBytes: bytes, fingerprints: prints)
+                                    totalBytes: bytes, fingerprints: prints, sizeCache: cache)
     }
 
-    /// Enregistre l'état en arrière-plan (écriture atomique).
-    func save(items: [MediaItem], completion: (() -> Void)? = nil) {
-        let newSnapshot = makeSnapshot(items: items)
+    /// Enregistre l'état en arrière-plan (écriture atomique). `sizes` remplace le
+    /// cache des tailles ; s'il est nil, le cache précédent est conservé.
+    func save(items: [MediaItem], sizes: [String: String]? = nil, completion: (() -> Void)? = nil) {
+        lock.lock()
+        let previousSizes = snapshot?.sizeCache
+        lock.unlock()
+        let newSnapshot = makeSnapshot(items: items, sizes: sizes ?? previousSizes)
+        lock.lock()
         snapshot = newSnapshot
         loaded = true
+        lock.unlock()
         ioQueue.async {
             Self.write(newSnapshot)
             if let completion = completion {
@@ -126,9 +150,14 @@ final class LibraryStateStore {
 
     /// Enregistre l'état et attend la fin de l'écriture (à appeler hors thread principal).
     func saveNow(items: [MediaItem]) {
-        let newSnapshot = makeSnapshot(items: items)
+        lock.lock()
+        let previousSizes = snapshot?.sizeCache
+        lock.unlock()
+        let newSnapshot = makeSnapshot(items: items, sizes: previousSizes)
+        lock.lock()
         snapshot = newSnapshot
         loaded = true
+        lock.unlock()
         ioQueue.sync {
             Self.write(newSnapshot)
         }
@@ -149,8 +178,10 @@ final class LibraryStateStore {
 
     /// Supprime l'état enregistré (réinitialisation).
     func clear() {
+        lock.lock()
         snapshot = nil
         loaded = true
+        lock.unlock()
         if let url = Self.fileURL {
             try? FileManager.default.removeItem(at: url)
         }

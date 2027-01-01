@@ -301,6 +301,10 @@ extension LocalizationTables {
         "%d mois": "%d개월",
         "Vérification de la photothèque…": "사진 보관함 확인 중…",
         "Comparaison avec le dernier état…": "마지막 상태와 비교 중…",
-        "Enregistrement de l'état…": "상태 저장 중…"
+        "Enregistrement de l'état…": "상태 저장 중…",
+        "C'est parti…": "시작합니다…",
+        "On s'occupe de tout…": "저희가 처리할게요…",
+        "Presque là…": "거의 다 됐어요…",
+        "Dernière ligne droite…": "마지막 단계…"
     ]
 }

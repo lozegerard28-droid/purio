@@ -301,6 +301,10 @@ extension LocalizationTables {
         "%d mois": "%d 个月",
         "Vérification de la photothèque…": "正在检查照片图库…",
         "Comparaison avec le dernier état…": "正在与上次状态比较…",
-        "Enregistrement de l'état…": "正在保存状态…"
+        "Enregistrement de l'état…": "正在保存状态…",
+        "C'est parti…": "开始啦…",
+        "On s'occupe de tout…": "交给我们吧…",
+        "Presque là…": "马上就好…",
+        "Dernière ligne droite…": "最后冲刺…"
     ]
 }

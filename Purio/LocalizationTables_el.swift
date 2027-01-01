@@ -301,6 +301,10 @@ extension LocalizationTables {
         "%d mois": "%d μήνες",
         "Vérification de la photothèque…": "Έλεγχος βιβλιοθήκης φωτογραφιών…",
         "Comparaison avec le dernier état…": "Σύγκριση με την τελευταία κατάσταση…",
-        "Enregistrement de l'état…": "Αποθήκευση κατάστασης…"
+        "Enregistrement de l'état…": "Αποθήκευση κατάστασης…",
+        "C'est parti…": "Ξεκινάμε…",
+        "On s'occupe de tout…": "Τα αναλαμβάνουμε εμείς…",
+        "Presque là…": "Σχεδόν έτοιμο…",
+        "Dernière ligne droite…": "Τελική ευθεία…"
     ]
 }

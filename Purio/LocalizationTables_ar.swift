@@ -301,6 +301,10 @@ extension LocalizationTables {
         "%d mois": "%d أشهر",
         "Vérification de la photothèque…": "جارٍ التحقق من مكتبة الصور…",
         "Comparaison avec le dernier état…": "جارٍ المقارنة مع الحالة الأخيرة…",
-        "Enregistrement de l'état…": "جارٍ حفظ الحالة…"
+        "Enregistrement de l'état…": "جارٍ حفظ الحالة…",
+        "C'est parti…": "لنبدأ…",
+        "On s'occupe de tout…": "نتولى الأمر كله…",
+        "Presque là…": "أوشكنا على الانتهاء…",
+        "Dernière ligne droite…": "الخطوة الأخيرة…"
     ]
 }

@@ -136,8 +136,12 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     private func refreshLibraryIfNeeded() {
         guard window?.rootViewController is TabBarController else { return }
-        guard !PhotoLibraryService.shared.isLoading else { return }
-        PhotoLibraryService.shared.refresh()
+        let service = PhotoLibraryService.shared
+        guard !service.isLoading else { return }
+        // Au lancement, la vérification vient d'être faite : on évite un second
+        // balayage complet de la photothèque juste après l'écran du logo.
+        guard !service.wasLoadedRecently(within: 3.0) else { return }
+        service.refresh()
     }
 }
 

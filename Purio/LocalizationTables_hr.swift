@@ -301,6 +301,10 @@ extension LocalizationTables {
         "%d mois": "%d mjeseci",
         "Vérification de la photothèque…": "Provjera fototeke…",
         "Comparaison avec le dernier état…": "Usporedba s posljednjim stanjem…",
-        "Enregistrement de l'état…": "Spremanje stanja…"
+        "Enregistrement de l'état…": "Spremanje stanja…",
+        "C'est parti…": "Krećemo…",
+        "On s'occupe de tout…": "Mi ćemo se pobrinuti…",
+        "Presque là…": "Još malo…",
+        "Dernière ligne droite…": "Završnica…"
     ]
 }

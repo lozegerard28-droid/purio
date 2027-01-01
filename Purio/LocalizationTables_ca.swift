@@ -301,6 +301,10 @@ extension LocalizationTables {
         "%d mois": "%d mesos",
         "Vérification de la photothèque…": "Comprovant la fototeca…",
         "Comparaison avec le dernier état…": "Comparant amb l'últim estat…",
-        "Enregistrement de l'état…": "Desant l'estat…"
+        "Enregistrement de l'état…": "Desant l'estat…",
+        "C'est parti…": "Som-hi…",
+        "On s'occupe de tout…": "Ens n'ocupem nosaltres…",
+        "Presque là…": "Ja gairebé hi som…",
+        "Dernière ligne droite…": "Recta final…"
     ]
 }

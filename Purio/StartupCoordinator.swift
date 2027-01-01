@@ -3,11 +3,12 @@
 //  Purio
 //
 //  Initialisation de démarrage pendant l'écran du logo : elle ne fait AUCUNE
-//  analyse d'image. Elle vérifie simplement la photothèque (métadonnées),
-//  la compare à l'état enregistré au lancement précédent (photos ajoutées,
-//  supprimées, modifiées), nettoie le cache des photos disparues et enregistre
-//  le nouvel état. Les doublons, photos floues et photos similaires sont
-//  analysés ensuite pendant que l'app tourne, en arrière-plan (AnalysisCenter).
+//  analyse d'image. Elle vérifie simplement la photothèque (métadonnées,
+//  tailles réutilisées via le cache), la compare à l'état enregistré au
+//  lancement précédent (photos ajoutées, supprimées, modifiées) et enregistre
+//  le nouvel état en arrière-plan. Le cache d'analyse est nettoyé par
+//  AnalysisCenter, qui analyse ensuite doublons, photos floues et similaires
+//  pendant que l'app tourne, en arrière-plan.
 //
 
 import UIKit
@@ -64,37 +65,30 @@ final class StartupCoordinator {
         }
     }
 
-    /// Compare la photothèque à l'état enregistré, nettoie le cache des photos
-    /// disparues et enregistre le nouvel état (aucune analyse d'image).
+    /// Compare la photothèque à l'état enregistré et enregistre le nouvel état
+    /// (aucune analyse d'image). L'écriture disque se fait en arrière-plan pour
+    /// que l'app s'ouvre sans l'attendre.
     private func beginCompare() {
         dispatchPrecondition(condition: .onQueue(.main))
         guard !isFinished else { return }
         report(0.58, L("Comparaison avec le dernier état…"))
         let items = PhotoLibraryService.shared.items
+        let sizes = PhotoLibraryService.shared.assetSizeCache
 
         queue.async { [weak self] in
             guard let self = self else { return }
             let store = LibraryStateStore.shared
             let diff = store.diff(items: items)
 
-            // Les mesures des photos disparues ne servent plus : on les retire du cache.
-            // Les photos modifiées ont une empreinte différente : elles seront recalculées.
-            let existingIDs = Set(items.map { $0.id })
-            AnalysisCacheStore.shared.prune(existingIDs: existingIDs, removedIDs: diff.removedIDs)
-
+            // Le cache d'analyse est nettoyé par AnalysisCenter au démarrage de
+            // son analyse en arrière-plan : aucune lecture lourde pendant le splash.
             DispatchQueue.main.async { [weak self] in
                 guard let self = self else { return }
                 self.lastDiff = diff
-                self.report(0.84, L("Enregistrement de l'état…"))
-                self.queue.async { [weak self] in
-                    guard let self = self else { return }
-                    store.saveNow(items: items)
-                    DispatchQueue.main.async { [weak self] in
-                        guard let self = self else { return }
-                        self.report(1, L("Prêt"))
-                        self.finish()
-                    }
-                }
+                self.report(0.90, L("Enregistrement de l'état…"))
+                store.save(items: items, sizes: sizes)
+                self.report(1, L("Prêt"))
+                self.finish()
             }
         }
     }

@@ -301,6 +301,10 @@ extension LocalizationTables {
         "%d mois": "%d miesięcy",
         "Vérification de la photothèque…": "Sprawdzanie biblioteki zdjęć…",
         "Comparaison avec le dernier état…": "Porównywanie z ostatnim stanem…",
-        "Enregistrement de l'état…": "Zapisywanie stanu…"
+        "Enregistrement de l'état…": "Zapisywanie stanu…",
+        "C'est parti…": "Zaczynamy…",
+        "On s'occupe de tout…": "Zajmiemy się wszystkim…",
+        "Presque là…": "Już prawie…",
+        "Dernière ligne droite…": "Ostatnia prosta…"
     ]
 }

@@ -301,6 +301,10 @@ extension LocalizationTables {
         "%d mois": "%d мес.",
         "Vérification de la photothèque…": "Проверка медиатеки…",
         "Comparaison avec le dernier état…": "Сравнение с последним состоянием…",
-        "Enregistrement de l'état…": "Сохранение состояния…"
+        "Enregistrement de l'état…": "Сохранение состояния…",
+        "C'est parti…": "Поехали…",
+        "On s'occupe de tout…": "Мы всё сделаем…",
+        "Presque là…": "Почти готово…",
+        "Dernière ligne droite…": "Финишная прямая…"
     ]
 }

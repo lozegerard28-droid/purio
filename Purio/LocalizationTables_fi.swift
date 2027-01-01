@@ -301,6 +301,10 @@ extension LocalizationTables {
         "%d mois": "%d kuukautta",
         "Vérification de la photothèque…": "Tarkistetaan kuvakirjastoa…",
         "Comparaison avec le dernier état…": "Verrataan viimeiseen tilaan…",
-        "Enregistrement de l'état…": "Tallennetaan tilaa…"
+        "Enregistrement de l'état…": "Tallennetaan tilaa…",
+        "C'est parti…": "Nyt mennään…",
+        "On s'occupe de tout…": "Me hoidamme kaiken…",
+        "Presque là…": "Kohta valmista…",
+        "Dernière ligne droite…": "Loppusuora…"
     ]
 }

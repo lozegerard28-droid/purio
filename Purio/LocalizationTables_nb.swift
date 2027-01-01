@@ -301,6 +301,10 @@ extension LocalizationTables {
         "%d mois": "%d måneder",
         "Vérification de la photothèque…": "Kontrollerer fotobiblioteket…",
         "Comparaison avec le dernier état…": "Sammenligner med forrige tilstand…",
-        "Enregistrement de l'état…": "Lagrer tilstand…"
+        "Enregistrement de l'état…": "Lagrer tilstand…",
+        "C'est parti…": "Da setter vi i gang…",
+        "On s'occupe de tout…": "Vi ordner alt…",
+        "Presque là…": "Nesten ferdig…",
+        "Dernière ligne droite…": "Innspurten…"
     ]
 }

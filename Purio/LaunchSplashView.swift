@@ -3,9 +3,11 @@
 //  Purio
 //
 //  Écran de démarrage (logo) : fond fluide tricolore avec voile clair/sombre,
-//  logo qui zoome, barre de progression fluide (avec de légers paliers au quart,
-//  à la moitié et aux trois quarts, puis une fin douce) et petit spinner animé.
-//  La barre avance toujours, même si la vérification de démarrage est instantanée.
+//  logo qui zoome, barre de progression fluide avec ralentissements doux et
+//  aléatoires autour du quart, de la moitié et des trois quarts (jamais figée,
+//  durée courte), petit spinner et message d'encouragement traduit dans la
+//  langue choisie. La barre avance toujours, même si la vérification de
+//  démarrage est instantanée.
 //  Respecte « Réduire les animations » (simple fondu court, barre conservée).
 //
 
@@ -94,6 +96,7 @@ final class LaunchSplashView: UIView {
     private let titleLabel = UILabel()
     private let taglineLabel = UILabel()
     private let stageLabel = UILabel()
+    private let encourageLabel = UILabel()
     private let spinner = UIActivityIndicatorView(style: .medium)
     private let progressBar = SplashProgressBar(width: 200)
 
@@ -113,9 +116,30 @@ final class LaunchSplashView: UIView {
 
     private var onComplete: (() -> Void)?
 
-    // Repères temporels de la chorégraphie de la barre.
-    private static let crawlEnd: CFTimeInterval = 3.22
-    private static let settleDuration: CFTimeInterval = 0.40
+    // Réglages de la fin de la chorégraphie (montée courte et aléatoire).
+    private static let settleDuration: CFTimeInterval = 0.18
+    private static let revealDelay: CFTimeInterval = 0.03
+    private static let revealDuration: CFTimeInterval = 0.30
+
+    // Ralentissements aléatoires autour du quart, de la moitié et des trois quarts.
+    private struct SlowZone {
+        let center: Double
+        let halfWidth: Double
+        let depth: Double
+    }
+    private var slowZones: [SlowZone] = []
+    private var crawlDuration: CFTimeInterval = 1.45
+    /// Table du temps cumulé normalisé (0 à 1) pour chaque pas de progression.
+    private var crawlTable: [Double] = []
+    private var encouragementStep = -1
+
+    /// Messages d'encouragement affichés sous la barre, du départ à l'arrivée.
+    private static let encouragementKeys = [
+        "C'est parti…",
+        "On s'occupe de tout…",
+        "Presque là…",
+        "Dernière ligne droite…"
+    ]
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -239,10 +263,17 @@ final class LaunchSplashView: UIView {
 
         stageLabel.translatesAutoresizingMaskIntoConstraints = false
         stageLabel.text = L("Préparation…")
-        stageLabel.font = ThemeManager.roundedFont(size: 13, weight: .semibold)
-        stageLabel.textColor = foreground.withAlphaComponent(0.82)
+        stageLabel.font = ThemeManager.roundedFont(size: 12.5, weight: .medium)
+        stageLabel.textColor = foreground.withAlphaComponent(0.76)
         stageLabel.textAlignment = .center
         stageLabel.numberOfLines = 0
+
+        encourageLabel.translatesAutoresizingMaskIntoConstraints = false
+        encourageLabel.text = Self.encouragement(at: 0)
+        encourageLabel.font = ThemeManager.roundedFont(size: 14.5, weight: .semibold)
+        encourageLabel.textColor = foreground.withAlphaComponent(0.95)
+        encourageLabel.textAlignment = .center
+        encourageLabel.numberOfLines = 0
 
         contentStack.translatesAutoresizingMaskIntoConstraints = false
         contentStack.axis = .vertical
@@ -257,7 +288,9 @@ final class LaunchSplashView: UIView {
         contentStack.addArrangedSubview(spinner)
         contentStack.setCustomSpacing(6, after: spinner)
         contentStack.addArrangedSubview(progressBar)
-        contentStack.setCustomSpacing(10, after: progressBar)
+        contentStack.setCustomSpacing(9, after: progressBar)
+        contentStack.addArrangedSubview(encourageLabel)
+        contentStack.setCustomSpacing(3, after: encourageLabel)
         contentStack.addArrangedSubview(stageLabel)
         addSubview(contentStack)
 
@@ -271,8 +304,11 @@ final class LaunchSplashView: UIView {
             taglineLabel.widthAnchor.constraint(lessThanOrEqualToConstant: 300)
         ])
 
+        // Plan de montée propre à ce lancement (ralentissements aléatoires).
+        makeCrawlPlan()
+
         // Départ du chrono dès la création : la chorégraphie de la barre garde
-        // toujours sa durée minimale, même si la vérification est instantanée.
+        // sa durée minimale, courte, même si la vérification est instantanée.
         startTime = CACurrentMediaTime()
 
         // État de départ de l'animation : logo réduit et invisible, textes en attente.
@@ -361,33 +397,103 @@ final class LaunchSplashView: UIView {
         timer = nil
     }
 
-    /// Courbe de la barre : montée vive jusqu'au quart, petit palier où elle
-    /// avance très lentement, reprise jusqu'à la moitié, palier, reprise jusqu'aux
-    /// trois quarts, palier, puis approche douce de la fin.
-    private static func crawlCurve(_ t: CFTimeInterval) -> Double {
-        let segments: [(start: CFTimeInterval, end: CFTimeInterval, from: Double, to: Double, ease: Bool)] = [
-            (0.00, 0.42, 0.000, 0.250, true),   // montée jusqu'au quart
-            (0.42, 0.92, 0.250, 0.256, false),  // palier au quart (avance très lente)
-            (0.92, 1.28, 0.256, 0.500, true),   // montée jusqu'à la moitié
-            (1.28, 1.78, 0.500, 0.506, false),  // palier à la moitié
-            (1.78, 2.14, 0.506, 0.750, true),   // montée jusqu'aux trois quarts
-            (2.14, 2.64, 0.750, 0.756, false),  // palier aux trois quarts
-            (2.64, 3.22, 0.756, 0.985, true)    // approche douce de la fin
-        ]
-        if t <= 0 { return 0 }
-        for segment in segments {
-            if t >= segment.start && t <= segment.end {
-                let p = (t - segment.start) / (segment.end - segment.start)
-                let eased = segment.ease ? easeInOut(p) : p
-                return segment.from + (segment.to - segment.from) * eased
-            }
+    /// Prépare la montée propre à ce lancement : trois ralentissements doux,
+    /// centrés au hasard autour de 25 %, 50 % et 75 %, plus larges que de
+    /// simples paliers et jamais figés (la barre garde toujours au moins ~40 %
+    /// de sa vitesse). La durée totale est courte (environ 1,3 à 1,5 s, encore
+    /// moins si « Réduire les animations » est actif).
+    private func makeCrawlPlan() {
+        let anchors: [Double] = [0.25, 0.50, 0.75]
+        slowZones = anchors.map { anchor in
+            let center = min(max(anchor + Double.random(in: -0.05...0.05), 0.10), 0.90)
+            let halfWidth = Double.random(in: 0.080...0.105)
+            let depth = Double.random(in: 0.48...0.58)
+            return SlowZone(center: center, halfWidth: halfWidth, depth: depth)
         }
-        return 0.985
+        crawlDuration = ThemeManager.shared.animationsEnabled
+            ? Double.random(in: 1.28...1.52)
+            : Double.random(in: 0.55...0.75)
+
+        // Intègre 1 / vitesse le long de la barre : le temps cumulé obtenu
+        // sert de table de correspondance temps → progression.
+        let steps = 500
+        var cumulative = [Double](repeating: 0, count: steps + 1)
+        let dp = 1.0 / Double(steps)
+        var integral = 0.0
+        for step in 1...steps {
+            let p = (Double(step) - 0.5) * dp
+            integral += dp / Self.speedFactor(at: p, zones: slowZones)
+            cumulative[step] = integral
+        }
+        let total = max(integral, 0.0001)
+        crawlTable = cumulative.map { $0 / total }
     }
 
-    private static func easeInOut(_ p: Double) -> Double {
-        let x = min(max(p, 0), 1)
-        return x < 0.5 ? 2 * x * x : 1 - pow(-2 * x + 2, 2) / 2
+    /// Vitesse relative de la barre à une progression donnée : 1 hors des
+    /// zones ralenties, jusqu'à (1 - profondeur) au centre (bosse en cosinus).
+    private static func speedFactor(at progress: Double, zones: [SlowZone]) -> Double {
+        var reduction = 0.0
+        for zone in zones {
+            let distance = abs(progress - zone.center) / zone.halfWidth
+            if distance < 1 {
+                let bump = 0.5 * (1 + cos(Double.pi * distance))
+                reduction = max(reduction, zone.depth * bump)
+            }
+        }
+        return max(1 - reduction, 0.25)
+    }
+
+    /// Progression (plafonnée à 0,985) pour un temps écoulé depuis le départ.
+    private func crawlProgress(at elapsed: CFTimeInterval) -> Double {
+        guard crawlTable.count > 1 else {
+            return min(max(elapsed / crawlDuration, 0), 1) * 0.985
+        }
+        let target = min(max(elapsed / crawlDuration, 0), 1)
+        var low = 0
+        var high = crawlTable.count - 1
+        while high - low > 1 {
+            let mid = (low + high) / 2
+            if crawlTable[mid] <= target {
+                low = mid
+            } else {
+                high = mid
+            }
+        }
+        let t0 = crawlTable[low]
+        let t1 = crawlTable[high]
+        let span = max(t1 - t0, 0.0000001)
+        let fraction = min(max((target - t0) / span, 0), 1)
+        let progress = (Double(low) + fraction) / Double(crawlTable.count - 1)
+        return min(progress * 0.985, 0.985)
+    }
+
+    private static func encouragementIndex(for progress: Double) -> Int {
+        if progress < 0.30 { return 0 }
+        if progress < 0.62 { return 1 }
+        if progress < 0.88 { return 2 }
+        return 3
+    }
+
+    private static func encouragement(at index: Int) -> String {
+        let clamped = min(max(index, 0), encouragementKeys.count - 1)
+        return L(encouragementKeys[clamped])
+    }
+
+    /// Change le message sous la barre en douceur quand l'avancement passe un palier.
+    private func updateEncouragement(_ value: Double) {
+        let step = Self.encouragementIndex(for: value)
+        guard step != encouragementStep else { return }
+        let isFirst = encouragementStep < 0
+        encouragementStep = step
+        let text = Self.encouragement(at: step)
+        if isFirst || !ThemeManager.shared.animationsEnabled {
+            encourageLabel.text = text
+        } else {
+            UIView.transition(with: encourageLabel, duration: 0.18,
+                              options: [.transitionCrossDissolve, .allowUserInteraction]) {
+                self.encourageLabel.text = text
+            }
+        }
     }
 
     private static func easeOut(_ p: Double) -> Double {
@@ -401,16 +507,16 @@ final class LaunchSplashView: UIView {
         let t = now - startTime
         var value = displayProgress
 
-        if t <= Self.crawlEnd {
-            value = max(displayProgress, min(Self.crawlCurve(t), 0.985))
+        if t <= crawlDuration {
+            value = max(displayProgress, crawlProgress(at: t))
         } else if !initFinished {
             // Le travail réel prend plus de temps : la barre continue d'avancer
             // très lentement (elle ne se fige jamais).
-            let slow = 0.985 + min(0.006, (t - Self.crawlEnd) * 0.0006)
+            let slow = 0.985 + min(0.006, (t - crawlDuration) * 0.0006)
             value = max(displayProgress, slow)
         } else {
             // Fin douce : la barre rejoint 1 en quelques dixièmes de seconde.
-            let settleStart = max(initFinishedTime, Self.crawlEnd)
+            let settleStart = max(initFinishedTime, crawlDuration)
             let p = min(max((now - settleStart) / Self.settleDuration, 0), 1)
             value = max(displayProgress, 0.985 + 0.015 * Self.easeOut(p))
             if p >= 1 { value = 1 }
@@ -420,6 +526,7 @@ final class LaunchSplashView: UIView {
         if value > displayProgress + 0.0001 || value >= 1 {
             displayProgress = value
             progressBar.setProgress(displayProgress, animated: false)
+            updateEncouragement(displayProgress)
         }
         if displayProgress >= 0.999 {
             displayFinished = true
@@ -442,16 +549,16 @@ final class LaunchSplashView: UIView {
             return
         }
 
-        // 1. Le logo jaillit au centre (ressort naturel).
-        UIView.animate(withDuration: 0.62, delay: 0.04,
+        // 1. Le logo jaillit au centre (ressort naturel, vif).
+        UIView.animate(withDuration: 0.52, delay: 0.03,
                        usingSpringWithDamping: 0.72, initialSpringVelocity: 0.55,
                        options: [.curveEaseOut, .allowUserInteraction]) {
             self.logoContainer.transform = .identity
             self.logoContainer.alpha = 1
         }
 
-        // 2. Le titre, la signature, le spinner, la barre et l'étape apparaissent en douceur.
-        UIView.animate(withDuration: 0.38, delay: 0.24,
+        // 2. Le titre, la signature, le spinner, la barre et le message apparaissent en douceur.
+        UIView.animate(withDuration: 0.30, delay: 0.16,
                        options: [.curveEaseOut, .allowUserInteraction]) {
             self.contentStack.arrangedSubviews.dropFirst().forEach {
                 $0.alpha = 1
@@ -462,7 +569,7 @@ final class LaunchSplashView: UIView {
 
     private func revealIfReady() {
         guard displayFinished, initFinished, !didReveal else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.revealDelay) { [weak self] in
             self?.revealNow()
         }
     }
@@ -479,9 +586,9 @@ final class LaunchSplashView: UIView {
         }
 
         // Le logo zoome et l'écran se dissout pour révéler l'app.
-        UIView.animate(withDuration: 0.46, delay: 0,
+        UIView.animate(withDuration: Self.revealDuration, delay: 0,
                        options: [.curveEaseIn, .allowUserInteraction]) {
-            self.logoContainer.transform = CGAffineTransform(scaleX: 2.1, y: 2.1)
+            self.logoContainer.transform = CGAffineTransform(scaleX: 2.0, y: 2.0)
             for view in self.contentStack.arrangedSubviews.dropFirst() {
                 view.alpha = 0
             }

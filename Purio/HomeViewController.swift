@@ -77,6 +77,9 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
         }
     }
     private var analysisWait: AnalysisWait?
+    /// Dernier état connu des résultats d'analyse (évite de recalculer les
+    /// sous-titres à chaque simple progression de l'analyse en arrière-plan).
+    private var lastAnalysisState = ""
 
     // MARK: - Cycle de vie
 
@@ -278,6 +281,10 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
     }
 
     @objc private func handleAnalysisUpdate() {
+        let center = AnalysisCenter.shared
+        let state = "\(center.duplicateGroups != nil)-\(center.blurryItems != nil)-\(center.similarGroups != nil)-\(center.isInitialized)"
+        guard state != lastAnalysisState else { return }
+        lastAnalysisState = state
         updateToolSubtitles()
     }
 
@@ -354,8 +361,8 @@ final class HomeViewController: UIViewController, ThemeRefreshable {
         let lives = visible.filter { $0.isLivePhoto }
         toolCards[.live]?.setSubtitle(lives.isEmpty ? L("Aucune Live Photo") : summary(lives))
 
-        // Vidéos
-        let videos = visible.filter { $0.isVideo }.sorted { $0.fileSize > $1.fileSize }
+        // Vidéos (le tri par poids n'est utile qu'à l'ouverture de l'outil)
+        let videos = visible.filter { $0.isVideo }
         toolCards[.videos]?.setSubtitle(videos.isEmpty ? L("Aucune vidéo") : summary(videos))
 
         // Doublons (analyse en arrière-plan)

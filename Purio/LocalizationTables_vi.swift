@@ -301,6 +301,10 @@ extension LocalizationTables {
         "%d mois": "%d tháng",
         "Vérification de la photothèque…": "Đang kiểm tra thư viện ảnh…",
         "Comparaison avec le dernier état…": "Đang so sánh với trạng thái trước…",
-        "Enregistrement de l'état…": "Đang lưu trạng thái…"
+        "Enregistrement de l'état…": "Đang lưu trạng thái…",
+        "C'est parti…": "Bắt đầu nào…",
+        "On s'occupe de tout…": "Cứ để chúng tôi lo…",
+        "Presque là…": "Sắp xong rồi…",
+        "Dernière ligne droite…": "Chặng cuối cùng…"
     ]
 }

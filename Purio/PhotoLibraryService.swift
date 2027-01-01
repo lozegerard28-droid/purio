@@ -23,8 +23,18 @@ final class PhotoLibraryService {
     private(set) var items: [MediaItem] = []
     private(set) var isLoaded = false
     private(set) var isLoading = false
+    /// Date du dernier chargement complet (pour éviter un second balayage au lancement).
+    private(set) var lastLoadedAt: Date?
+    /// Cache des tailles par identifiant (identifiant → « modification|taille »).
+    private(set) var assetSizeCache: [String: String] = [:]
     /// Progression réelle du chargement de la photothèque (0 à 1), sur le thread principal.
     var loadingProgressHandler: ((Double) -> Void)?
+
+    /// La photothèque vient-elle d'être chargée (moins de `seconds` secondes) ?
+    func wasLoadedRecently(within seconds: TimeInterval) -> Bool {
+        guard isLoaded, let last = lastLoadedAt else { return false }
+        return Date().timeIntervalSince(last) < seconds
+    }
 
     private var assetsByID: [String: PHAsset] = [:]
     private var itemsByID: [String: MediaItem] = [:]
@@ -63,7 +73,9 @@ final class PhotoLibraryService {
             items = []
             assetsByID = [:]
             itemsByID = [:]
+            assetSizeCache = [:]
             isLoaded = true
+            lastLoadedAt = Date()
             DispatchQueue.main.async { [weak self] in
                 NotificationCenter.default.post(name: .libraryDidChange, object: nil)
                 self?.finishRefresh()
@@ -91,6 +103,12 @@ final class PhotoLibraryService {
             newItems.reserveCapacity(assets.count)
             var assetMap: [String: PHAsset] = [:]
             assetMap.reserveCapacity(assets.count)
+            var newItemsByID: [String: MediaItem] = [:]
+            newItemsByID.reserveCapacity(assets.count)
+            let cachedSizes = LibraryStateStore.shared.cachedSizeEntries
+            var newSizeCache: [String: String] = [:]
+            newSizeCache.reserveCapacity(assets.count)
+            let selector = PhotoLibraryService.fileSizeSelector
             let totalAssets = max(assets.count, 1)
             DispatchQueue.main.async { self.loadingProgressHandler?(0) }
 
@@ -104,37 +122,60 @@ final class PhotoLibraryService {
                 let subtypes = asset.mediaSubtypes
                 let isVideo = asset.mediaType == .video
 
+                // Date de modification : si elle n'a pas changé depuis le dernier
+                // lancement, la taille enregistrée est réutilisée sans relire les
+                // ressources Photos (gain important sur les grandes photothèques).
+                let modifiedStamp = Int((asset.modificationDate?.timeIntervalSince1970 ?? 0).rounded())
                 var size: Int64 = 0
-                for resource in PHAssetResource.assetResources(for: asset) {
-                    if let value = PhotoLibraryService.fileSize(of: resource) {
-                        size += value
+                var reused = false
+                if modifiedStamp != 0, let cached = cachedSizes[id],
+                   let separator = cached.firstIndex(of: "|"),
+                   let cachedStamp = Int(cached[..<separator]),
+                   cachedStamp == modifiedStamp,
+                   let cachedSize = Int64(cached[cached.index(after: separator)...]),
+                   cachedSize > 0 {
+                    size = cachedSize
+                    reused = true
+                }
+                if !reused {
+                    for resource in PHAssetResource.assetResources(for: asset) {
+                        if let value = PhotoLibraryService.fileSize(of: resource, selector: selector) {
+                            size += value
+                        }
+                    }
+                    if size <= 0 {
+                        if isVideo {
+                            size = Int64(max(asset.duration, 1.0) * 900_000)
+                        } else {
+                            size = Int64(Double(asset.pixelWidth * asset.pixelHeight) * 0.4)
+                        }
                     }
                 }
-                if size <= 0 {
-                    if isVideo {
-                        size = Int64(max(asset.duration, 1.0) * 900_000)
-                    } else {
-                        size = Int64(Double(asset.pixelWidth * asset.pixelHeight) * 0.4)
-                    }
+                if modifiedStamp != 0 {
+                    newSizeCache[id] = "\(modifiedStamp)|\(size)"
                 }
 
-                newItems.append(MediaItem(id: id,
-                                          isVideo: isVideo,
-                                          isLivePhoto: subtypes.contains(.photoLive),
-                                          isScreenshot: subtypes.contains(.photoScreenshot),
-                                          creationDate: asset.creationDate,
-                                          duration: asset.duration,
-                                          pixelWidth: asset.pixelWidth,
-                                          pixelHeight: asset.pixelHeight,
-                                          fileSize: size))
+                let item = MediaItem(id: id,
+                                     isVideo: isVideo,
+                                     isLivePhoto: subtypes.contains(.photoLive),
+                                     isScreenshot: subtypes.contains(.photoScreenshot),
+                                     creationDate: asset.creationDate,
+                                     duration: asset.duration,
+                                     pixelWidth: asset.pixelWidth,
+                                     pixelHeight: asset.pixelHeight,
+                                     fileSize: size)
+                newItems.append(item)
+                newItemsByID[id] = item
             }
 
             DispatchQueue.main.async {
                 self.items = newItems
                 self.assetsByID = assetMap
-                self.itemsByID = Dictionary(newItems.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+                self.itemsByID = newItemsByID
+                self.assetSizeCache = newSizeCache
                 self.isLoaded = true
                 self.isLoading = false
+                self.lastLoadedAt = Date()
                 self.pruneStoreIfNeeded()
                 NotificationCenter.default.post(name: .libraryDidChange, object: nil)
                 self.finishRefresh()
@@ -156,8 +197,9 @@ final class PhotoLibraryService {
         LibraryStore.shared.prune(existingIDs: existing)
     }
 
-    private static func fileSize(of resource: PHAssetResource) -> Int64? {
-        let selector = NSSelectorFromString("fileSize")
+    private static let fileSizeSelector = NSSelectorFromString("fileSize")
+
+    private static func fileSize(of resource: PHAssetResource, selector: Selector) -> Int64? {
         guard resource.responds(to: selector) else { return nil }
         if let number = resource.value(forKey: "fileSize") as? NSNumber {
             return number.int64Value

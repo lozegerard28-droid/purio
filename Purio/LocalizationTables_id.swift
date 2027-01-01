@@ -301,6 +301,10 @@ extension LocalizationTables {
         "%d mois": "%d bulan",
         "Vérification de la photothèque…": "Memeriksa pustaka foto…",
         "Comparaison avec le dernier état…": "Membandingkan dengan status terakhir…",
-        "Enregistrement de l'état…": "Menyimpan status…"
+        "Enregistrement de l'état…": "Menyimpan status…",
+        "C'est parti…": "Ayo mulai…",
+        "On s'occupe de tout…": "Biar kami yang urus…",
+        "Presque là…": "Hampir selesai…",
+        "Dernière ligne droite…": "Tahap akhir…"
     ]
 }

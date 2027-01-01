@@ -301,6 +301,10 @@ extension LocalizationTables {
         "%d mois": "%d か月",
         "Vérification de la photothèque…": "写真ライブラリを確認中…",
         "Comparaison avec le dernier état…": "前回の状態と比較中…",
-        "Enregistrement de l'état…": "状態を保存中…"
+        "Enregistrement de l'état…": "状態を保存中…",
+        "C'est parti…": "さあ、始めます…",
+        "On s'occupe de tout…": "おまかせください…",
+        "Presque là…": "もうすぐです…",
+        "Dernière ligne droite…": "ラストスパート…"
     ]
 }

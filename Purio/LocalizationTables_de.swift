@@ -301,6 +301,10 @@ extension LocalizationTables {
         "%d mois": "%d Monate",
         "Vérification de la photothèque…": "Fotomediathek wird geprüft…",
         "Comparaison avec le dernier état…": "Vergleich mit dem letzten Stand…",
-        "Enregistrement de l'état…": "Status wird gespeichert…"
+        "Enregistrement de l'état…": "Status wird gespeichert…",
+        "C'est parti…": "Los geht's…",
+        "On s'occupe de tout…": "Wir kümmern uns darum…",
+        "Presque là…": "Fast geschafft…",
+        "Dernière ligne droite…": "Endspurt…"
     ]
 }

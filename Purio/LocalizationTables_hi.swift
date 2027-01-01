@@ -301,6 +301,10 @@ extension LocalizationTables {
         "%d mois": "%d महीने",
         "Vérification de la photothèque…": "फ़ोटो लाइब्रेरी जाँची जा रही है…",
         "Comparaison avec le dernier état…": "पिछली स्थिति से तुलना…",
-        "Enregistrement de l'état…": "स्थिति सहेजी जा रही है…"
+        "Enregistrement de l'état…": "स्थिति सहेजी जा रही है…",
+        "C'est parti…": "चलिए शुरू करते हैं…",
+        "On s'occupe de tout…": "हम सब संभाल लेंगे…",
+        "Presque là…": "बस थोड़ी देर और…",
+        "Dernière ligne droite…": "आख़िरी पड़ाव…"
     ]
 }

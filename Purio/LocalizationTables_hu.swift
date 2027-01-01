@@ -301,6 +301,10 @@ extension LocalizationTables {
         "%d mois": "%d hónap",
         "Vérification de la photothèque…": "Fotótár ellenőrzése…",
         "Comparaison avec le dernier état…": "Összehasonlítás az utolsó állapottal…",
-        "Enregistrement de l'état…": "Állapot mentése…"
+        "Enregistrement de l'état…": "Állapot mentése…",
+        "C'est parti…": "Kezdjük…",
+        "On s'occupe de tout…": "Mi mindent elintézünk…",
+        "Presque là…": "Mindjárt kész…",
+        "Dernière ligne droite…": "Utolsó szakasz…"
     ]
 }

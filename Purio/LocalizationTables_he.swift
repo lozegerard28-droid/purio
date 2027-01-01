@@ -301,6 +301,10 @@ extension LocalizationTables {
         "%d mois": "%d חודשים",
         "Vérification de la photothèque…": "בודק את ספריית התמונות…",
         "Comparaison avec le dernier état…": "משווה למצב האחרון…",
-        "Enregistrement de l'état…": "שומר את המצב…"
+        "Enregistrement de l'état…": "שומר את המצב…",
+        "C'est parti…": "יוצאים לדרך…",
+        "On s'occupe de tout…": "אנחנו מסדרים הכול…",
+        "Presque là…": "כמעט שם…",
+        "Dernière ligne droite…": "הישורת האחרונה…"
     ]
 }

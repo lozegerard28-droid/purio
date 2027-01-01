@@ -301,6 +301,10 @@ extension LocalizationTables {
         "%d mois": "%d luni",
         "Vérification de la photothèque…": "Se verifică fototeca…",
         "Comparaison avec le dernier état…": "Se compară cu ultima stare…",
-        "Enregistrement de l'état…": "Se salvează starea…"
+        "Enregistrement de l'état…": "Se salvează starea…",
+        "C'est parti…": "Să începem…",
+        "On s'occupe de tout…": "Ne ocupăm noi de tot…",
+        "Presque là…": "Aproape gata…",
+        "Dernière ligne droite…": "Sprintul final…"
     ]
 }

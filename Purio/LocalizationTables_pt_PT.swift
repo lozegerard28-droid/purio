@@ -301,6 +301,10 @@ extension LocalizationTables {
         "%d mois": "%d meses",
         "Vérification de la photothèque…": "A verificar a fototeca…",
         "Comparaison avec le dernier état…": "A comparar com o último estado…",
-        "Enregistrement de l'état…": "A guardar o estado…"
+        "Enregistrement de l'état…": "A guardar o estado…",
+        "C'est parti…": "Vamos a isso…",
+        "On s'occupe de tout…": "Tratamos de tudo…",
+        "Presque là…": "Quase a chegar…",
+        "Dernière ligne droite…": "Reta final…"
     ]
 }

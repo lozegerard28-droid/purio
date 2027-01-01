@@ -301,6 +301,10 @@ extension LocalizationTables {
         "%d mois": "%d ay",
         "Vérification de la photothèque…": "Fotoğraf kitaplığı denetleniyor…",
         "Comparaison avec le dernier état…": "Son durumla karşılaştırılıyor…",
-        "Enregistrement de l'état…": "Durum kaydediliyor…"
+        "Enregistrement de l'état…": "Durum kaydediliyor…",
+        "C'est parti…": "Başlıyoruz…",
+        "On s'occupe de tout…": "Gerisini bize bırakın…",
+        "Presque là…": "Az kaldı…",
+        "Dernière ligne droite…": "Son düzlük…"
     ]
 }
