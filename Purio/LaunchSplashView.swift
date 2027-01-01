@@ -142,7 +142,12 @@ final class LaunchSplashView: UIView {
     private var crawlDuration: CFTimeInterval = 4.8
     /// Table du temps cumulé normalisé (0 à 1) pour chaque pas de progression.
     private var crawlTable: [Double] = []
-    private var encouragementStep = -1
+    private var encouragementStep = 0
+    /// V1.7.0 : horodatage du prochain changement du message (toutes les 3 à 4 s).
+    private var nextEncouragementChangeAt: CFTimeInterval = 0
+
+    /// Délai réel entre deux messages d'encouragement (3 à 4 secondes).
+    private static let encouragementInterval: ClosedRange<CFTimeInterval> = 3.0...4.0
 
     /// Messages d'encouragement affichés sous la barre, du départ à l'arrivée.
     private static let encouragementKeys = [
@@ -477,32 +482,31 @@ final class LaunchSplashView: UIView {
         return min(progress, 1) * crawlTarget
     }
 
-    private static func encouragementIndex(for progress: Double) -> Int {
-        if progress < 0.30 { return 0 }
-        if progress < 0.62 { return 1 }
-        if progress < 0.88 { return 2 }
-        return 3
-    }
-
     private static func encouragement(at index: Int) -> String {
         let clamped = min(max(index, 0), encouragementKeys.count - 1)
         return L(encouragementKeys[clamped])
     }
 
-    /// Change le message sous la barre en douceur quand l'avancement passe un palier.
-    private func updateEncouragement(_ value: Double) {
-        let step = Self.encouragementIndex(for: value)
-        guard step != encouragementStep else { return }
-        let isFirst = encouragementStep < 0
-        encouragementStep = step
-        let text = Self.encouragement(at: step)
-        if isFirst || !ThemeManager.shared.animationsEnabled {
+    /// V1.7.0 : le message sous la barre ne change que toutes les 3 à 4 secondes
+    /// (minuterie réelle), en fondu enchaîné ; il ne dépend plus des paliers de la barre.
+    private func updateEncouragementIfNeeded(now: CFTimeInterval) {
+        guard !displayFinished else { return }
+        if nextEncouragementChangeAt == 0 {
+            nextEncouragementChangeAt = now + Double.random(in: Self.encouragementInterval)
+            return
+        }
+        guard now >= nextEncouragementChangeAt else { return }
+        nextEncouragementChangeAt = now + Double.random(in: Self.encouragementInterval)
+        let next = (encouragementStep + 1) % Self.encouragementKeys.count
+        encouragementStep = next
+        let text = Self.encouragement(at: next)
+        guard ThemeManager.shared.animationsEnabled else {
             encourageLabel.text = text
-        } else {
-            UIView.transition(with: encourageLabel, duration: 0.18,
-                              options: [.transitionCrossDissolve, .allowUserInteraction]) {
-                self.encourageLabel.text = text
-            }
+            return
+        }
+        UIView.transition(with: encourageLabel, duration: 0.45,
+                          options: [.transitionCrossDissolve, .allowUserInteraction]) {
+            self.encourageLabel.text = text
         }
     }
 
@@ -517,6 +521,7 @@ final class LaunchSplashView: UIView {
         if lastTickTime == 0 { lastTickTime = now }
         let delta = max(0, now - lastTickTime)
         lastTickTime = now
+        updateEncouragementIfNeeded(now: now)
 
         // La chorégraphie avance à vitesse normale ; dès que le démarrage est
         // prêt, elle accélère progressivement pour terminer plus tôt, sans
@@ -555,7 +560,6 @@ final class LaunchSplashView: UIView {
         if value > displayProgress + 0.0001 || value >= 1 {
             displayProgress = value
             progressBar.setProgress(displayProgress, animated: false)
-            updateEncouragement(displayProgress)
         }
         if displayProgress >= 0.999 {
             displayFinished = true

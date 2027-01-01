@@ -860,7 +860,8 @@ private final class SwipeSummaryOverlay: UIView {
                 monthRow.addArrangedSubview(previousButton)
             }
             if nextMonthKey != nil {
-                let nextButton = ActionButton(style: .outline, title: L("Mois suivant"), height: 48)
+                // V1.7.0 : le bouton « Mois suivant » porte la mise en valeur (dégradé).
+                let nextButton = ActionButton(style: .primary, title: L("Mois suivant"), height: 48)
                 nextButton.addAction(UIAction { [weak self] _ in self?.onAction(.nextMonth) }, for: .touchUpInside)
                 monthRow.addArrangedSubview(nextButton)
             }
@@ -869,7 +870,7 @@ private final class SwipeSummaryOverlay: UIView {
         }
 
         if pendingCount > 0 {
-            let listButton = ActionButton(style: .primary, title: LF("Voir la liste à supprimer (%d)", pendingCount),
+            let listButton = ActionButton(style: .outline, title: LF("Voir la liste à supprimer (%d)", pendingCount),
                                           symbol: "trash.fill", height: 50)
             listButton.addAction(UIAction { [weak self] _ in self?.onAction(.openDeleteList) }, for: .touchUpInside)
             stack.addArrangedSubview(listButton)
