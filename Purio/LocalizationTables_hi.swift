@@ -332,10 +332,11 @@ extension LocalizationTables {
         "Quoi de neuf": "नया क्या है",
         "Nouveautés de la version %@": "संस्करण %@ में नया क्या है",
         "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "«नया क्या है» स्क्रीन: हर अपडेट के बाद चुनी हुई भाषा में नई सुविधाएँ एक बार देखें।",
-        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "हटाने की सूची या रखी गई फ़ोटो में पिछला कार्य वापस लें।",
         "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "सांख्यिकी और शेयर बटन के साथ स्क्रॉल करने योग्य स्वाइप समाप्ति सारांश।",
         "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "तारीख के अनुसार परिणाम और दैनिक चयन हमेशा अपडेट; तारीखें आपकी भाषा के प्रारूप में।",
         "Partagez une photo directement depuis la visionneuse.": "व्यूअर से सीधे फ़ोटो शेयर करें।",
-        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "बटन का बेहतर कंट्रास्ट, iCloud फ़ोटो का अधिक भरोसेमंद विश्लेषण और कई सुधार।"
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "बटन का बेहतर कंट्रास्ट, iCloud फ़ोटो का अधिक भरोसेमंद विश्लेषण और कई सुधार।",
+        "Partager": "साझा करें",
+        "Annulez un balayage en toute fidélité, y compris depuis la grille d'un mois.": "महीने के ग्रिड से भी स्वाइप को सटीक रूप से पूर्ववत करें।"
     ]
 }

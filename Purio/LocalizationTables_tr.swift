@@ -332,10 +332,11 @@ extension LocalizationTables {
         "Quoi de neuf": "Yenilikler",
         "Nouveautés de la version %@": "%@ sürümündeki yenilikler",
         "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "«Yenilikler» ekranı: her güncellemede yenilikleri seçtiğiniz dilde bir kez görün.",
-        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "Silme listesinde veya saklanan fotoğraflarda son işlemi geri alın.",
         "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "İstatistikler ve Paylaş düğmesiyle kaydırılabilir kaydırma özeti.",
         "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "Tarihe göre sonuçlar ve günlük seçim her zaman güncel; tarihler dilinizin biçiminde.",
         "Partagez une photo directement depuis la visionneuse.": "Bir fotoğrafı doğrudan görüntüleyiciden paylaşın.",
-        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Düğmelerde daha iyi kontrast, iCloud fotoğraflarının daha güvenilir analizi ve birçok düzeltme."
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Düğmelerde daha iyi kontrast, iCloud fotoğraflarının daha güvenilir analizi ve birçok düzeltme.",
+        "Partager": "Paylaş",
+        "Annulez un balayage en toute fidélité, y compris depuis la grille d'un mois.": "Bir kaydırmayı, ay ızgarasından bile olduğu gibi geri alın."
     ]
 }

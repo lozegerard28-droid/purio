@@ -332,10 +332,11 @@ extension LocalizationTables {
         "Quoi de neuf": "Apa yang baru",
         "Nouveautés de la version %@": "Yang baru di versi %@",
         "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "Layar «Apa yang baru»: setelah setiap pembaruan, lihat fitur baru sekali, dalam bahasa yang dipilih.",
-        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "Batalkan tindakan terakhir di daftar hapus atau foto yang disimpan.",
         "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "Ringkasan akhir geser yang dapat digulir, dengan statistik dan tombol Bagikan.",
         "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "Hasil per tanggal dan pemilihan harian selalu terbaru; tanggal dalam format bahasa Anda.",
         "Partagez une photo directement depuis la visionneuse.": "Bagikan foto langsung dari penampil.",
-        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Kontras tombol lebih baik, analisis foto iCloud lebih andal, dan banyak perbaikan."
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Kontras tombol lebih baik, analisis foto iCloud lebih andal, dan banyak perbaikan.",
+        "Partager": "Bagikan",
+        "Annulez un balayage en toute fidélité, y compris depuis la grille d'un mois.": "Batalkan geseran dengan tepat, termasuk dari kisi bulan."
     ]
 }

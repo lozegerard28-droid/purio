@@ -332,10 +332,11 @@ extension LocalizationTables {
         "Quoi de neuf": "Τι νέο υπάρχει",
         "Nouveautés de la version %@": "Νέο στη έκδοση %@",
         "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "Οθόνη «Τι νέο υπάρχει»: μετά από κάθε ενημέρωση, δείτε τα νέα μία φορά, στην επιλεγμένη γλώσσα.",
-        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "Ακυρώστε την τελευταία ενέργεια στη λίστα διαγραφής ή στις φωτογραφίες που κρατήσατε.",
         "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "Κυλιόμενη σύνοψη μετά το σύρσιμο, με στατιστικά και κουμπί Κοινοποίηση.",
         "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "Αποτελέσματα ανά ημερομηνία και ημερήσια επιλογή πάντα ενημερωμένα· ημερομηνίες στη μορφή της γλώσσας σας.",
         "Partagez une photo directement depuis la visionneuse.": "Κοινοποιήστε μια φωτογραφία απευθείας από τον προβολέα.",
-        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Καλύτερη αντίθεση κουμπιών, πιο αξιόπιστη ανάλυση φωτογραφιών iCloud και πολλές διορθώσεις."
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Καλύτερη αντίθεση κουμπιών, πιο αξιόπιστη ανάλυση φωτογραφιών iCloud και πολλές διορθώσεις.",
+        "Partager": "Κοινοποίηση",
+        "Annulez un balayage en toute fidélité, y compris depuis la grille d'un mois.": "Αναιρέστε ένα σύρσιμο πιστά, ακόμη και από το πλέγμα του μήνα."
     ]
 }

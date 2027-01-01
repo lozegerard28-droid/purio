@@ -332,10 +332,11 @@ extension LocalizationTables {
         "Quoi de neuf": "Co je nového",
         "Nouveautés de la version %@": "Novinky ve verzi %@",
         "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "Obrazovka «Co je nového»: po každé aktualizaci uvidíte novinky jednou ve zvoleném jazyce.",
-        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "Vraťte zpět poslední akci v seznamu k smazání nebo u uložených fotek.",
         "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "Posuvné shrnutí po swipování se statistikami a tlačítkem Sdílet.",
         "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "Výsledky podle data a denní výběr vždy aktuální; data ve formátu vašeho jazyka.",
         "Partagez une photo directement depuis la visionneuse.": "Sdílejte fotku přímo z prohlížeče.",
-        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Lepší kontrast tlačítek, spolehlivější analýza fotek z iCloud a mnoho oprav."
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Lepší kontrast tlačítek, spolehlivější analýza fotek z iCloud a mnoho oprav.",
+        "Partager": "Sdílet",
+        "Annulez un balayage en toute fidélité, y compris depuis la grille d'un mois.": "Vraťte švih věrně zpět, i z měsíční mřížky."
     ]
 }

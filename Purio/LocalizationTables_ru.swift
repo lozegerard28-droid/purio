@@ -332,10 +332,11 @@ extension LocalizationTables {
         "Quoi de neuf": "Что нового",
         "Nouveautés de la version %@": "Что нового в версии %@",
         "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "Экран «Что нового»: после каждого обновления вы один раз видите нововведения на выбранном языке.",
-        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "Отмените последнее действие в списке на удаление или среди сохранённых фото.",
         "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "Прокручиваемая сводка после свайпов со статистикой и кнопкой «Поделиться».",
         "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "Результаты по дате и ежедневный отбор всегда актуальны; даты в формате вашего языка.",
         "Partagez une photo directement depuis la visionneuse.": "Поделитесь фото прямо из просмотрщика.",
-        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Лучший контраст кнопок, надёжнее анализ фото из iCloud и множество исправлений."
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Лучший контраст кнопок, надёжнее анализ фото из iCloud и множество исправлений.",
+        "Partager": "Поделиться",
+        "Annulez un balayage en toute fidélité, y compris depuis la grille d'un mois.": "Отмените свайп точно, в том числе из сетки месяца."
     ]
 }

@@ -332,10 +332,11 @@ extension LocalizationTables {
         "Quoi de neuf": "Što je novo",
         "Nouveautés de la version %@": "Novosti u verziji %@",
         "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "Zaslon «Što je novo»: nakon svakog ažuriranja jednom vidite novosti na odabranom jeziku.",
-        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "Poništite posljednju radnju na popisu za brisanje ili među spremljenim fotografijama.",
         "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "Pomični sažetak nakon prelaženja, sa statistikom i gumbom Podijeli.",
         "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "Rezultati po datumu i dnevni odabir uvijek ažurni; datumi u obliku vašeg jezika.",
         "Partagez une photo directement depuis la visionneuse.": "Podijelite fotografiju izravno iz preglednika.",
-        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Bolji kontrast gumba, pouzdanija analiza iCloud fotografija i brojne ispravke."
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Bolji kontrast gumba, pouzdanija analiza iCloud fotografija i brojne ispravke.",
+        "Partager": "Podijeli",
+        "Annulez un balayage en toute fidélité, y compris depuis la grille d'un mois.": "Vratite povlačenje vjerno, uključujući iz mreže mjeseca."
     ]
 }

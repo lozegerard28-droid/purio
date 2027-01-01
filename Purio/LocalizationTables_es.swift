@@ -332,10 +332,11 @@ extension LocalizationTables {
         "Quoi de neuf": "Novedades",
         "Nouveautés de la version %@": "Novedades de la versión %@",
         "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "Pantalla «Novedades»: tras cada actualización, descubre las novedades una vez, en el idioma elegido.",
-        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "Deshaz la última acción en la lista para eliminar o en las fotos guardadas.",
         "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "Resumen final de deslizamiento desplazable, con estadísticas y botón Compartir.",
         "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "Resultados por fecha y clasificación del día siempre al día; fechas en el formato de tu idioma.",
         "Partagez une photo directement depuis la visionneuse.": "Comparte una foto directamente desde el visor.",
-        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Mejor contraste de los botones, análisis más fiable de fotos de iCloud y muchas correcciones."
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Mejor contraste de los botones, análisis más fiable de fotos de iCloud y muchas correcciones.",
+        "Partager": "Compartir",
+        "Annulez un balayage en toute fidélité, y compris depuis la grille d'un mois.": "Deshaz un deslizamiento con fidelidad, también desde la cuadrícula de un mes."
     ]
 }

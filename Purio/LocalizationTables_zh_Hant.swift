@@ -332,10 +332,11 @@ extension LocalizationTables {
         "Quoi de neuf": "新功能",
         "Nouveautés de la version %@": "版本 %@ 的新功能",
         "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "「新功能」畫面：每次更新後，以所選語言查看一次新功能。",
-        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "在刪除清單或保留的照片中復原上一步操作。",
         "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "可捲動的滑動結束摘要，包含統計與分享按鈕。",
         "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "依日期結果與每日篩選始終保持最新；日期採用所選語言格式。",
         "Partagez une photo directement depuis la visionneuse.": "直接從檢視器分享照片。",
-        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "按鈕對比度更好、iCloud 照片分析更可靠，並包含許多修正。"
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "按鈕對比度更好、iCloud 照片分析更可靠，並包含許多修正。",
+        "Partager": "分享",
+        "Annulez un balayage en toute fidélité, y compris depuis la grille d'un mois.": "準確復原滑動操作，包括從月份格狀檢視中復原。"
     ]
 }

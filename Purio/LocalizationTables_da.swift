@@ -332,10 +332,11 @@ extension LocalizationTables {
         "Quoi de neuf": "Nyheder",
         "Nouveautés de la version %@": "Nyheder i version %@",
         "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "Skærmen «Nyheder»: Ved hver opdatering ser du nyhederne én gang på det valgte sprog.",
-        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "Fortryd den sidste handling i slette-listen eller blandt de gemte billeder.",
         "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "Rulbar opsummering efter swiping med statistik og en Del-knap.",
         "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "Datorresultater og dagens udvælgelse altid opdaterede; datoer i dit sprogs format.",
         "Partagez une photo directement depuis la visionneuse.": "Del et billede direkte fra viseren.",
-        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Bedre kontrast på knapperne, mere pålidelig analyse af iCloud-billeder og mange rettelser."
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Bedre kontrast på knapperne, mere pålidelig analyse af iCloud-billeder og mange rettelser.",
+        "Partager": "Del",
+        "Annulez un balayage en toute fidélité, y compris depuis la grille d'un mois.": "Fortryd en strygning præcist, også fra en månedsgitter."
     ]
 }

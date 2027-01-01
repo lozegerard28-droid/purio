@@ -37,7 +37,7 @@ enum WhatsNew {
             build: 10,
             highlights: [
                 "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.",
-                "Annulez la dernière action dans la liste à supprimer ou les photos gardées.",
+                "Annulez un balayage en toute fidélité, y compris depuis la grille d'un mois.",
                 "Récapitulatif de fin de balayage défilant, avec statistiques et partage.",
                 "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.",
                 "Partagez une photo directement depuis la visionneuse.",

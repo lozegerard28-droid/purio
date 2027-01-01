@@ -18,7 +18,7 @@ Purio analyse la photothèque de votre iPhone pour vous aider à faire de la pla
 ### Nouveautés 1.8.0
 
 - **Quoi de neuf** : après chaque mise à jour, un écran présente les nouveautés une seule fois, dans la langue choisie ; la ligne « Quoi de neuf » des Réglages permet de le revoir à tout moment. Pour une future version, ajouter une entrée dans `Purio/WhatsNew.swift` et ses traductions dans les tables de langue.
-- **Annuler la dernière action** dans la liste à supprimer ou les photos gardées.
+- **Annulation fidèle d'un balayage**, y compris depuis la grille de révision d'un mois.
 - **Récapitulatif de fin de balayage défilant**, avec statistiques et bouton Partager.
 - **Résultats par date et tri du jour** toujours à jour ; dates au format de la langue choisie.
 - **Partage d'une photo** directement depuis la visionneuse.

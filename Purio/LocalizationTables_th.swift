@@ -332,10 +332,11 @@ extension LocalizationTables {
         "Quoi de neuf": "มีอะไรใหม่",
         "Nouveautés de la version %@": "มีอะไรใหม่ในเวอร์ชัน %@",
         "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "หน้าจอ «มีอะไรใหม่»: หลังทุกการอัปเดต คุณจะเห็นฟีเจอร์ใหม่หนึ่งครั้งในภาษาที่เลือก",
-        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "เลิกทำการกระทำล่าสุดในรายการลบหรือในรูปภาพที่เก็บไว้",
         "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "สรุปหลังปัดแบบเลื่อนได้ พร้อมสถิติและปุ่มแชร์",
         "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "ผลลัพธ์ตามวันที่และการคัดแยกประจำวันอัปเดตเสมอ วันที่ในรูปแบบภาษาของคุณ",
         "Partagez une photo directement depuis la visionneuse.": "แชร์รูปภาพได้โดยตรงจากตัวดูภาพ",
-        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "คอนทราสต์ของปุ่มดีขึ้น การวิเคราะห์รูป iCloud เชื่อถือได้มากขึ้น และแก้ไขปัญหาอีกมาก"
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "คอนทราสต์ของปุ่มดีขึ้น การวิเคราะห์รูป iCloud เชื่อถือได้มากขึ้น และแก้ไขปัญหาอีกมาก",
+        "Partager": "แชร์",
+        "Annulez un balayage en toute fidélité, y compris depuis la grille d'un mois.": "เลิกทำการปัดได้อย่างแม่นยำ รวมถึงจากตารางของเดือน"
     ]
 }

@@ -332,10 +332,11 @@ extension LocalizationTables {
         "Quoi de neuf": "Uutta",
         "Nouveautés de la version %@": "Uutta versiossa %@",
         "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "Uudet ominaisuudet -näyttö: jokaisen päivityksen jälkeen näet uudet ominaisuudet kerran valitsemallasi kielellä.",
-        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "Kumoa viimeisin toiminto poistolistalla tai säilytetyissä kuvissa.",
         "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "Vieritettävä yhteenveto pyyhkäisyn jälkeen, tilastoineen ja Jaa-painikkeineen.",
         "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "Päivämäärätulokset ja päivän valinta aina ajan tasalla; päivämäärät kielesi muodossa.",
         "Partagez une photo directement depuis la visionneuse.": "Jaa kuva suoraan katselimesta.",
-        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Parempi painikkeiden kontrasti, luotettavampi iCloud-kuvien analyysi ja paljon korjauksia."
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Parempi painikkeiden kontrasti, luotettavampi iCloud-kuvien analyysi ja paljon korjauksia.",
+        "Partager": "Jaa",
+        "Annulez un balayage en toute fidélité, y compris depuis la grille d'un mois.": "Kumoa pyyhkäisy täsmällisesti, myös kuukauden ruudukosta."
     ]
 }

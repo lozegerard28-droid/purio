@@ -332,10 +332,11 @@ extension LocalizationTables {
         "Quoi de neuf": "Újdonságok",
         "Nouveautés de la version %@": "Újdonságok a(z) %@ verzióban",
         "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "«Újdonságok» képernyő: minden frissítés után egyszer látod az újdonságokat, a választott nyelven.",
-        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "Vonja vissza az utolsó műveletet a törlési listán vagy a megtartott fotóknál.",
         "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "Görgethető összefoglaló pöccintés után, statisztikákkal és Megosztás gombbal.",
         "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "A dátum szerinti találatok és a napi válogatás mindig naprakészek; a dátumok az Ön nyelvének formátumában.",
         "Partagez une photo directement depuis la visionneuse.": "Osszon meg egy fotót közvetlenül a nézegetőből.",
-        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Jobb gombkontraszt, megbízhatóbb iCloud-fotóelemzés és sok javítás."
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Jobb gombkontraszt, megbízhatóbb iCloud-fotóelemzés és sok javítás.",
+        "Partager": "Megosztás",
+        "Annulez un balayage en toute fidélité, y compris depuis la grille d'un mois.": "Vonja vissza a lapítást hűen, a hónap rácsából is."
     ]
 }

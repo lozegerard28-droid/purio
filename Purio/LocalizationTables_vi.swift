@@ -332,10 +332,11 @@ extension LocalizationTables {
         "Quoi de neuf": "Có gì mới",
         "Nouveautés de la version %@": "Có gì mới trong phiên bản %@",
         "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "Màn hình «Có gì mới»: sau mỗi bản cập nhật, bạn xem tính năng mới một lần, bằng ngôn ngữ đã chọn.",
-        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "Hoàn tác thao tác cuối trong danh sách xóa hoặc ảnh đã giữ.",
         "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "Tóm tắt cuối sau khi vuốt, có thể cuộn, kèm thống kê và nút Chia sẻ.",
         "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "Kết quả theo ngày và phân loại hằng ngày luôn được cập nhật; ngày theo định dạng ngôn ngữ của bạn.",
         "Partagez une photo directement depuis la visionneuse.": "Chia sẻ ảnh trực tiếp từ trình xem.",
-        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Độ tương phản nút tốt hơn, phân tích ảnh iCloud đáng tin cậy hơn và nhiều sửa lỗi."
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Độ tương phản nút tốt hơn, phân tích ảnh iCloud đáng tin cậy hơn và nhiều sửa lỗi.",
+        "Partager": "Chia sẻ",
+        "Annulez un balayage en toute fidélité, y compris depuis la grille d'un mois.": "Hoàn tác thao tác vuốt một cách chính xác, kể cả từ lưới của tháng."
     ]
 }

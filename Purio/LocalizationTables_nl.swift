@@ -332,10 +332,11 @@ extension LocalizationTables {
         "Quoi de neuf": "Wat is er nieuw",
         "Nouveautés de la version %@": "Nieuw in versie %@",
         "Écran « Quoi de neuf » : à chaque mise à jour, découvrez les nouveautés dans votre langue.": "Scherm «Wat is er nieuw»: bij elke update zie je één keer de nieuwigheden, in je gekozen taal.",
-        "Annulez la dernière action dans la liste à supprimer ou les photos gardées.": "Maak de laatste actie ongedaan in de verwijderlijst of bij de bewaarde foto's.",
         "Récapitulatif de fin de balayage défilant, avec statistiques et partage.": "Scrollbare samenvatting na het vegen, met statistieken en een Deel-knop.",
         "Résultats par date et tri du jour toujours à jour ; dates au format de votre langue.": "Datumresultaten en dagelijkse selectie altijd actueel; datums in de notatie van jouw taal.",
         "Partagez une photo directement depuis la visionneuse.": "Deel een foto rechtstreeks vanuit de viewer.",
-        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Beter contrast van de knoppen, betrouwbaardere analyse van iCloud-foto's en veel correcties."
+        "Meilleur contraste des boutons, analyse plus fiable des photos iCloud et nombreux correctifs.": "Beter contrast van de knoppen, betrouwbaardere analyse van iCloud-foto's en veel correcties.",
+        "Partager": "Delen",
+        "Annulez un balayage en toute fidélité, y compris depuis la grille d'un mois.": "Maak een veegactie getrouw ongedaan, ook vanuit het maandrooster."
     ]
 }
