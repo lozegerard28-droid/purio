@@ -20,6 +20,9 @@ struct AnalysisMetric: Codable {
     var dhash: String?
     /// true = analyse terminée pour cette empreinte (même si les deux mesures sont nil).
     var done: Bool
+    /// Empreinte de contenu 128 bits de la vignette 64 px (hexadécimal), qui
+    /// confirme les doublons exacts quand le poids du fichier est estimé.
+    var content: String?
 }
 
 extension MediaItem {

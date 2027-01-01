@@ -127,15 +127,19 @@ final class PhotoLibraryService {
                 // ressources Photos (gain important sur les grandes photothèques).
                 let modifiedStamp = Int((asset.modificationDate?.timeIntervalSince1970 ?? 0).rounded())
                 var size: Int64 = 0
+                var sizeIsEstimated = false
                 var reused = false
-                if modifiedStamp != 0, let cached = cachedSizes[id],
-                   let separator = cached.firstIndex(of: "|"),
-                   let cachedStamp = Int(cached[..<separator]),
-                   cachedStamp == modifiedStamp,
-                   let cachedSize = Int64(cached[cached.index(after: separator)...]),
-                   cachedSize > 0 {
-                    size = cachedSize
-                    reused = true
+                if modifiedStamp != 0, let cached = cachedSizes[id] {
+                    let parts = cached.split(separator: "|", maxSplits: 2)
+                    if parts.count == 3,
+                       let cachedStamp = Int(parts[0]),
+                       cachedStamp == modifiedStamp,
+                       let cachedSize = Int64(parts[1]),
+                       cachedSize > 0 {
+                        size = cachedSize
+                        sizeIsEstimated = parts[2] == "1"
+                        reused = true
+                    }
                 }
                 if !reused {
                     for resource in PHAssetResource.assetResources(for: asset) {
@@ -149,10 +153,11 @@ final class PhotoLibraryService {
                         } else {
                             size = Int64(Double(asset.pixelWidth * asset.pixelHeight) * 0.4)
                         }
+                        sizeIsEstimated = true
                     }
                 }
                 if modifiedStamp != 0 {
-                    newSizeCache[id] = "\(modifiedStamp)|\(size)"
+                    newSizeCache[id] = "\(modifiedStamp)|\(size)|\(sizeIsEstimated ? 1 : 0)"
                 }
 
                 let item = MediaItem(id: id,
@@ -163,7 +168,8 @@ final class PhotoLibraryService {
                                      duration: asset.duration,
                                      pixelWidth: asset.pixelWidth,
                                      pixelHeight: asset.pixelHeight,
-                                     fileSize: size)
+                                     fileSize: size,
+                                     sizeIsEstimated: sizeIsEstimated)
                 newItems.append(item)
                 newItemsByID[id] = item
             }

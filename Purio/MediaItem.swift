@@ -100,6 +100,9 @@ struct MediaItem: Equatable, Hashable {
     let pixelWidth: Int
     let pixelHeight: Int
     let fileSize: Int64
+    /// true quand le poids n'a pas pu être lu et a été estimé (il n'est alors
+    /// jamais utilisé comme preuve pour les doublons exacts).
+    var sizeIsEstimated: Bool = false
 
     var isPhoto: Bool { !isVideo }
 
