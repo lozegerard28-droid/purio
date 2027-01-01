@@ -307,6 +307,27 @@ extension LocalizationTables {
         "Presque là…": "Майже готово…",
         "Dernière ligne droite…": "Фінішна пряма…",
         "Mois précédent": "Попередній місяць",
-        "Mois suivant": "Наступний місяць"
+        "Mois suivant": "Наступний місяць",
+        "Dégradé": "Градієнт",
+        "Couleur unique": "Один колір",
+        "Boutons et accents": "Кнопки й акценти",
+        "Comme le fond": "Як фон",
+        "Couleur distincte": "Інший колір",
+        "Couleur des boutons": "Колір кнопок",
+        "Opacité des boutons": "Прозорість кнопок",
+        "Choisissez le thème, le fond fluide et la couleur des boutons.": "Виберіть тему, плавний фон і колір кнопок.",
+        "Aperçu en direct : le fond se mélange lentement derrière un voile de brume, et le bouton montre la couleur et l'opacité choisies.": "Живий попередній перегляд: фон повільно змішується за серпанком, а кнопка показує вибраний колір і прозорість.",
+        "Le fond utilise ces couleurs. Les boutons reprennent la même palette, ou la couleur distincte choisie ci-dessous.": "Фон використовує ці кольори. Кнопки використовують ту саму палітру або окремий колір, вибраний нижче.",
+        "Revoir le tutoriel": "Переглянути навчання ще раз",
+        "Suivant": "Далі",
+        "Commencer": "Почати",
+        "Bienvenue dans Purio": "Ласкаво просимо до Purio",
+        "Purio nettoie votre photothèque directement sur votre iPhone. Vos photos ne sont jamais envoyées sur Internet.": "Purio очищає вашу фотобібліотеку безпосередньо на iPhone. Ваші фото ніколи не надсилаються в інтернет.",
+        "Nettoyer et balayer": "Очищення й свайпи",
+        "Choisissez une catégorie (doublons, photos similaires, captures, photos floues, Live Photos, vidéos), puis touchez « Balayer ».": "Виберіть категорію (дублікати, схожі фото, знімки екрана, розмиті фото, Live Photos, відео), потім торкніться « Свайп ».",
+        "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Свайпніть фото праворуч, щоб залишити, ліворуч — щоб додати до списку видалення. Перевірте список і підтвердьте: iOS перемістить його до « Недавно видалені » на 30 днів.",
+        "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Знайдіть той самий день в усіх роках або діапазон дат, щоб розібрати спогади, наприклад минулі літа.",
+        "Apparence et couleurs": "Оформлення й кольори",
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "У Налаштуваннях виберіть тему, фон із градієнтом або одним кольором, окремий колір кнопок і його прозорість."
     ]
 }

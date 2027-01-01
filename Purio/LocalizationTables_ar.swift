@@ -307,6 +307,27 @@ extension LocalizationTables {
         "Presque là…": "أوشكنا على الانتهاء…",
         "Dernière ligne droite…": "الخطوة الأخيرة…",
         "Mois précédent": "الشهر السابق",
-        "Mois suivant": "الشهر التالي"
+        "Mois suivant": "الشهر التالي",
+        "Dégradé": "تدرج",
+        "Couleur unique": "لون واحد",
+        "Boutons et accents": "الأزرار واللمسات",
+        "Comme le fond": "مثل الخلفية",
+        "Couleur distincte": "لون مختلف",
+        "Couleur des boutons": "لون الأزرار",
+        "Opacité des boutons": "شفافية الأزرار",
+        "Choisissez le thème, le fond fluide et la couleur des boutons.": "اختر السمة والخلفية المتدفقة ولون الأزرار.",
+        "Aperçu en direct : le fond se mélange lentement derrière un voile de brume, et le bouton montre la couleur et l'opacité choisies.": "معاينة مباشرة: تمتزج الخلفية ببطء خلف حجاب من الضباب، ويعرض الزر اللون والشفافية المختارين.",
+        "Le fond utilise ces couleurs. Les boutons reprennent la même palette, ou la couleur distincte choisie ci-dessous.": "تستخدم الخلفية هذه الألوان. تستخدم الأزرار اللوحة نفسها أو اللون المختلف المختار أدناه.",
+        "Revoir le tutoriel": "مشاهدة الشرح مرة أخرى",
+        "Suivant": "التالي",
+        "Commencer": "ابدأ",
+        "Bienvenue dans Purio": "مرحبًا بك في Purio",
+        "Purio nettoie votre photothèque directement sur votre iPhone. Vos photos ne sont jamais envoyées sur Internet.": "ينظف Purio مكتبة صورك مباشرة على iPhone. لا تُرسل صورك إلى الإنترنت أبدًا.",
+        "Nettoyer et balayer": "التنظيف والسحب",
+        "Choisissez une catégorie (doublons, photos similaires, captures, photos floues, Live Photos, vidéos), puis touchez « Balayer ».": "اختر فئة (المكررات، الصور المتشابهة، لقطات الشاشة، الصور الضبابية، Live Photos، الفيديوهات) ثم اضغط على « سحب ».",
+        "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "اسحب الصورة إلى اليمين للاحتفاظ بها أو إلى اليسار لإضافتها إلى قائمة الحذف. راجع القائمة ثم أكّد: ينقلها iOS إلى « المحذوفة مؤخرًا » لمدة 30 يومًا.",
+        "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "اعثر على اليوم نفسه في جميع السنوات أو نطاق تاريخ لترتيب ذكرياتك، مثل فصول الصيف الماضية.",
+        "Apparence et couleurs": "المظهر والألوان",
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "في الإعدادات، اختر السمة وخلفية متدرجة أو بلون واحد ولونًا مختلفًا للأزرار وشفافيتها."
     ]
 }

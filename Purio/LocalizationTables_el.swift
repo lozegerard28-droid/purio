@@ -307,6 +307,27 @@ extension LocalizationTables {
         "Presque là…": "Σχεδόν έτοιμο…",
         "Dernière ligne droite…": "Τελική ευθεία…",
         "Mois précédent": "Προηγούμενος μήνας",
-        "Mois suivant": "Επόμενος μήνας"
+        "Mois suivant": "Επόμενος μήνας",
+        "Dégradé": "Διαβάθμιση",
+        "Couleur unique": "Ένα χρώμα",
+        "Boutons et accents": "Κουμπιά και τονισμοί",
+        "Comme le fond": "Όπως το φόντο",
+        "Couleur distincte": "Διαφορετικό χρώμα",
+        "Couleur des boutons": "Χρώμα κουμπιών",
+        "Opacité des boutons": "Αδιαφάνεια κουμπιών",
+        "Choisissez le thème, le fond fluide et la couleur des boutons.": "Επιλέξτε θέμα, το ρευστό φόντο και το χρώμα των κουμπιών.",
+        "Aperçu en direct : le fond se mélange lentement derrière un voile de brume, et le bouton montre la couleur et l'opacité choisies.": "Ζωντανή προεπισκόπηση: το φόντο αναμειγνύεται αργά πίσω από πέπλο ομίχλης και το κουμπί δείχνει το επιλεγμένο χρώμα και την αδιαφάνεια.",
+        "Le fond utilise ces couleurs. Les boutons reprennent la même palette, ou la couleur distincte choisie ci-dessous.": "Το φόντο χρησιμοποιεί αυτά τα χρώματα. Τα κουμπιά χρησιμοποιούν την ίδια παλέτα ή το διαφορετικό χρώμα που επιλέχθηκε παρακάτω.",
+        "Revoir le tutoriel": "Δείτε ξανά το σεμινάριο",
+        "Suivant": "Επόμενο",
+        "Commencer": "Έναρξη",
+        "Bienvenue dans Purio": "Καλώς ήρθατε στο Purio",
+        "Purio nettoie votre photothèque directement sur votre iPhone. Vos photos ne sont jamais envoyées sur Internet.": "Το Purio καθαρίζει τη βιβλιοθήκη φωτογραφιών σας απευθείας στο iPhone σας. Οι φωτογραφίες σας δεν αποστέλλονται ποτέ στο διαδίκτυο.",
+        "Nettoyer et balayer": "Καθαρισμός και σάρωση",
+        "Choisissez une catégorie (doublons, photos similaires, captures, photos floues, Live Photos, vidéos), puis touchez « Balayer ».": "Επιλέξτε κατηγορία (διπλότυπα, παρόμοιες φωτογραφίες, στιγμιότυπα οθόνης, θολές φωτογραφίες, Live Photos, βίντεο) και πατήστε « Σάρωση ».",
+        "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Σύρετε μια φωτογραφία δεξιά για διατήρηση, αριστερά για προσθήκη στη λίστα διαγραφής. Ελέγξτε τη λίστα και επιβεβαιώστε: το iOS τη μετακινεί στις « Πρόσφατα διαγραμμένες » για 30 ημέρες.",
+        "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Βρείτε την ίδια ημέρα σε όλα τα έτη ή ένα εύρος ημερομηνιών για να οργανώσετε τις αναμνήσεις σας, για παράδειγμα περασμένα καλοκαίρια.",
+        "Apparence et couleurs": "Εμφάνιση και χρώματα",
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "Στις Ρυθμίσεις, επιλέξτε θέμα, φόντο με διαβάθμιση ή ένα χρώμα, διαφορετικό χρώμα για τα κουμπιά και την αδιαφάνειά τους."
     ]
 }

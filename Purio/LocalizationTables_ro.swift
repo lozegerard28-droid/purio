@@ -307,6 +307,27 @@ extension LocalizationTables {
         "Presque là…": "Aproape gata…",
         "Dernière ligne droite…": "Sprintul final…",
         "Mois précédent": "Luna anterioară",
-        "Mois suivant": "Luna următoare"
+        "Mois suivant": "Luna următoare",
+        "Dégradé": "Gradient",
+        "Couleur unique": "O singură culoare",
+        "Boutons et accents": "Butoane și accente",
+        "Comme le fond": "Ca fundalul",
+        "Couleur distincte": "Culoare distinctă",
+        "Couleur des boutons": "Culoarea butoanelor",
+        "Opacité des boutons": "Opacitatea butoanelor",
+        "Choisissez le thème, le fond fluide et la couleur des boutons.": "Alege tema, fundalul fluid și culoarea butoanelor.",
+        "Aperçu en direct : le fond se mélange lentement derrière un voile de brume, et le bouton montre la couleur et l'opacité choisies.": "Previzualizare live: fundalul se amestecă lent în spatele unui văl de ceață, iar butonul arată culoarea și opacitatea alese.",
+        "Le fond utilise ces couleurs. Les boutons reprennent la même palette, ou la couleur distincte choisie ci-dessous.": "Fundalul folosește aceste culori. Butoanele folosesc aceeași paletă sau culoarea distinctă aleasă mai jos.",
+        "Revoir le tutoriel": "Revezi tutorialul",
+        "Suivant": "Înainte",
+        "Commencer": "Începe",
+        "Bienvenue dans Purio": "Bine ai venit în Purio",
+        "Purio nettoie votre photothèque directement sur votre iPhone. Vos photos ne sont jamais envoyées sur Internet.": "Purio curăță biblioteca foto direct pe iPhone. Fotografiile nu sunt trimise niciodată pe internet.",
+        "Nettoyer et balayer": "Curăță și glisează",
+        "Choisissez une catégorie (doublons, photos similaires, captures, photos floues, Live Photos, vidéos), puis touchez « Balayer ».": "Alege o categorie (duplicate, fotografii similare, capturi de ecran, fotografii neclare, Live Photos, videoclipuri), apoi atinge « Glisează ».",
+        "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Glisează o fotografie la dreapta pentru a o păstra, la stânga pentru a o adăuga în lista de ștergere. Verifică lista și confirmă: iOS o mută în « Șterse recent » timp de 30 de zile.",
+        "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Găsește aceeași zi în toți anii sau un interval de date pentru a-ți sorta amintirile, de exemplu verile trecute.",
+        "Apparence et couleurs": "Aspect și culori",
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "În Setări, alege tema, un fundal în gradient sau o singură culoare, o culoare distinctă pentru butoane și opacitatea lor."
     ]
 }

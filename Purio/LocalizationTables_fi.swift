@@ -307,6 +307,27 @@ extension LocalizationTables {
         "Presque là…": "Kohta valmista…",
         "Dernière ligne droite…": "Loppusuora…",
         "Mois précédent": "Edellinen kuukausi",
-        "Mois suivant": "Seuraava kuukausi"
+        "Mois suivant": "Seuraava kuukausi",
+        "Dégradé": "Liukuväri",
+        "Couleur unique": "Yksi väri",
+        "Boutons et accents": "Painikkeet ja korostukset",
+        "Comme le fond": "Kuten tausta",
+        "Couleur distincte": "Eri väri",
+        "Couleur des boutons": "Painikkeen väri",
+        "Opacité des boutons": "Painikkeiden peittävyys",
+        "Choisissez le thème, le fond fluide et la couleur des boutons.": "Valitse teema, virtaava tausta ja painikkeen väri.",
+        "Aperçu en direct : le fond se mélange lentement derrière un voile de brume, et le bouton montre la couleur et l'opacité choisies.": "Live-esikatselu: tausta sekoittuu hitaasti sumuverhon takana ja painike näyttää valitun värin ja peittävyyden.",
+        "Le fond utilise ces couleurs. Les boutons reprennent la même palette, ou la couleur distincte choisie ci-dessous.": "Tausta käyttää näitä värejä. Painikkeet käyttävät samaa palettia tai alla valittua eri väriä.",
+        "Revoir le tutoriel": "Katso opastus uudelleen",
+        "Suivant": "Seuraava",
+        "Commencer": "Aloita",
+        "Bienvenue dans Purio": "Tervetuloa Purioon",
+        "Purio nettoie votre photothèque directement sur votre iPhone. Vos photos ne sont jamais envoyées sur Internet.": "Purio siivoaa kuvakirjastosi suoraan iPhonessa. Kuviasi ei koskaan lähetetä internetiin.",
+        "Nettoyer et balayer": "Siivoa ja pyyhkäise",
+        "Choisissez une catégorie (doublons, photos similaires, captures, photos floues, Live Photos, vidéos), puis touchez « Balayer ».": "Valitse luokka (kaksoiskappaleet, samankaltaiset kuvat, kuvakaappaukset, sumeat kuvat, Live Photos, videot) ja napauta « Pyyhkäise ».",
+        "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Pyyhkäise kuva oikealle säilyttääksesi sen, vasemmalle lisätäksesi sen poistolistalle. Tarkista lista ja vahvista: iOS siirtää sen 30 päiväksi « Äskettäin poistetut » -kohtaan.",
+        "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Löydä sama päivä kaikilta vuosilta tai päivämääräväli muistojesi järjestämiseksi, esimerkiksi menneet kesät.",
+        "Apparence et couleurs": "Ulkoasu ja värit",
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "Valitse Asetuksissa teema, liukuväri- tai yksivärinen tausta, painikkeille eri väri ja niiden peittävyys."
     ]
 }

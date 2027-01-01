@@ -471,9 +471,20 @@ final class ActionButton: UIButton {
         accessibilityTraits = .button
         accessibilityLabel = title
         applyStyle()
+        // V1.7.0 : le bouton suit immédiatement la couleur et l'opacité choisies.
+        NotificationCenter.default.addObserver(self, selector: #selector(handleThemeChange),
+                                               name: .didUpdateAppSettings, object: nil)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
+    @objc private func handleThemeChange() {
+        applyStyle()
+    }
 
     override func setTitle(_ title: String?, for state: UIControl.State) {
         // Ne jamais appeler super.setTitle : le titre intégral de UIButton se
@@ -528,7 +539,7 @@ final class ActionButton: UIButton {
 
     func applyStyle() {
         let theme = ThemeManager.shared
-        let onAccent = theme.accentForegroundColor
+        let onAccent = theme.buttonForegroundColor
         captionLabel.textColor = onAccent
         iconView.tintColor = onAccent
         blurView.isHidden = true
@@ -663,9 +674,19 @@ final class ChipButton: UIButton {
         accessibilityTraits = .button
         accessibilityLabel = title
         refreshStyle()
+        NotificationCenter.default.addObserver(self, selector: #selector(handleThemeChange),
+                                               name: .didUpdateAppSettings, object: nil)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
+    @objc private func handleThemeChange() {
+        refreshStyle()
+    }
 
     override var isSelected: Bool {
         didSet { refreshStyle() }
@@ -692,7 +713,7 @@ final class ChipButton: UIButton {
             backgroundColor = .clear
             gradientLayer.isHidden = false
             gradientLayer.colors = theme.accentGradientPair
-            let onAccent = theme.accentForegroundColor
+            let onAccent = theme.buttonForegroundColor
             captionLabel.textColor = onAccent
             iconView.tintColor = onAccent
             layer.borderWidth = 0
@@ -864,9 +885,19 @@ final class SegmentButton: UIControl {
         accessibilityTraits = .button
         accessibilityLabel = title
         refreshStyle()
+        NotificationCenter.default.addObserver(self, selector: #selector(handleThemeChange),
+                                               name: .didUpdateAppSettings, object: nil)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
+    @objc private func handleThemeChange() {
+        refreshStyle()
+    }
 
     override var intrinsicContentSize: CGSize {
         let fit = contentStack.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize)
@@ -879,7 +910,7 @@ final class SegmentButton: UIControl {
             backgroundColor = .clear
             gradientLayer.isHidden = false
             gradientLayer.colors = theme.accentGradientPair
-            let onAccent = theme.accentForegroundColor
+            let onAccent = theme.buttonForegroundColor
             captionLabel.textColor = onAccent
             iconView.tintColor = onAccent
             layer.shadowColor = theme.accentFillColor.cgColor

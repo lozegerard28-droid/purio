@@ -88,7 +88,7 @@ final class FluidBackgroundView: UIView {
     /// Applique le trio courant, le thème (clair/sombre) et les animations.
     func applyTheme() {
         let theme = ThemeManager.shared
-        let rawColors = theme.fluidColors
+        let rawColors = theme.backgroundColors
         guard rawColors.count == 3 else { return }
         let dark = theme.isDark
         let animate = theme.animationsEnabled

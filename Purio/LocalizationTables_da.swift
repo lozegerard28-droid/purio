@@ -307,6 +307,27 @@ extension LocalizationTables {
         "Presque là…": "Næsten klar…",
         "Dernière ligne droite…": "Slutspurten…",
         "Mois précédent": "Forrige måned",
-        "Mois suivant": "Næste måned"
+        "Mois suivant": "Næste måned",
+        "Dégradé": "Gradient",
+        "Couleur unique": "Én farve",
+        "Boutons et accents": "Knapper og accenter",
+        "Comme le fond": "Som baggrunden",
+        "Couleur distincte": "Anden farve",
+        "Couleur des boutons": "Knapfarve",
+        "Opacité des boutons": "Knappernes opacitet",
+        "Choisissez le thème, le fond fluide et la couleur des boutons.": "Vælg tema, den flydende baggrund og knapfarven.",
+        "Aperçu en direct : le fond se mélange lentement derrière un voile de brume, et le bouton montre la couleur et l'opacité choisies.": "Liveforhåndsvisning: baggrunden blandes langsomt bag et tågeslør, og knappen viser den valgte farve og opacitet.",
+        "Le fond utilise ces couleurs. Les boutons reprennent la même palette, ou la couleur distincte choisie ci-dessous.": "Baggrunden bruger disse farver. Knapper bruger samme palet eller den særskilte farve, der er valgt nedenfor.",
+        "Revoir le tutoriel": "Se vejledningen igen",
+        "Suivant": "Næste",
+        "Commencer": "Kom i gang",
+        "Bienvenue dans Purio": "Velkommen til Purio",
+        "Purio nettoie votre photothèque directement sur votre iPhone. Vos photos ne sont jamais envoyées sur Internet.": "Purio rydder op i dit fotobibliotek direkte på din iPhone. Dine billeder sendes aldrig til internettet.",
+        "Nettoyer et balayer": "Ryd op og swipe",
+        "Choisissez une catégorie (doublons, photos similaires, captures, photos floues, Live Photos, vidéos), puis touchez « Balayer ».": "Vælg en kategori (dubletter, lignende billeder, skærmbilleder, slørede billeder, Live Photos, videoer), og tryk på « Swipe ».",
+        "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Swipe et billede til højre for at beholde det, til venstre for at føje det til slette listen. Kontroller listen, og bekræft: iOS flytter det til « Senest slettede » i 30 dage.",
+        "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Find den samme dag i alle år eller et datointerval for at sortere dine minder, for eksempel tidligere somre.",
+        "Apparence et couleurs": "Udseende og farver",
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "Vælg i Indstillinger tema, baggrund med gradient eller én farve, en særskilt farve til knapper og deres opacitet."
     ]
 }

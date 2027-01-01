@@ -21,7 +21,26 @@ final class ThemeSelectionViewController: UIViewController, UIColorPickerViewCon
     private var presetCells: [FluidPresetCell] = []
     private let previewCard = FluidPreviewCard()
     private let resetButton = ChipButton(title: L("Par défaut"), symbol: "arrow.counterclockwise")
-    private var activeColorIndex = 0
+    private let wellsRow = UIStackView()
+    private let wellTitle = UILabel()
+    private let presetTitle = UILabel()
+    private let presetScroll = UIScrollView()
+    private let note = UILabel()
+    private var solidControl: SegmentedToggleView?
+    private var buttonAccentControl: SegmentedToggleView?
+    private let buttonAccentRow = UIStackView()
+    private let buttonAccentWell = FluidColorWell(index: 0)
+    private let opacitySlider = UISlider()
+    private let opacityTitleLabel = UILabel()
+    private let opacityValueLabel = UILabel()
+
+    private enum ColorTarget {
+        case background(Int)
+        case buttonAccent
+    }
+    private var activeTarget: ColorTarget = .background(0)
+    private var pendingColorWorkItem: DispatchWorkItem?
+    private var pendingOpacityWorkItem: DispatchWorkItem?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -41,6 +60,10 @@ final class ThemeSelectionViewController: UIViewController, UIColorPickerViewCon
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        pendingColorWorkItem?.cancel()
+        pendingColorWorkItem = nil
+        pendingOpacityWorkItem?.cancel()
+        pendingOpacityWorkItem = nil
         NotificationCenter.default.removeObserver(self)
     }
 
@@ -112,7 +135,7 @@ final class ThemeSelectionViewController: UIViewController, UIColorPickerViewCon
             fullWidth
         ])
 
-        let subtitle = UIFactory.subtitleLabel(L("Choisissez le thème et les trois couleurs du fond fluide."))
+        let subtitle = UIFactory.subtitleLabel(L("Choisissez le thème, le fond fluide et la couleur des boutons."))
         contentStack.addArrangedSubview(subtitle)
 
         // MARK: Thème
@@ -147,23 +170,40 @@ final class ThemeSelectionViewController: UIViewController, UIColorPickerViewCon
         contentStack.addArrangedSubview(previewCard)
         contentStack.setCustomSpacing(8, after: previewCard)
 
-        let previewCaption = UIFactory.captionLabel(L("Aperçu en direct : le fond se mélange lentement derrière un voile de brume, et les boutons reprennent les trois couleurs en dégradé fixe."))
+        let previewCaption = UIFactory.captionLabel(L("Aperçu en direct : le fond se mélange lentement derrière un voile de brume, et le bouton montre la couleur et l'opacité choisies."))
         contentStack.setCustomSpacing(14, after: previewCard)
         contentStack.addArrangedSubview(previewCaption)
         contentStack.setCustomSpacing(14, after: previewCaption)
 
-        let wellTitle = UIFactory.eyebrowLabel(L("Vos trois couleurs"))
+        // Type de fond : dégradé de trois couleurs ou couleur unique (V1.7.0).
+        let solid = SegmentedToggleView(items: [
+            .init(title: L("Dégradé"), symbol: "circle.hexagongrid.fill"),
+            .init(title: L("Couleur unique"), symbol: "circle.fill")
+        ], selectedIndex: AppSettings.shared.fluidSolidMode ? 1 : 0)
+        solid.onChange = { [weak self] index in
+            AppSettings.shared.fluidSolidMode = index == 1
+            self?.refreshSelection()
+        }
+        solidControl = solid
+        contentStack.addArrangedSubview(solid)
+        contentStack.setCustomSpacing(14, after: solid)
+
+        wellTitle.translatesAutoresizingMaskIntoConstraints = false
+        wellTitle.font = ThemeManager.roundedScaledFont(size: 13, weight: .bold, textStyle: .footnote)
+        wellTitle.adjustsFontForContentSizeCategory = true
+        wellTitle.textColor = ThemeManager.shared.secondaryLabelColor
+        wellTitle.numberOfLines = 0
+        wellTitle.text = L("Vos trois couleurs")
         contentStack.addArrangedSubview(wellTitle)
         contentStack.setCustomSpacing(8, after: wellTitle)
 
-        let wellsRow = UIStackView()
         wellsRow.axis = .horizontal
         wellsRow.distribution = .fillEqually
         wellsRow.spacing = 10
         wellsRow.alignment = .fill
         for index in 0..<3 {
             let well = FluidColorWell(index: index)
-            well.addAction(UIAction { [weak self] _ in self?.openPicker(for: index, source: well) }, for: .touchUpInside)
+            well.addAction(UIAction { [weak self] _ in self?.openPicker(for: .background(index), source: well) }, for: .touchUpInside)
             colorWells.append(well)
             wellsRow.addArrangedSubview(well)
         }
@@ -173,12 +213,16 @@ final class ThemeSelectionViewController: UIViewController, UIColorPickerViewCon
         contentStack.setCustomSpacing(6, after: wellsRow)
         contentStack.addArrangedSubview(wellHint)
 
-        let presetTitle = UIFactory.eyebrowLabel(L("Palettes préréglées"))
+        presetTitle.translatesAutoresizingMaskIntoConstraints = false
+        presetTitle.font = ThemeManager.roundedScaledFont(size: 13, weight: .bold, textStyle: .footnote)
+        presetTitle.adjustsFontForContentSizeCategory = true
+        presetTitle.textColor = ThemeManager.shared.secondaryLabelColor
+        presetTitle.numberOfLines = 0
+        presetTitle.text = L("Palettes préréglées")
         contentStack.setCustomSpacing(18, after: wellHint)
         contentStack.addArrangedSubview(presetTitle)
         contentStack.setCustomSpacing(8, after: presetTitle)
 
-        let presetScroll = UIScrollView()
         presetScroll.translatesAutoresizingMaskIntoConstraints = false
         presetScroll.showsHorizontalScrollIndicator = false
         presetScroll.alwaysBounceHorizontal = true
@@ -204,10 +248,82 @@ final class ThemeSelectionViewController: UIViewController, UIColorPickerViewCon
         ])
         contentStack.addArrangedSubview(presetScroll)
 
-        let note = UIFactory.captionLabel(L("Les trois couleurs composent le fond animé et tous les dégradés d'accent (boutons, pastilles, barres de progression)."))
+        note.translatesAutoresizingMaskIntoConstraints = false
+        note.font = .preferredFont(forTextStyle: .footnote)
+        note.adjustsFontForContentSizeCategory = true
+        note.textColor = .secondaryLabel
+        note.numberOfLines = 0
         note.textAlignment = .center
+        note.text = L("Le fond utilise ces couleurs. Les boutons reprennent la même palette, ou la couleur distincte choisie ci-dessous.")
         contentStack.setCustomSpacing(16, after: presetScroll)
         contentStack.addArrangedSubview(note)
+
+        // MARK: Boutons et accents (V1.7.0)
+        let buttonsTitle = UIFactory.sectionLabel(L("Boutons et accents"))
+        contentStack.setCustomSpacing(24, after: note)
+        contentStack.addArrangedSubview(buttonsTitle)
+        contentStack.setCustomSpacing(8, after: buttonsTitle)
+
+        let buttonMode = SegmentedToggleView(items: [
+            .init(title: L("Comme le fond"), symbol: "circle.fill"),
+            .init(title: L("Couleur distincte"), symbol: "paintbrush.fill")
+        ], selectedIndex: AppSettings.shared.customButtonAccentEnabled ? 1 : 0)
+        buttonMode.onChange = { [weak self] index in
+            AppSettings.shared.customButtonAccentEnabled = index == 1
+            self?.refreshSelection()
+        }
+        buttonAccentControl = buttonMode
+        contentStack.addArrangedSubview(buttonMode)
+        contentStack.setCustomSpacing(10, after: buttonMode)
+
+        buttonAccentRow.axis = .horizontal
+        buttonAccentRow.distribution = .fillEqually
+        buttonAccentRow.spacing = 10
+        buttonAccentRow.alignment = .fill
+        buttonAccentWell.addAction(UIAction { [weak self] _ in
+            guard let self = self else { return }
+            self.openPicker(for: .buttonAccent, source: self.buttonAccentWell)
+        }, for: .touchUpInside)
+        buttonAccentRow.addArrangedSubview(buttonAccentWell)
+        contentStack.addArrangedSubview(buttonAccentRow)
+        contentStack.setCustomSpacing(16, after: buttonAccentRow)
+
+        opacityTitleLabel.translatesAutoresizingMaskIntoConstraints = false
+        opacityTitleLabel.font = ThemeManager.roundedScaledFont(size: 15, weight: .semibold, textStyle: .subheadline)
+        opacityTitleLabel.adjustsFontForContentSizeCategory = true
+        opacityTitleLabel.textColor = .label
+        opacityTitleLabel.text = L("Opacité des boutons")
+        opacityTitleLabel.numberOfLines = 0
+        opacityTitleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+
+        opacityValueLabel.translatesAutoresizingMaskIntoConstraints = false
+        opacityValueLabel.font = .preferredFont(forTextStyle: .footnote)
+        opacityValueLabel.adjustsFontForContentSizeCategory = true
+        opacityValueLabel.textColor = .secondaryLabel
+        opacityValueLabel.textAlignment = .right
+        opacityValueLabel.text = "100 %"
+        opacityValueLabel.setContentHuggingPriority(.required, for: .horizontal)
+        opacityValueLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+
+        let opacityHeader = UIStackView(arrangedSubviews: [opacityTitleLabel, opacityValueLabel])
+        opacityHeader.axis = .horizontal
+        opacityHeader.alignment = .firstBaseline
+        opacityHeader.spacing = 10
+        contentStack.addArrangedSubview(opacityHeader)
+        contentStack.setCustomSpacing(4, after: opacityHeader)
+
+        opacitySlider.translatesAutoresizingMaskIntoConstraints = false
+        opacitySlider.minimumValue = 0.30
+        opacitySlider.maximumValue = 1.0
+        opacitySlider.value = Float(AppSettings.shared.buttonOpacity)
+        opacitySlider.minimumTrackTintColor = ThemeManager.shared.accentColor
+        opacitySlider.maximumTrackTintColor = ThemeManager.shared.trackColor
+        opacitySlider.accessibilityLabel = L("Opacité des boutons")
+        opacitySlider.addAction(UIAction { [weak self] _ in self?.opacityChanged() }, for: .valueChanged)
+        opacitySlider.addAction(UIAction { [weak self] _ in self?.flushOpacity() }, for: .touchUpInside)
+        opacitySlider.addAction(UIAction { [weak self] _ in self?.flushOpacity() }, for: .touchUpOutside)
+        opacitySlider.addAction(UIAction { [weak self] _ in self?.flushOpacity() }, for: .touchCancel)
+        contentStack.addArrangedSubview(opacitySlider)
     }
 
     // MARK: - Actions
@@ -220,25 +336,35 @@ final class ThemeSelectionViewController: UIViewController, UIColorPickerViewCon
 
     private func selectPreset(_ preset: AppSettings.FluidPreset) {
         ThemeManager.shared.selectionHaptic()
+        if AppSettings.shared.fluidSolidMode {
+            AppSettings.shared.fluidSolidMode = false
+        }
         AppSettings.shared.applyFluidPreset(preset)
         refreshSelection()
     }
 
     private func resetFluid() {
         ThemeManager.shared.selectionHaptic()
-        AppSettings.shared.resetFluidColors()
+        AppSettings.shared.resetAppearance()
         refreshSelection()
     }
 
-    private func openPicker(for index: Int, source: UIView) {
-        guard index >= 0, index < 3 else { return }
+    private func openPicker(for target: ColorTarget, source: UIView) {
         ThemeManager.shared.selectionHaptic()
-        activeColorIndex = index
+        activeTarget = target
         let picker = UIColorPickerViewController()
         picker.delegate = self
         picker.supportsAlpha = false
-        picker.selectedColor = AppSettings.shared.fluidColors[index]
-        picker.title = LF("Couleur %d", index + 1)
+        switch target {
+        case .background(let index):
+            guard index >= 0, index < 3 else { return }
+            let colors = AppSettings.shared.fluidColors
+            picker.selectedColor = index < colors.count ? colors[index] : AppSettings.defaultFluidColors[index]
+            picker.title = LF("Couleur %d", index + 1)
+        case .buttonAccent:
+            picker.selectedColor = AppSettings.shared.buttonAccentColor
+            picker.title = L("Couleur des boutons")
+        }
         if let popover = picker.popoverPresentationController {
             popover.sourceView = source
             popover.sourceRect = source.bounds
@@ -246,24 +372,72 @@ final class ThemeSelectionViewController: UIViewController, UIColorPickerViewCon
         present(picker, animated: true)
     }
 
-    private func applyPickedColor(_ color: UIColor) {
-        let index = activeColorIndex
-        guard index >= 0, index < 3 else { return }
-        var colors = AppSettings.shared.fluidColors
-        guard colors.count == 3 else { return }
-        colors[index] = color
-        AppSettings.shared.fluidColors = colors
+    /// Applique la couleur choisie sans bloquer le sélecteur : les événements
+    /// continus du sélecteur sont regroupés (V1.7.0 : corrige l'écran blanc et
+    /// le gel de l'app au changement d'une couleur).
+    private func schedulePickedColor(_ color: UIColor) {
+        pendingColorWorkItem?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            self?.pendingColorWorkItem = nil
+            self?.commitPickedColor(color)
+        }
+        pendingColorWorkItem = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.10, execute: work)
+    }
+
+    private func commitPickedColor(_ color: UIColor) {
+        pendingColorWorkItem?.cancel()
+        pendingColorWorkItem = nil
+        switch activeTarget {
+        case .background(let index):
+            var colors = AppSettings.shared.fluidColors
+            guard index >= 0, index < colors.count else { return }
+            guard colors[index].hexString != color.hexString else { return }
+            colors[index] = color
+            AppSettings.shared.fluidColors = colors
+        case .buttonAccent:
+            guard AppSettings.shared.buttonAccentColor.hexString != color.hexString else { return }
+            AppSettings.shared.buttonAccentColor = color
+        }
+        refreshSelection()
+    }
+
+    // MARK: - Opacité des boutons
+
+    private func opacityChanged() {
+        let value = CGFloat(opacitySlider.value)
+        opacityValueLabel.text = "\(Int((value * 100).rounded())) %"
+        opacitySlider.accessibilityValue = opacityValueLabel.text
+        pendingOpacityWorkItem?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            self?.pendingOpacityWorkItem = nil
+            self?.commitOpacity(value)
+        }
+        pendingOpacityWorkItem = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.08, execute: work)
+    }
+
+    private func flushOpacity() {
+        pendingOpacityWorkItem?.cancel()
+        pendingOpacityWorkItem = nil
+        commitOpacity(CGFloat(opacitySlider.value))
+    }
+
+    private func commitOpacity(_ value: CGFloat) {
+        let clamped = CGFloat(min(max(Double(value), 0.30), 1.0))
+        guard abs(AppSettings.shared.buttonOpacity - clamped) >= 0.001 else { return }
+        AppSettings.shared.buttonOpacity = clamped
         refreshSelection()
     }
 
     // MARK: - UIColorPickerViewControllerDelegate
 
     func colorPickerViewControllerDidSelectColor(_ viewController: UIColorPickerViewController) {
-        applyPickedColor(viewController.selectedColor)
+        schedulePickedColor(viewController.selectedColor)
     }
 
     func colorPickerViewControllerDidFinish(_ viewController: UIColorPickerViewController) {
-        applyPickedColor(viewController.selectedColor)
+        commitPickedColor(viewController.selectedColor)
     }
 
     // MARK: - Rafraîchissement
@@ -273,15 +447,38 @@ final class ThemeSelectionViewController: UIViewController, UIColorPickerViewCon
         for option in themeOptions {
             option.setChosen(option.mode == currentMode)
         }
+
+        let solid = AppSettings.shared.fluidSolidMode
+        solidControl?.select(solid ? 1 : 0)
         let colors = AppSettings.shared.fluidColors
+        wellTitle.text = solid ? L("Couleur unique") : L("Vos trois couleurs")
         for (index, well) in colorWells.enumerated() where index < colors.count {
             well.setColor(colors[index], index: index)
+            well.setCaption(solid ? L("Couleur unique") : LF("Couleur %d", index + 1))
+            well.isHidden = solid && index != 0
         }
         let preset = AppSettings.shared.matchingFluidPreset
         for cell in presetCells {
-            cell.setChosen(cell.preset.id == preset?.id)
+            cell.setChosen(cell.preset.id == preset?.id && !solid)
         }
-        resetButton.isHidden = preset?.id == AppSettings.fluidPresets.first?.id
+        presetTitle.isHidden = solid
+        presetScroll.isHidden = solid
+
+        let customButtons = AppSettings.shared.customButtonAccentEnabled
+        buttonAccentControl?.select(customButtons ? 1 : 0)
+        buttonAccentRow.isHidden = !customButtons
+        buttonAccentWell.setColor(AppSettings.shared.buttonAccentColor, index: 0)
+        buttonAccentWell.setCaption(L("Couleur des boutons"))
+
+        opacitySlider.value = Float(AppSettings.shared.buttonOpacity)
+        opacitySlider.minimumTrackTintColor = ThemeManager.shared.accentColor
+        opacitySlider.maximumTrackTintColor = ThemeManager.shared.trackColor
+        opacityValueLabel.text = "\(Int((AppSettings.shared.buttonOpacity * 100).rounded())) %"
+        opacitySlider.accessibilityValue = opacityValueLabel.text
+
+        let isDefault = preset?.id == AppSettings.fluidPresets.first?.id && !solid && !customButtons
+            && AppSettings.shared.buttonOpacity >= 0.999
+        resetButton.isHidden = isDefault
         previewCard.refreshColors()
     }
 
@@ -527,8 +724,8 @@ private final class FluidPreviewCard: UIView {
 
     func refreshColors() {
         let theme = ThemeManager.shared
-        sampleGradient.colors = theme.fluidGradientColors
-        sampleLabel.textColor = theme.accentForegroundColor
+        sampleGradient.colors = theme.accentGradientPair
+        sampleLabel.textColor = theme.buttonForegroundColor
     }
 }
 
@@ -620,6 +817,12 @@ private final class FluidColorWell: UIControl {
         accessibilityLabel = LF("Couleur %d", index + 1)
         accessibilityValue = color.hexString
         accessibilityHint = L("Touchez pour modifier cette couleur.")
+    }
+
+    /// Texte sous la pastille (« Couleur 1 », « Couleur unique »…).
+    func setCaption(_ text: String) {
+        captionLabel.text = text
+        accessibilityLabel = text
     }
 }
 

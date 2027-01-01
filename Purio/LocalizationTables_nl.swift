@@ -307,6 +307,27 @@ extension LocalizationTables {
         "Presque là…": "Bijna klaar…",
         "Dernière ligne droite…": "Eindspurt…",
         "Mois précédent": "Vorige maand",
-        "Mois suivant": "Volgende maand"
+        "Mois suivant": "Volgende maand",
+        "Dégradé": "Verloop",
+        "Couleur unique": "Eén kleur",
+        "Boutons et accents": "Knoppen en accenten",
+        "Comme le fond": "Zoals achtergrond",
+        "Couleur distincte": "Andere kleur",
+        "Couleur des boutons": "Knopkleur",
+        "Opacité des boutons": "Knopdekking",
+        "Choisissez le thème, le fond fluide et la couleur des boutons.": "Kies het thema, de vloeiende achtergrond en de knopkleur.",
+        "Aperçu en direct : le fond se mélange lentement derrière un voile de brume, et le bouton montre la couleur et l'opacité choisies.": "Live voorbeeld: de achtergrond mengt langzaam achter een nevelsluier en de knop toont de gekozen kleur en dekking.",
+        "Le fond utilise ces couleurs. Les boutons reprennent la même palette, ou la couleur distincte choisie ci-dessous.": "De achtergrond gebruikt deze kleuren. Knoppen gebruiken hetzelfde palet, of de hieronder gekozen aparte kleur.",
+        "Revoir le tutoriel": "Tutorial opnieuw bekijken",
+        "Suivant": "Volgende",
+        "Commencer": "Beginnen",
+        "Bienvenue dans Purio": "Welkom bij Purio",
+        "Purio nettoie votre photothèque directement sur votre iPhone. Vos photos ne sont jamais envoyées sur Internet.": "Purio ruimt je fotobibliotheek direct op je iPhone op. Je foto's worden nooit naar internet verstuurd.",
+        "Nettoyer et balayer": "Opschonen en swipen",
+        "Choisissez une catégorie (doublons, photos similaires, captures, photos floues, Live Photos, vidéos), puis touchez « Balayer ».": "Kies een categorie (duplicaten, vergelijkbare foto's, screenshots, wazige foto's, Live Photos, video's) en tik op « Swipen ».",
+        "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Veeg een foto naar rechts om te bewaren, naar links om aan de verwijderlijst toe te voegen. Controleer de lijst en bevestig: iOS verplaatst hem 30 dagen naar « Onlangs verwijderd ».",
+        "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Vind dezelfde dag in alle jaren of een datumbereik om je herinneringen te sorteren, bijvoorbeeld zomers van vroeger.",
+        "Apparence et couleurs": "Uiterlijk en kleuren",
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "Kies in Instellingen het thema, een achtergrond met verloop of één kleur, een aparte kleur voor knoppen en hun dekking."
     ]
 }

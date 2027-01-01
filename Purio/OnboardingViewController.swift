@@ -365,6 +365,225 @@ final class OnboardingViewController: UIViewController {
     private func completeOnboarding() {
         AppSettings.shared.hasCompletedOnboarding = true
         PhotoLibraryService.shared.refresh()
-        AppRouter.setRoot(TabBarController(), animated: true)
+        AppRouter.setRoot(TabBarController(), animated: true) {
+            guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first,
+                  let window = scene.windows.first(where: { $0.isKeyWindow }) ?? scene.windows.first,
+                  let root = window.rootViewController as? TabBarController else { return }
+            TutorialViewController.presentIfNeeded(from: root)
+        }
+    }
+}
+
+// MARK: - Tutoriel de toute première installation (V1.7.0)
+
+/// Présenté automatiquement une seule fois, après l'accueil et l'accès aux
+/// photos d'une toute première installation. Les utilisateurs déjà installés
+/// ne le voient jamais automatiquement (drapeau migré dans AppSettings).
+final class TutorialViewController: UIViewController {
+
+    private struct Step {
+        let symbol: String
+        let title: String
+        let detail: String
+    }
+
+    private let steps: [Step] = [
+        Step(symbol: "sparkles",
+             title: L("Bienvenue dans Purio"),
+             detail: L("Purio nettoie votre photothèque directement sur votre iPhone. Vos photos ne sont jamais envoyées sur Internet.")),
+        Step(symbol: "hand.draw.fill",
+             title: L("Nettoyer et balayer"),
+             detail: L("Choisissez une catégorie (doublons, photos similaires, captures, photos floues, Live Photos, vidéos), puis touchez « Balayer ».")),
+        Step(symbol: "trash.fill",
+             title: L("À supprimer"),
+             detail: L("Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.")),
+        Step(symbol: "calendar",
+             title: L("Dates"),
+             detail: L("Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.")),
+        Step(symbol: "paintpalette.fill",
+             title: L("Apparence et couleurs"),
+             detail: L("Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité."))
+    ]
+
+    private let backgroundView = FluidBackgroundView()
+    private let scrollView = UIScrollView()
+    private let contentStack = UIStackView()
+    private let card = CardView(radius: 28)
+    private let badgeHolder = UIView()
+    private var badgeView: IconBadgeView?
+    private let titleLabel = UILabel()
+    private let detailLabel = UILabel()
+    private let dotsStack = UIStackView()
+    private var dotViews: [UIView] = []
+    private let nextButton = ActionButton(style: .primary, title: L("Suivant"), symbol: "arrow.right", height: 54)
+    private let skipButton = UIButton(type: .system)
+    private var index = 0
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = ThemeManager.shared.backgroundColor
+        setupLayout()
+        render(animated: false)
+    }
+
+    private func setupLayout() {
+        view.addSubview(backgroundView)
+
+        scrollView.translatesAutoresizingMaskIntoConstraints = false
+        scrollView.alwaysBounceVertical = true
+        scrollView.showsVerticalScrollIndicator = false
+        view.addSubview(scrollView)
+
+        contentStack.translatesAutoresizingMaskIntoConstraints = false
+        contentStack.axis = .vertical
+        contentStack.alignment = .fill
+        contentStack.spacing = 18
+        scrollView.addSubview(contentStack)
+
+        skipButton.translatesAutoresizingMaskIntoConstraints = false
+        skipButton.setTitle(L("Passer"), for: .normal)
+        skipButton.titleLabel?.font = ThemeManager.roundedScaledFont(size: 15, weight: .semibold, textStyle: .subheadline)
+        skipButton.setTitleColor(ThemeManager.shared.accentColor, for: .normal)
+        skipButton.addAction(UIAction { [weak self] _ in self?.finish() }, for: .touchUpInside)
+        view.addSubview(skipButton)
+
+        badgeHolder.translatesAutoresizingMaskIntoConstraints = false
+        badgeHolder.heightAnchor.constraint(equalToConstant: 92).isActive = true
+        badgeHolder.widthAnchor.constraint(equalToConstant: 92).isActive = true
+
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        titleLabel.font = ThemeManager.roundedScaledFont(size: 26, weight: .bold, textStyle: .title1)
+        titleLabel.adjustsFontForContentSizeCategory = true
+        titleLabel.textColor = .label
+        titleLabel.textAlignment = .center
+        titleLabel.numberOfLines = 0
+
+        detailLabel.translatesAutoresizingMaskIntoConstraints = false
+        detailLabel.font = .preferredFont(forTextStyle: .body)
+        detailLabel.adjustsFontForContentSizeCategory = true
+        detailLabel.textColor = .secondaryLabel
+        detailLabel.textAlignment = .center
+        detailLabel.numberOfLines = 0
+
+        dotsStack.translatesAutoresizingMaskIntoConstraints = false
+        dotsStack.axis = .horizontal
+        dotsStack.alignment = .center
+        dotsStack.spacing = 8
+        for _ in steps.indices {
+            let dot = UIView()
+            dot.translatesAutoresizingMaskIntoConstraints = false
+            dot.layer.cornerRadius = 4
+            dot.widthAnchor.constraint(equalToConstant: 8).isActive = true
+            dot.heightAnchor.constraint(equalToConstant: 8).isActive = true
+            dotsStack.addArrangedSubview(dot)
+            dotViews.append(dot)
+        }
+
+        let cardStack = UIStackView(arrangedSubviews: [badgeHolder, titleLabel, detailLabel, dotsStack])
+        cardStack.translatesAutoresizingMaskIntoConstraints = false
+        cardStack.axis = .vertical
+        cardStack.alignment = .center
+        cardStack.spacing = 14
+        cardStack.setCustomSpacing(20, after: badgeHolder)
+        cardStack.setCustomSpacing(18, after: detailLabel)
+        card.addSubview(cardStack)
+        NSLayoutConstraint.activate([
+            cardStack.topAnchor.constraint(equalTo: card.topAnchor, constant: 28),
+            cardStack.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -24),
+            cardStack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 22),
+            cardStack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -22),
+            detailLabel.widthAnchor.constraint(lessThanOrEqualToConstant: 420)
+        ])
+
+        nextButton.addAction(UIAction { [weak self] _ in self?.advance() }, for: .touchUpInside)
+        contentStack.addArrangedSubview(card)
+        contentStack.addArrangedSubview(nextButton)
+
+        let fullWidth = contentStack.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor, constant: -40)
+        fullWidth.priority = UILayoutPriority(750)
+        NSLayoutConstraint.activate([
+            backgroundView.topAnchor.constraint(equalTo: view.topAnchor),
+            backgroundView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            backgroundView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            backgroundView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+
+            scrollView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+
+            skipButton.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),
+            skipButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
+
+            contentStack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 48),
+            contentStack.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -28),
+            contentStack.centerXAnchor.constraint(equalTo: scrollView.frameLayoutGuide.centerXAnchor),
+            contentStack.leadingAnchor.constraint(greaterThanOrEqualTo: scrollView.frameLayoutGuide.leadingAnchor, constant: 20),
+            contentStack.trailingAnchor.constraint(lessThanOrEqualTo: scrollView.frameLayoutGuide.trailingAnchor, constant: -20),
+            contentStack.widthAnchor.constraint(lessThanOrEqualToConstant: 520),
+            fullWidth
+        ])
+    }
+
+    private func render(animated: Bool) {
+        guard index >= 0, index < steps.count else { return }
+        let step = steps[index]
+        let badge = IconBadgeView(symbol: step.symbol, tint: ThemeManager.shared.accentColor, size: 88)
+        badgeView?.removeFromSuperview()
+        badgeView = badge
+        badgeHolder.addSubview(badge)
+        NSLayoutConstraint.activate([
+            badge.centerXAnchor.constraint(equalTo: badgeHolder.centerXAnchor),
+            badge.centerYAnchor.constraint(equalTo: badgeHolder.centerYAnchor)
+        ])
+        let apply = {
+            self.titleLabel.text = step.title
+            self.detailLabel.text = step.detail
+            let isLast = self.index == self.steps.count - 1
+            self.nextButton.setTitleText(isLast ? L("Commencer") : L("Suivant"))
+            self.nextButton.setSymbol(isLast ? "checkmark" : "arrow.right")
+            self.skipButton.isHidden = isLast
+            self.refreshDots()
+        }
+        if animated, ThemeManager.shared.animationsEnabled {
+            UIView.transition(with: card, duration: 0.24,
+                              options: [.transitionCrossDissolve, .allowUserInteraction],
+                              animations: apply)
+        } else {
+            apply()
+        }
+    }
+
+    private func refreshDots() {
+        for (dotIndex, dot) in dotViews.enumerated() {
+            let active = dotIndex == index
+            dot.backgroundColor = active ? ThemeManager.shared.accentColor : ThemeManager.shared.trackColor
+            dot.transform = active ? CGAffineTransform(scaleX: 1.25, y: 1.25) : .identity
+        }
+    }
+
+    private func advance() {
+        ThemeManager.shared.selectionHaptic()
+        guard index < steps.count - 1 else {
+            finish()
+            return
+        }
+        index += 1
+        render(animated: true)
+    }
+
+    private func finish() {
+        AppSettings.shared.hasSeenTutorial = true
+        dismiss(animated: true)
+    }
+
+    /// Affiche le tutoriel seulement si l'accueil est terminé et que le
+    /// tutoriel n'a jamais été vu (première installation).
+    static func presentIfNeeded(from presenter: UIViewController) {
+        guard AppSettings.shared.hasCompletedOnboarding, !AppSettings.shared.hasSeenTutorial else { return }
+        guard presenter.presentedViewController == nil else { return }
+        let tutorial = TutorialViewController()
+        tutorial.modalPresentationStyle = .fullScreen
+        presenter.present(tutorial, animated: true)
     }
 }

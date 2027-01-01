@@ -307,6 +307,27 @@ extension LocalizationTables {
         "Presque là…": "Hampir siap…",
         "Dernière ligne droite…": "Langkah terakhir…",
         "Mois précédent": "Bulan sebelumnya",
-        "Mois suivant": "Bulan seterusnya"
+        "Mois suivant": "Bulan seterusnya",
+        "Dégradé": "Kecerunan",
+        "Couleur unique": "Satu warna",
+        "Boutons et accents": "Butang dan aksen",
+        "Comme le fond": "Seperti latar",
+        "Couleur distincte": "Warna berbeza",
+        "Couleur des boutons": "Warna butang",
+        "Opacité des boutons": "Kelegapan butang",
+        "Choisissez le thème, le fond fluide et la couleur des boutons.": "Pilih tema, latar bendalir dan warna butang.",
+        "Aperçu en direct : le fond se mélange lentement derrière un voile de brume, et le bouton montre la couleur et l'opacité choisies.": "Pratonton langsung: latar perlahan-lahan bercampur di belakang tabir kabus, dan butang menunjukkan warna serta kelegapan yang dipilih.",
+        "Le fond utilise ces couleurs. Les boutons reprennent la même palette, ou la couleur distincte choisie ci-dessous.": "Latar menggunakan warna ini. Butang menggunakan palet yang sama, atau warna berbeza yang dipilih di bawah.",
+        "Revoir le tutoriel": "Lihat tutorial semula",
+        "Suivant": "Seterusnya",
+        "Commencer": "Mula",
+        "Bienvenue dans Purio": "Selamat datang ke Purio",
+        "Purio nettoie votre photothèque directement sur votre iPhone. Vos photos ne sont jamais envoyées sur Internet.": "Purio membersihkan pustaka foto anda terus pada iPhone. Foto anda tidak pernah dihantar ke Internet.",
+        "Nettoyer et balayer": "Bersih dan leret",
+        "Choisissez une catégorie (doublons, photos similaires, captures, photos floues, Live Photos, vidéos), puis touchez « Balayer ».": "Pilih kategori (pendua, foto serupa, tangkapan skrin, foto kabur, Live Photos, video), kemudian ketik « Leret ».",
+        "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Leret foto ke kanan untuk simpan, ke kiri untuk tambah ke senarai padam. Semak senarai dan sahkan: iOS memindahkannya ke « Baru Dipadam » selama 30 hari.",
+        "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Cari hari yang sama dalam semua tahun atau julat tarikh untuk menyusun kenangan, contohnya musim panas lalu.",
+        "Apparence et couleurs": "Penampilan dan warna",
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "Dalam Tetapan, pilih tema, latar kecerunan atau satu warna, warna berbeza untuk butang dan kelegapannya."
     ]
 }

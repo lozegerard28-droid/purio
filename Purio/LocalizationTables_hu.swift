@@ -307,6 +307,27 @@ extension LocalizationTables {
         "Presque là…": "Mindjárt kész…",
         "Dernière ligne droite…": "Utolsó szakasz…",
         "Mois précédent": "Előző hónap",
-        "Mois suivant": "Következő hónap"
+        "Mois suivant": "Következő hónap",
+        "Dégradé": "Színátmenet",
+        "Couleur unique": "Egyetlen szín",
+        "Boutons et accents": "Gombok és kiemelések",
+        "Comme le fond": "Mint a háttér",
+        "Couleur distincte": "Eltérő szín",
+        "Couleur des boutons": "Gomb színe",
+        "Opacité des boutons": "Gombok átlátszósága",
+        "Choisissez le thème, le fond fluide et la couleur des boutons.": "Válassza ki a témát, a folyékony hátteret és a gomb színét.",
+        "Aperçu en direct : le fond se mélange lentement derrière un voile de brume, et le bouton montre la couleur et l'opacité choisies.": "Élő előnézet: a háttér lassan összekeveredik a köd fátyla mögött, a gomb pedig a választott színt és átlátszóságot mutatja.",
+        "Le fond utilise ces couleurs. Les boutons reprennent la même palette, ou la couleur distincte choisie ci-dessous.": "A háttér ezeket a színeket használja. A gombok ugyanazt a palettát vagy a lent kiválasztott eltérő színt használják.",
+        "Revoir le tutoriel": "Oktató újranézése",
+        "Suivant": "Tovább",
+        "Commencer": "Kezdés",
+        "Bienvenue dans Purio": "Üdvözli a Purio",
+        "Purio nettoie votre photothèque directement sur votre iPhone. Vos photos ne sont jamais envoyées sur Internet.": "A Purio közvetlenül az iPhone-on tisztítja a fotókönyvtárát. Fotói soha nem kerülnek fel az internetre.",
+        "Nettoyer et balayer": "Tisztítás és pásztázás",
+        "Choisissez une catégorie (doublons, photos similaires, captures, photos floues, Live Photos, vidéos), puis touchez « Balayer ».": "Válasszon kategóriát (duplikátumok, hasonló fotók, képernyőképek, homályos fotók, Live Photos, videók), majd koppintson a « Pásztázás » gombra.",
+        "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Húzza a fotót jobbra a megtartáshoz, balra a törlési listához. Ellenőrizze a listát, majd erősítse meg: az iOS 30 napra a « Nemrég törölt » mappába helyezi.",
+        "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Keresse meg ugyanazt a napot minden évben vagy egy dátumtartományt emlékei rendezéséhez, például a korábbi nyarakat.",
+        "Apparence et couleurs": "Megjelenés és színek",
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "A Beállításokban válassza ki a témát, a színátmenetes vagy egyszínű hátteret, a gombok külön színét és azok átlátszóságát."
     ]
 }

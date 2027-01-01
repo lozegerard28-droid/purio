@@ -307,6 +307,27 @@ extension LocalizationTables {
         "Presque là…": "Ci siamo quasi…",
         "Dernière ligne droite…": "Rettilineo finale…",
         "Mois précédent": "Mese precedente",
-        "Mois suivant": "Mese successivo"
+        "Mois suivant": "Mese successivo",
+        "Dégradé": "Sfumatura",
+        "Couleur unique": "Colore unico",
+        "Boutons et accents": "Pulsanti e accenti",
+        "Comme le fond": "Come lo sfondo",
+        "Couleur distincte": "Colore distinto",
+        "Couleur des boutons": "Colore dei pulsanti",
+        "Opacité des boutons": "Opacità dei pulsanti",
+        "Choisissez le thème, le fond fluide et la couleur des boutons.": "Scegli il tema, lo sfondo fluido e il colore dei pulsanti.",
+        "Aperçu en direct : le fond se mélange lentement derrière un voile de brume, et le bouton montre la couleur et l'opacité choisies.": "Anteprima dal vivo: lo sfondo si mescola lentamente dietro un velo di nebbia e il pulsante mostra colore e opacità scelti.",
+        "Le fond utilise ces couleurs. Les boutons reprennent la même palette, ou la couleur distincte choisie ci-dessous.": "Lo sfondo usa questi colori. I pulsanti usano la stessa palette, oppure il colore distinto scelto qui sotto.",
+        "Revoir le tutoriel": "Rivedi il tutorial",
+        "Suivant": "Avanti",
+        "Commencer": "Inizia",
+        "Bienvenue dans Purio": "Benvenuto in Purio",
+        "Purio nettoie votre photothèque directement sur votre iPhone. Vos photos ne sont jamais envoyées sur Internet.": "Purio pulisce la tua libreria foto direttamente sul tuo iPhone. Le tue foto non vengono mai inviate su Internet.",
+        "Nettoyer et balayer": "Pulisci e scorri",
+        "Choisissez une catégorie (doublons, photos similaires, captures, photos floues, Live Photos, vidéos), puis touchez « Balayer ».": "Scegli una categoria (duplicati, foto simili, screenshot, foto sfocate, Live Photos, video), poi tocca « Scorri ».",
+        "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Scorri una foto a destra per tenerla, a sinistra per aggiungerla alla lista da eliminare. Controlla la lista e conferma: iOS la sposta in « Eliminati di recente » per 30 giorni.",
+        "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Trova lo stesso giorno in tutti gli anni o un intervallo di date per ordinare i tuoi ricordi, per esempio le estati passate.",
+        "Apparence et couleurs": "Aspetto e colori",
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "In Impostazioni, scegli il tema, uno sfondo sfumato o a colore unico, un colore distinto per i pulsanti e la loro opacità."
     ]
 }

@@ -27,6 +27,7 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
     private var resetRow: SettingsRowView?
     private var versionRow: SettingsRowView?
     private var sourceRow: SettingsRowView?
+    private var tutorialRow: SettingsRowView?
     private let hapticsSwitch = UISwitch()
     private let reminderSwitch = UISwitch()
     private var hapticsBadge: IconBadgeView?
@@ -180,6 +181,10 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
                                                     rows: [access, kept, delete, reset]))
 
         // MARK: À propos
+        let tutorial = SettingsRowView(symbol: "questionmark.circle.fill", title: L("Revoir le tutoriel"), showChevron: true)
+        tutorial.addAction(UIAction { [weak self] _ in self?.presentTutorial() }, for: .touchUpInside)
+        tutorialRow = tutorial
+
         let version = SettingsRowView(symbol: "info.circle.fill", title: L("Version"), showChevron: false)
         versionRow = version
 
@@ -187,7 +192,7 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
         source.addAction(UIAction { [weak self] _ in self?.openSource() }, for: .touchUpInside)
         sourceRow = source
 
-        contentStack.addArrangedSubview(makeSection(title: L("À propos"), rows: [version, source]))
+        contentStack.addArrangedSubview(makeSection(title: L("À propos"), rows: [tutorial, version, source]))
 
         let privacy = UIFactory.captionLabel(L("Purio fonctionne entièrement sur votre iPhone. Vos photos ne quittent jamais l'appareil."))
         privacy.textAlignment = .center
@@ -380,6 +385,14 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
         present(ThemeSelectionViewController(), animated: true)
     }
 
+    private func presentTutorial() {
+        ThemeManager.shared.selectionHaptic()
+        guard presentedViewController == nil else { return }
+        let controller = TutorialViewController()
+        controller.modalPresentationStyle = .fullScreen
+        present(controller, animated: true)
+    }
+
     private func accessTapped() {
         ThemeManager.shared.selectionHaptic()
         let status = PhotoLibraryService.shared.status
@@ -445,6 +458,7 @@ final class SettingsViewController: UIViewController, ThemeRefreshable {
         resetRow?.applyTheme()
         versionRow?.applyTheme()
         sourceRow?.applyTheme()
+        tutorialRow?.applyTheme()
         hapticsSwitch.onTintColor = ThemeManager.shared.accentColor
         reminderSwitch.onTintColor = ThemeManager.shared.accentColor
         hapticsBadge?.setTint(ThemeManager.shared.accentColor)

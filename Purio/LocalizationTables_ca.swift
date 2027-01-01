@@ -307,6 +307,27 @@ extension LocalizationTables {
         "Presque là…": "Ja gairebé hi som…",
         "Dernière ligne droite…": "Recta final…",
         "Mois précédent": "Mes anterior",
-        "Mois suivant": "Mes següent"
+        "Mois suivant": "Mes següent",
+        "Dégradé": "Degradat",
+        "Couleur unique": "Color únic",
+        "Boutons et accents": "Botons i accents",
+        "Comme le fond": "Com el fons",
+        "Couleur distincte": "Color diferent",
+        "Couleur des boutons": "Color dels botons",
+        "Opacité des boutons": "Opacitat dels botons",
+        "Choisissez le thème, le fond fluide et la couleur des boutons.": "Tria el tema, el fons fluid i el color dels botons.",
+        "Aperçu en direct : le fond se mélange lentement derrière un voile de brume, et le bouton montre la couleur et l'opacité choisies.": "Previsualització en directe: el fons es barreja lentament darrere un vel de boira i el botó mostra el color i l'opacitat triats.",
+        "Le fond utilise ces couleurs. Les boutons reprennent la même palette, ou la couleur distincte choisie ci-dessous.": "El fons fa servir aquests colors. Els botons fan servir la mateixa paleta o el color diferent triat a sota.",
+        "Revoir le tutoriel": "Torna a veure el tutorial",
+        "Suivant": "Següent",
+        "Commencer": "Comença",
+        "Bienvenue dans Purio": "Benvingut a Purio",
+        "Purio nettoie votre photothèque directement sur votre iPhone. Vos photos ne sont jamais envoyées sur Internet.": "Purio neteja la teva fototeca directament a l'iPhone. Les teves fotos mai s'envien a Internet.",
+        "Nettoyer et balayer": "Neteja i llisca",
+        "Choisissez une catégorie (doublons, photos similaires, captures, photos floues, Live Photos, vidéos), puis touchez « Balayer ».": "Tria una categoria (duplicats, fotos semblants, captures, fotos borroses, Live Photos, vídeos) i toca « Llisca ».",
+        "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Llisca una foto a la dreta per conservar-la, a l'esquerra per afegir-la a la llista d'eliminació. Revisa la llista i confirma: iOS la mou a « Eliminats recentment » durant 30 dies.",
+        "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Troba el mateix dia en tots els anys o un interval de dates per ordenar els teus records, per exemple estius passats.",
+        "Apparence et couleurs": "Aparença i colors",
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "A Configuració, tria el tema, un fons en degradat o d'un sol color, un color diferent per als botons i la seva opacitat."
     ]
 }

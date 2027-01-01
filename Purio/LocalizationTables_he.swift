@@ -307,6 +307,27 @@ extension LocalizationTables {
         "Presque là…": "כמעט שם…",
         "Dernière ligne droite…": "הישורת האחרונה…",
         "Mois précédent": "החודש הקודם",
-        "Mois suivant": "החודש הבא"
+        "Mois suivant": "החודש הבא",
+        "Dégradé": "מעבר צבע",
+        "Couleur unique": "צבע אחד",
+        "Boutons et accents": "כפתורים והדגשים",
+        "Comme le fond": "כמו הרקע",
+        "Couleur distincte": "צבע שונה",
+        "Couleur des boutons": "צבע הכפתורים",
+        "Opacité des boutons": "אטימות הכפתורים",
+        "Choisissez le thème, le fond fluide et la couleur des boutons.": "בחרו ערכת נושא, רקע זורם וצבע כפתורים.",
+        "Aperçu en direct : le fond se mélange lentement derrière un voile de brume, et le bouton montre la couleur et l'opacité choisies.": "תצוגה חיה: הרקע מתערבב לאט מאחורי מסך ערפל והכפתור מציג את הצבע והאטימות שנבחרו.",
+        "Le fond utilise ces couleurs. Les boutons reprennent la même palette, ou la couleur distincte choisie ci-dessous.": "הרקע משתמש בצבעים האלה. הכפתורים משתמשים באותה פלטה או בצבע השונה שנבחר למטה.",
+        "Revoir le tutoriel": "צפו שוב במדריך",
+        "Suivant": "הבא",
+        "Commencer": "התחלה",
+        "Bienvenue dans Purio": "ברוכים הבאים ל-Purio",
+        "Purio nettoie votre photothèque directement sur votre iPhone. Vos photos ne sont jamais envoyées sur Internet.": "Purio מנקה את ספריית התמונות ישירות באייפון. התמונות שלכם לא נשלחות לאינטרנט לעולם.",
+        "Nettoyer et balayer": "ניקוי והחלקה",
+        "Choisissez une catégorie (doublons, photos similaires, captures, photos floues, Live Photos, vidéos), puis touchez « Balayer ».": "בחרו קטגוריה (כפילויות, תמונות דומות, צילומי מסך, תמונות מטושטשות, Live Photos, סרטונים) והקישו על « החלקה ».",
+        "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "החליקו תמונה ימינה כדי לשמור, שמאלה כדי להוסיף לרשימת המחיקה. בדקו את הרשימה ואשרו: iOS מעביר אותה ל« נמחקו לאחרונה » ל-30 יום.",
+        "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "מצאו את אותו יום בכל השנים או טווח תאריכים כדי לסדר את הזיכרונות, למשל קיצים קודמים.",
+        "Apparence et couleurs": "מראה וצבעים",
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "בהגדרות בחרו ערכת נושא, רקע במעבר צבע או צבע אחד, צבע נפרד לכפתורים והאטימות שלהם."
     ]
 }

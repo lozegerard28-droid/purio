@@ -165,7 +165,7 @@ final class LaunchSplashView: UIView {
 
         let theme = ThemeManager.shared
         let dark = theme.isDark
-        let rawColors = theme.fluidColors
+        let rawColors = theme.backgroundColors
         let fallback: [UIColor] = [
             UIColor(red: 0.38, green: 0.78, blue: 1.00, alpha: 1),
             UIColor(red: 0.16, green: 0.62, blue: 0.98, alpha: 1),

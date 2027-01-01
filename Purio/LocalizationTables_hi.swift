@@ -307,6 +307,27 @@ extension LocalizationTables {
         "Presque là…": "बस थोड़ी देर और…",
         "Dernière ligne droite…": "आख़िरी पड़ाव…",
         "Mois précédent": "पिछला महीना",
-        "Mois suivant": "अगला महीना"
+        "Mois suivant": "अगला महीना",
+        "Dégradé": "ग्रेडिएंट",
+        "Couleur unique": "एक रंग",
+        "Boutons et accents": "बटन और एक्सेंट",
+        "Comme le fond": "पृष्ठभूमि जैसा",
+        "Couleur distincte": "अलग रंग",
+        "Couleur des boutons": "बटन का रंग",
+        "Opacité des boutons": "बटन की अपारदर्शिता",
+        "Choisissez le thème, le fond fluide et la couleur des boutons.": "थीम, तरल पृष्ठभूमि और बटन का रंग चुनें।",
+        "Aperçu en direct : le fond se mélange lentement derrière un voile de brume, et le bouton montre la couleur et l'opacité choisies.": "लाइव पूर्वावलोकन: पृष्ठभूमि धुंध के पर्दे के पीछे धीरे-धीरे मिलती है और बटन चुना गया रंग और अपारदर्शिता दिखाता है।",
+        "Le fond utilise ces couleurs. Les boutons reprennent la même palette, ou la couleur distincte choisie ci-dessous.": "पृष्ठभूमि इन रंगों का उपयोग करती है। बटन वही पैलेट या नीचे चुना गया अलग रंग उपयोग करते हैं।",
+        "Revoir le tutoriel": "ट्यूटोरियल फिर देखें",
+        "Suivant": "आगे",
+        "Commencer": "शुरू करें",
+        "Bienvenue dans Purio": "Purio में स्वागत है",
+        "Purio nettoie votre photothèque directement sur votre iPhone. Vos photos ne sont jamais envoyées sur Internet.": "Purio आपकी फ़ोटो लाइब्रेरी को सीधे आपके iPhone पर साफ़ करता है। आपकी फ़ोटो कभी इंटरनेट पर नहीं भेजी जातीं।",
+        "Nettoyer et balayer": "साफ़ करें और स्वाइप करें",
+        "Choisissez une catégorie (doublons, photos similaires, captures, photos floues, Live Photos, vidéos), puis touchez « Balayer ».": "एक श्रेणी चुनें (डुप्लिकेट, मिलती-जुलती फ़ोटो, स्क्रीनशॉट, धुंधली फ़ोटो, Live Photos, वीडियो), फिर « स्वाइप » पर टैप करें।",
+        "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "फ़ोटो रखने के लिए दाएँ और हटाने की सूची में जोड़ने के लिए बाएँ स्वाइप करें। सूची जाँचें और पुष्टि करें: iOS उसे 30 दिनों के लिए « हाल ही में हटाए गए » में ले जाता है।",
+        "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "हर साल में वही दिन या तारीख़ की सीमा खोजकर अपनी यादें व्यवस्थित करें, जैसे पिछली गर्मियाँ।",
+        "Apparence et couleurs": "रूप और रंग",
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "सेटिंग्स में थीम, ग्रेडिएंट या एक रंग की पृष्ठभूमि, बटन के लिए अलग रंग और उसकी अपारदर्शिता चुनें।"
     ]
 }

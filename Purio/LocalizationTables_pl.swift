@@ -307,6 +307,27 @@ extension LocalizationTables {
         "Presque là…": "Już prawie…",
         "Dernière ligne droite…": "Ostatnia prosta…",
         "Mois précédent": "Poprzedni miesiąc",
-        "Mois suivant": "Następny miesiąc"
+        "Mois suivant": "Następny miesiąc",
+        "Dégradé": "Gradient",
+        "Couleur unique": "Jeden kolor",
+        "Boutons et accents": "Przyciski i akcenty",
+        "Comme le fond": "Jak tło",
+        "Couleur distincte": "Inny kolor",
+        "Couleur des boutons": "Kolor przycisków",
+        "Opacité des boutons": "Przezroczystość przycisków",
+        "Choisissez le thème, le fond fluide et la couleur des boutons.": "Wybierz motyw, płynne tło i kolor przycisków.",
+        "Aperçu en direct : le fond se mélange lentement derrière un voile de brume, et le bouton montre la couleur et l'opacité choisies.": "Podgląd na żywo: tło powoli miesza się za mglistą zasłoną, a przycisk pokazuje wybrany kolor i przezroczystość.",
+        "Le fond utilise ces couleurs. Les boutons reprennent la même palette, ou la couleur distincte choisie ci-dessous.": "Tło używa tych kolorów. Przyciski używają tej samej palety lub osobnego koloru wybranego poniżej.",
+        "Revoir le tutoriel": "Obejrzyj samouczek ponownie",
+        "Suivant": "Dalej",
+        "Commencer": "Zacznij",
+        "Bienvenue dans Purio": "Witamy w Purio",
+        "Purio nettoie votre photothèque directement sur votre iPhone. Vos photos ne sont jamais envoyées sur Internet.": "Purio porządkuje Twoją bibliotekę zdjęć bezpośrednio na iPhonie. Twoje zdjęcia nigdy nie są wysyłane do internetu.",
+        "Nettoyer et balayer": "Porządkuj i przesuwaj",
+        "Choisissez une catégorie (doublons, photos similaires, captures, photos floues, Live Photos, vidéos), puis touchez « Balayer ».": "Wybierz kategorię (duplikaty, podobne zdjęcia, zrzuty ekranu, rozmyte zdjęcia, Live Photos, filmy), a następnie dotknij « Przesuwaj ».",
+        "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Przesuń zdjęcie w prawo, aby je zachować, w lewo, aby dodać do listy do usunięcia. Sprawdź listę i potwierdź: iOS przeniesie je na 30 dni do « Ostatnio usunięte ».",
+        "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Znajdź ten sam dzień we wszystkich latach lub zakres dat, aby uporządkować wspomnienia, na przykład dawne wakacje.",
+        "Apparence et couleurs": "Wygląd i kolory",
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "W Ustawieniach wybierz motyw, tło gradientowe lub jednokolorowe, osobny kolor przycisków i ich przezroczystość."
     ]
 }

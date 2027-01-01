@@ -307,6 +307,27 @@ extension LocalizationTables {
         "Presque là…": "Skoro hotovo…",
         "Dernière ligne droite…": "Poslední rovinka…",
         "Mois précédent": "Předchozí měsíc",
-        "Mois suivant": "Následující měsíc"
+        "Mois suivant": "Následující měsíc",
+        "Dégradé": "Přechod",
+        "Couleur unique": "Jedna barva",
+        "Boutons et accents": "Tlačítka a akcenty",
+        "Comme le fond": "Jako pozadí",
+        "Couleur distincte": "Jiná barva",
+        "Couleur des boutons": "Barva tlačítek",
+        "Opacité des boutons": "Průhlednost tlačítek",
+        "Choisissez le thème, le fond fluide et la couleur des boutons.": "Vyberte motiv, plynulé pozadí a barvu tlačítek.",
+        "Aperçu en direct : le fond se mélange lentement derrière un voile de brume, et le bouton montre la couleur et l'opacité choisies.": "Živý náhled: pozadí se pomalu míchá za oparem mlhy a tlačítko ukazuje zvolenou barvu a průhlednost.",
+        "Le fond utilise ces couleurs. Les boutons reprennent la même palette, ou la couleur distincte choisie ci-dessous.": "Pozadí používá tyto barvy. Tlačítka používají stejnou paletu nebo samostatnou barvu zvolenou níže.",
+        "Revoir le tutoriel": "Zobrazit návod znovu",
+        "Suivant": "Další",
+        "Commencer": "Začít",
+        "Bienvenue dans Purio": "Vítejte v Purio",
+        "Purio nettoie votre photothèque directement sur votre iPhone. Vos photos ne sont jamais envoyées sur Internet.": "Purio čistí vaši knihovnu fotek přímo na iPhonu. Vaše fotky se nikdy neodesílají na internet.",
+        "Nettoyer et balayer": "Čistit a přejet",
+        "Choisissez une catégorie (doublons, photos similaires, captures, photos floues, Live Photos, vidéos), puis touchez « Balayer ».": "Vyberte kategorii (duplikáty, podobné fotky, snímky obrazovky, rozmazané fotky, Live Photos, videa) a klepněte na « Přejet ».",
+        "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Přejeďte fotku doprava pro ponechání, doleva pro přidání do seznamu k odstranění. Zkontrolujte seznam a potvrďte: iOS ji přesune na 30 dní do « Nedávno smazané ».",
+        "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Najděte stejný den ve všech letech nebo rozsah dat a roztřiďte své vzpomínky, například minulá léta.",
+        "Apparence et couleurs": "Vzhled a barvy",
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "V Nastavení vyberte motiv, pozadí s přechodem nebo jednou barvou, samostatnou barvu tlačítek a jejich průhlednost."
     ]
 }

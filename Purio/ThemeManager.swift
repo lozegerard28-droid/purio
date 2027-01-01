@@ -260,27 +260,49 @@ final class ThemeManager {
 
     // MARK: Trio fluide (fond animé + dégradés d'accent fixes)
 
-    /// Les trois couleurs choisies dans la personnalisation (persistées).
+    /// Les trois couleurs choisies pour le fond (persistées).
     var fluidColors: [UIColor] { AppSettings.shared.fluidColors }
 
-    /// Les trois couleurs en CGColor, pour les dégradés fixes des boutons et pastilles.
-    var fluidGradientColors: [CGColor] { fluidColors.map { $0.cgColor } }
+    /// Palette réellement utilisée par le fond fluide : les trois couleurs,
+    /// ou la couleur unique répétée trois fois (V1.7.0).
+    var backgroundColors: [UIColor] {
+        let raw = fluidColors
+        if AppSettings.shared.fluidSolidMode {
+            let single = raw.first ?? .systemBlue
+            return [single, single, single]
+        }
+        return raw.count == 3 ? raw : AppSettings.defaultFluidColors
+    }
 
-    /// Couleur moyenne du trio (fonds teintés, ombres, contraste du texte sur dégradé).
-    var accentAverageColor: UIColor { UIColor.average(of: fluidColors) }
+    /// Palette des boutons et accents : celle du fond, ou la couleur distincte
+    /// choisie dans Apparence (V1.7.0).
+    var buttonColors: [UIColor] {
+        if AppSettings.shared.customButtonAccentEnabled {
+            let single = AppSettings.shared.buttonAccentColor
+            return [single, single, single]
+        }
+        return backgroundColors
+    }
 
-    /// Couleur de remplissage brute de référence (première couleur du trio).
-    var accentFillColor: UIColor { fluidColors.first ?? .systemBlue }
+    /// Les trois couleurs d'accent en CGColor (pastilles, logo, cartes d'accent).
+    var fluidGradientColors: [CGColor] { buttonColors.map { $0.cgColor } }
+
+    /// Couleur moyenne du trio d'accent (fonds teintés, ombres, contraste).
+    var accentAverageColor: UIColor { UIColor.average(of: buttonColors) }
+
+    /// Couleur de remplissage brute de référence (première couleur d'accent).
+    var accentFillColor: UIColor { buttonColors.first ?? .systemBlue }
 
     /// Couleur d'accent lisible pour les textes, icônes et teintes, adaptée au thème
-    /// courant : la couleur du trio qui contraste le mieux, ajustée si besoin.
+    /// courant : la couleur d'accent qui contraste le mieux, ajustée si besoin.
     var accentColor: UIColor {
         let surface: UIColor = isDark
             ? UIColor(red: 0.13, green: 0.14, blue: 0.17, alpha: 1)
             : UIColor(red: 0.99, green: 0.99, blue: 1.0, alpha: 1)
+        let colors = buttonColors
         var best = accentFillColor
         var bestRatio = best.contrastRatio(with: surface)
-        for color in fluidColors.dropFirst() {
+        for color in colors.dropFirst() {
             let ratio = color.contrastRatio(with: surface)
             if ratio > bestRatio {
                 best = color
@@ -290,24 +312,43 @@ final class ThemeManager {
         return best.withContrast(atLeast: 4.2, against: surface)
     }
 
-    /// Cette couleur correspond-elle à l'accent (pour appliquer le dégradé tricolore) ?
+    /// Cette couleur correspond-elle à l'accent (pour appliquer le dégradé d'accent) ?
     func isAccentTint(_ color: UIColor) -> Bool {
         color == accentColor || color == accentFillColor || color == accentAverageColor
     }
 
     /// Variante claire / profonde de la couleur de remplissage (éléments ponctuels).
     var accentLightColor: UIColor { accentFillColor.adjusted(by: isDark ? 0.10 : 0.08) }
-    var accentDeepColor: UIColor { (fluidColors.last ?? accentFillColor).adjusted(by: isDark ? -0.12 : -0.16) }
+    var accentDeepColor: UIColor { (buttonColors.last ?? accentFillColor).adjusted(by: isDark ? -0.12 : -0.16) }
 
     /// Couleur de premier plan (texte, icône) lisible sur TOUTES les couleurs du
-    /// dégradé tricolore : blanc ou encre foncée selon le contraste réel le plus faible.
+    /// dégradé d'accent : blanc ou encre foncée selon le contraste réel le plus faible.
     var accentForegroundColor: UIColor {
-        let colors = fluidColors
+        let colors = buttonColors
         guard !colors.isEmpty else { return .white }
         let ink = UIColor(white: 0.06, alpha: 1)
         let white = UIColor.white
         let minWhite = colors.map { $0.contrastRatio(with: white) }.min() ?? 1
         let minInk = colors.map { $0.contrastRatio(with: ink) }.min() ?? 1
+        return minWhite >= minInk ? white : ink
+    }
+
+    /// Couleur de premier plan lisible sur les boutons, en tenant compte de
+    /// l'opacité choisie pour la couleur des boutons (V1.7.0).
+    var buttonForegroundColor: UIColor {
+        let alpha = CGFloat(AppSettings.shared.buttonOpacity)
+        let raw = buttonColors
+        guard !raw.isEmpty else { return .white }
+        let backdrop: UIColor = isDark
+            ? UIColor(red: 0.11, green: 0.12, blue: 0.15, alpha: 1)
+            : UIColor.white
+        let effective: [UIColor] = alpha >= 0.999 ? raw : raw.map {
+            $0.withAlphaComponent(1).blended(with: backdrop, fraction: 1 - alpha)
+        }
+        let ink = UIColor(white: 0.06, alpha: 1)
+        let white = UIColor.white
+        let minWhite = effective.map { $0.contrastRatio(with: white) }.min() ?? 1
+        let minInk = effective.map { $0.contrastRatio(with: ink) }.min() ?? 1
         return minWhite >= minInk ? white : ink
     }
 
@@ -322,11 +363,14 @@ final class ThemeManager {
     var successColor: UIColor { .systemGreen }
     var fillColor: UIColor { trackColor }
 
-    /// Dégradé fluide FIXE tricolore : les boutons, pastilles et cartes d'accent.
+    /// Dégradé d'accent fixe (sans transparence) pour les cartes et pastilles.
     var accentGradientColors: [CGColor] { fluidGradientColors }
 
-    /// Dégradé fluide fixe (trois couleurs) pour les boutons et pastilles.
-    var accentGradientPair: [CGColor] { fluidGradientColors }
+    /// Dégradé des boutons, avec l'opacité choisie dans Apparence (V1.7.0).
+    var accentGradientPair: [CGColor] {
+        let alpha = CGFloat(AppSettings.shared.buttonOpacity)
+        return buttonColors.map { $0.withAlphaComponent(alpha).cgColor }
+    }
 
     var brandGradientPair: [CGColor] { fluidGradientColors }
 
@@ -371,8 +415,15 @@ final class ThemeManager {
         for scene in UIApplication.shared.connectedScenes {
             guard let windowScene = scene as? UIWindowScene else { continue }
             for window in windowScene.windows {
-                window.overrideUserInterfaceStyle = style
-                window.tintColor = tint
+                // Ne réécrire le style que s'il change vraiment : le réécrire à
+                // chaque geste du sélecteur de couleur provoquait un écran blanc
+                // et un blocage de l'app (V1.7.0).
+                if window.overrideUserInterfaceStyle != style {
+                    window.overrideUserInterfaceStyle = style
+                }
+                if window.tintColor != tint {
+                    window.tintColor = tint
+                }
                 window.backgroundColor = backgroundColor
             }
         }

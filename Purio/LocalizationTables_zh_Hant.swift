@@ -307,6 +307,27 @@ extension LocalizationTables {
         "Presque là…": "馬上就好…",
         "Dernière ligne droite…": "最後衝刺…",
         "Mois précédent": "上個月",
-        "Mois suivant": "下個月"
+        "Mois suivant": "下個月",
+        "Dégradé": "漸層",
+        "Couleur unique": "單一顏色",
+        "Boutons et accents": "按鈕與強調色",
+        "Comme le fond": "與背景相同",
+        "Couleur distincte": "不同顏色",
+        "Couleur des boutons": "按鈕顏色",
+        "Opacité des boutons": "按鈕不透明度",
+        "Choisissez le thème, le fond fluide et la couleur des boutons.": "選擇主題、流動背景和按鈕顏色。",
+        "Aperçu en direct : le fond se mélange lentement derrière un voile de brume, et le bouton montre la couleur et l'opacité choisies.": "即時預覽：背景在薄霧後緩慢融合，按鈕顯示所選顏色和不透明度。",
+        "Le fond utilise ces couleurs. Les boutons reprennent la même palette, ou la couleur distincte choisie ci-dessous.": "背景使用這些顏色。按鈕使用相同調色盤，或下方選擇的獨立顏色。",
+        "Revoir le tutoriel": "再次查看教學",
+        "Suivant": "下一步",
+        "Commencer": "開始",
+        "Bienvenue dans Purio": "歡迎使用 Purio",
+        "Purio nettoie votre photothèque directement sur votre iPhone. Vos photos ne sont jamais envoyées sur Internet.": "Purio 直接在 iPhone 上清理您的照片圖庫。您的照片絕不會傳送到網際網路。",
+        "Nettoyer et balayer": "清理與滑動",
+        "Choisissez une catégorie (doublons, photos similaires, captures, photos floues, Live Photos, vidéos), puis touchez « Balayer ».": "選擇類別（重複照片、相似照片、截圖、模糊照片、實況照片、影片），然後點一下「滑動」。",
+        "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "向右滑動保留照片，向左滑動將其加入刪除列表。檢查列表並確認：iOS 會將其移到「最近刪除」中保留 30 天。",
+        "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "找出所有年份中的同一天或日期範圍，整理您的回憶，例如過去的夏天。",
+        "Apparence et couleurs": "外觀與顏色",
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "在「設定」中選擇主題、漸層或單色背景、按鈕的獨立顏色及其不透明度。"
     ]
 }

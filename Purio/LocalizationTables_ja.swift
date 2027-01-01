@@ -307,6 +307,27 @@ extension LocalizationTables {
         "Presque là…": "もうすぐです…",
         "Dernière ligne droite…": "ラストスパート…",
         "Mois précédent": "前の月",
-        "Mois suivant": "次の月"
+        "Mois suivant": "次の月",
+        "Dégradé": "グラデーション",
+        "Couleur unique": "単色",
+        "Boutons et accents": "ボタンとアクセント",
+        "Comme le fond": "背景と同じ",
+        "Couleur distincte": "別の色",
+        "Couleur des boutons": "ボタンの色",
+        "Opacité des boutons": "ボタンの不透明度",
+        "Choisissez le thème, le fond fluide et la couleur des boutons.": "テーマ、流れる背景、ボタンの色を選択します。",
+        "Aperçu en direct : le fond se mélange lentement derrière un voile de brume, et le bouton montre la couleur et l'opacité choisies.": "ライブプレビュー：背景は霧のベールの後ろでゆっくり混ざり、ボタンは選択した色と不透明度を表示します。",
+        "Le fond utilise ces couleurs. Les boutons reprennent la même palette, ou la couleur distincte choisie ci-dessous.": "背景はこの色を使用します。ボタンは同じパレット、または下で選んだ別の色を使用します。",
+        "Revoir le tutoriel": "チュートリアルをもう一度見る",
+        "Suivant": "次へ",
+        "Commencer": "はじめる",
+        "Bienvenue dans Purio": "Purio へようこそ",
+        "Purio nettoie votre photothèque directement sur votre iPhone. Vos photos ne sont jamais envoyées sur Internet.": "Purio は写真ライブラリを iPhone 上で直接整理します。写真がインターネットに送信されることはありません。",
+        "Nettoyer et balayer": "整理してスワイプ",
+        "Choisissez une catégorie (doublons, photos similaires, captures, photos floues, Live Photos, vidéos), puis touchez « Balayer ».": "カテゴリ（重複、類似写真、スクリーンショット、ぼやけた写真、Live Photos、ビデオ）を選び、「スワイプ」をタップします。",
+        "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "写真を右にスワイプして残す、左にスワイプして削除リストに追加します。リストを確認して確定すると、iOS は 30 日間「最近削除した項目」に移動します。",
+        "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "すべての年で同じ日付や日付範囲を探して思い出を整理できます。たとえば過去の夏などです。",
+        "Apparence et couleurs": "外観と色",
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "設定でテーマ、グラデーションまたは単色の背景、ボタンの別の色と不透明度を選択します。"
     ]
 }

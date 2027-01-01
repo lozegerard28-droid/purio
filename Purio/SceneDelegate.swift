@@ -89,7 +89,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     @objc private func handleAppSettingsChange() {
-        ThemeManager.shared.apply()
+        // Le mode de thème applique déjà ThemeManager.apply() lui-même. Pour les
+        // couleurs, on rafraîchit seulement les teintes : réécrire le style de
+        // fenêtre pendant le sélecteur de couleur bloquait l'app (V1.7.0).
         AppRouter.refreshWindowAppearance()
     }
 
@@ -107,9 +109,14 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard !didPresentDailyTriage else { return }
         guard AppSettings.shared.hasCompletedOnboarding else { return }
         guard PhotoLibraryService.shared.hasAnyAccess else { return }
-        guard !AppSettings.shared.hasTriagedToday else { return }
         guard let window = window, let root = window.rootViewController as? TabBarController,
               root.presentedViewController == nil else { return }
+        // Tutoriel de toute première installation : il passe avant le tri du jour.
+        if !AppSettings.shared.hasSeenTutorial {
+            TutorialViewController.presentIfNeeded(from: root)
+            return
+        }
+        guard !AppSettings.shared.hasTriagedToday else { return }
         didPresentDailyTriage = true
         let controller = DailyTriageViewController()
         controller.modalPresentationStyle = .fullScreen
@@ -156,13 +163,14 @@ enum AppRouter {
         return OnboardingViewController()
     }
 
-    static func setRoot(_ viewController: UIViewController, animated: Bool) {
+    static func setRoot(_ viewController: UIViewController, animated: Bool, completion: (() -> Void)? = nil) {
         guard let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first,
               let window = scene.windows.first ?? scene.keyWindow else { return }
         if !animated {
             window.rootViewController = viewController
             window.makeKeyAndVisible()
             ThemeManager.shared.apply()
+            completion?()
             return
         }
         UIView.transition(with: window, duration: 0.28,
@@ -171,6 +179,7 @@ enum AppRouter {
         } completion: { _ in
             ThemeManager.shared.apply()
             refreshWindowAppearance()
+            completion?()
         }
     }
 

@@ -307,6 +307,27 @@ extension LocalizationTables {
         "Presque là…": "Sắp xong rồi…",
         "Dernière ligne droite…": "Chặng cuối cùng…",
         "Mois précédent": "Tháng trước",
-        "Mois suivant": "Tháng sau"
+        "Mois suivant": "Tháng sau",
+        "Dégradé": "Chuyển màu",
+        "Couleur unique": "Một màu",
+        "Boutons et accents": "Nút và điểm nhấn",
+        "Comme le fond": "Giống nền",
+        "Couleur distincte": "Màu khác",
+        "Couleur des boutons": "Màu nút",
+        "Opacité des boutons": "Độ mờ nút",
+        "Choisissez le thème, le fond fluide et la couleur des boutons.": "Chọn chủ đề, nền chuyển động và màu nút.",
+        "Aperçu en direct : le fond se mélange lentement derrière un voile de brume, et le bouton montre la couleur et l'opacité choisies.": "Xem trước trực tiếp: nền hòa trộn chậm rãi sau lớp sương mờ và nút hiển thị màu cùng độ mờ đã chọn.",
+        "Le fond utilise ces couleurs. Les boutons reprennent la même palette, ou la couleur distincte choisie ci-dessous.": "Nền dùng các màu này. Nút dùng cùng bảng màu hoặc màu khác được chọn bên dưới.",
+        "Revoir le tutoriel": "Xem lại hướng dẫn",
+        "Suivant": "Tiếp theo",
+        "Commencer": "Bắt đầu",
+        "Bienvenue dans Purio": "Chào mừng đến với Purio",
+        "Purio nettoie votre photothèque directement sur votre iPhone. Vos photos ne sont jamais envoyées sur Internet.": "Purio dọn thư viện ảnh ngay trên iPhone của bạn. Ảnh của bạn không bao giờ được gửi lên Internet.",
+        "Nettoyer et balayer": "Dọn dẹp và vuốt",
+        "Choisissez une catégorie (doublons, photos similaires, captures, photos floues, Live Photos, vidéos), puis touchez « Balayer ».": "Chọn danh mục (ảnh trùng, ảnh tương tự, ảnh chụp màn hình, ảnh mờ, Live Photos, video), rồi nhấn « Vuốt ».",
+        "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Vuốt ảnh sang phải để giữ, sang trái để thêm vào danh sách xóa. Kiểm tra danh sách và xác nhận: iOS chuyển ảnh vào « Đã xóa gần đây » trong 30 ngày.",
+        "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Tìm cùng một ngày trong mọi năm hoặc một khoảng ngày để sắp xếp kỷ niệm, ví dụ những mùa hè xưa.",
+        "Apparence et couleurs": "Giao diện và màu sắc",
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "Trong Cài đặt, chọn chủ đề, nền chuyển màu hoặc một màu, màu khác cho nút và độ mờ của chúng."
     ]
 }

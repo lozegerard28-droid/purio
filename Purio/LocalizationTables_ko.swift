@@ -307,6 +307,27 @@ extension LocalizationTables {
         "Presque là…": "거의 다 됐어요…",
         "Dernière ligne droite…": "마지막 단계…",
         "Mois précédent": "이전 달",
-        "Mois suivant": "다음 달"
+        "Mois suivant": "다음 달",
+        "Dégradé": "그라데이션",
+        "Couleur unique": "단색",
+        "Boutons et accents": "버튼과 강조",
+        "Comme le fond": "배경과 동일",
+        "Couleur distincte": "다른 색상",
+        "Couleur des boutons": "버튼 색상",
+        "Opacité des boutons": "버튼 불투명도",
+        "Choisissez le thème, le fond fluide et la couleur des boutons.": "테마, 유동 배경, 버튼 색상을 선택하세요.",
+        "Aperçu en direct : le fond se mélange lentement derrière un voile de brume, et le bouton montre la couleur et l'opacité choisies.": "실시간 미리보기: 배경은 안개 베일 뒤에서 천천히 섞이고 버튼은 선택한 색상과 불투명도를 보여 줍니다.",
+        "Le fond utilise ces couleurs. Les boutons reprennent la même palette, ou la couleur distincte choisie ci-dessous.": "배경은 이 색상을 사용합니다. 버튼은 같은 팔레트 또는 아래에서 선택한 다른 색상을 사용합니다.",
+        "Revoir le tutoriel": "튜토리얼 다시 보기",
+        "Suivant": "다음",
+        "Commencer": "시작하기",
+        "Bienvenue dans Purio": "Purio에 오신 것을 환영합니다",
+        "Purio nettoie votre photothèque directement sur votre iPhone. Vos photos ne sont jamais envoyées sur Internet.": "Purio는 iPhone에서 바로 사진 보관함을 정리합니다. 사진은 인터넷으로 전송되지 않습니다.",
+        "Nettoyer et balayer": "정리 및 스와이프",
+        "Choisissez une catégorie (doublons, photos similaires, captures, photos floues, Live Photos, vidéos), puis touchez « Balayer ».": "카테고리(중복, 비슷한 사진, 스크린샷, 흐린 사진, Live Photos, 동영상)를 선택한 다음 « 스와이프 »를 탭하세요.",
+        "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "사진을 오른쪽으로 스와이프하면 보관하고 왼쪽으로 스와이프하면 삭제 목록에 추가합니다. 목록을 확인하고 승인하면 iOS가 30일 동안 « 최근 삭제된 항목 »으로 이동합니다.",
+        "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "같은 날짜를 모든 연도에서 찾거나 날짜 범위로 추억을 정리해 보세요. 예를 들어 지난 여름처럼요.",
+        "Apparence et couleurs": "모양 및 색상",
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "설정에서 테마, 그라데이션 또는 단색 배경, 버튼의 다른 색상과 불투명도를 선택하세요."
     ]
 }

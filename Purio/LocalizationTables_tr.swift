@@ -307,6 +307,27 @@ extension LocalizationTables {
         "Presque là…": "Az kaldı…",
         "Dernière ligne droite…": "Son düzlük…",
         "Mois précédent": "Önceki ay",
-        "Mois suivant": "Sonraki ay"
+        "Mois suivant": "Sonraki ay",
+        "Dégradé": "Gradyan",
+        "Couleur unique": "Tek renk",
+        "Boutons et accents": "Düğmeler ve vurgular",
+        "Comme le fond": "Arka plan gibi",
+        "Couleur distincte": "Farklı renk",
+        "Couleur des boutons": "Düğme rengi",
+        "Opacité des boutons": "Düğme opaklığı",
+        "Choisissez le thème, le fond fluide et la couleur des boutons.": "Temayı, akışkan arka planı ve düğme rengini seçin.",
+        "Aperçu en direct : le fond se mélange lentement derrière un voile de brume, et le bouton montre la couleur et l'opacité choisies.": "Canlı önizleme: arka plan bir sis perdesinin arkasında yavaşça karışır ve düğme seçilen rengi ve opaklığı gösterir.",
+        "Le fond utilise ces couleurs. Les boutons reprennent la même palette, ou la couleur distincte choisie ci-dessous.": "Arka plan bu renkleri kullanır. Düğmeler aynı paleti ya da aşağıda seçilen farklı rengi kullanır.",
+        "Revoir le tutoriel": "Eğitimi yeniden gör",
+        "Suivant": "İleri",
+        "Commencer": "Başla",
+        "Bienvenue dans Purio": "Purio'ya hoş geldiniz",
+        "Purio nettoie votre photothèque directement sur votre iPhone. Vos photos ne sont jamais envoyées sur Internet.": "Purio fotoğraf kitaplığınızı doğrudan iPhone'unuzda temizler. Fotoğraflarınız asla internete gönderilmez.",
+        "Nettoyer et balayer": "Temizle ve kaydır",
+        "Choisissez une catégorie (doublons, photos similaires, captures, photos floues, Live Photos, vidéos), puis touchez « Balayer ».": "Bir kategori seçin (kopyalar, benzer fotoğraflar, ekran görüntüleri, bulanık fotoğraflar, Live Photos, videolar) ve « Kaydır » düğmesine dokunun.",
+        "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Bir fotoğrafı tutmak için sağa, silme listesine eklemek için sola kaydırın. Listeyi kontrol edip onaylayın: iOS fotoğrafı 30 gün boyunca « Son Silinenler » içine taşır.",
+        "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Aynı günü tüm yıllarda veya bir tarih aralığında bulun ve anılarınızı düzenleyin, örneğin geçmiş yazlar.",
+        "Apparence et couleurs": "Görünüm ve renkler",
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "Ayarlar'da temayı, gradyan veya tek renk arka planı, düğmeler için farklı bir rengi ve opaklığı seçin."
     ]
 }

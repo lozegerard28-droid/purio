@@ -166,8 +166,13 @@ final class AppSettings {
     private enum Keys {
         static let accentChoice = "purio.accentChoice"
         static let fluidColors = "purio.fluidColors"
+        static let fluidSolidMode = "purio.fluidSolidMode"
+        static let customButtonAccentEnabled = "purio.customButtonAccentEnabled"
+        static let buttonAccentColor = "purio.buttonAccentColor"
+        static let buttonOpacity = "purio.buttonOpacity"
         static let hapticsEnabled = "purio.hapticsEnabled"
         static let onboardingDone = "purio.onboardingDone"
+        static let tutorialSeen = "purio.tutorialSeen"
         static let launchCount = "purio.launchCount"
         static let dailyReminderEnabled = "purio.dailyReminderEnabled"
         static let dailyReminderHour = "purio.dailyReminderHour"
@@ -179,12 +184,21 @@ final class AppSettings {
         defaults.register(defaults: [
             Keys.accentChoice: AccentChoice.sky.rawValue,
             Keys.fluidColors: AppSettings.defaultFluidColors.map { $0.hexString },
+            Keys.fluidSolidMode: false,
+            Keys.customButtonAccentEnabled: false,
+            Keys.buttonOpacity: 1.0,
             Keys.hapticsEnabled: true,
             Keys.onboardingDone: false,
             Keys.dailyReminderEnabled: false,
             Keys.dailyReminderHour: 11,
             Keys.dailyReminderMinute: 0
         ])
+        // V1.7.0 : les utilisateurs déjà passés par l'accueil ne revoient pas
+        // le tutoriel après une mise à jour. Seule une première installation
+        // (onboarding pas encore terminé) le verra.
+        if defaults.object(forKey: Keys.tutorialSeen) == nil && defaults.bool(forKey: Keys.onboardingDone) {
+            defaults.set(true, forKey: Keys.tutorialSeen)
+        }
     }
 
     private func notifyChanged() {
@@ -252,14 +266,75 @@ final class AppSettings {
         }
     }
 
-    /// Résumé lisible du trio (nom de la palette ou « Personnalisé »).
+    /// Résumé lisible du fond (nom de la palette, « Couleur unique » ou « Personnalisé »).
     var fluidSummary: String {
-        matchingFluidPreset?.name ?? L("Personnalisé")
+        if fluidSolidMode { return L("Couleur unique") }
+        return matchingFluidPreset?.name ?? L("Personnalisé")
     }
 
-    /// Remet le trio par défaut.
+    /// Remet le trio par défaut (et quitte le mode couleur unique).
     func resetFluidColors() {
-        fluidColors = AppSettings.defaultFluidColors
+        defaults.set(AppSettings.defaultFluidColors.map { $0.hexString }, forKey: Keys.fluidColors)
+        defaults.set(false, forKey: Keys.fluidSolidMode)
+        notifyChanged()
+    }
+
+    // MARK: - Apparence avancée (V1.7.0)
+
+    /// Fond en couleur unique (une seule couleur) au lieu du dégradé de trois couleurs.
+    var fluidSolidMode: Bool {
+        get { defaults.bool(forKey: Keys.fluidSolidMode) }
+        set {
+            defaults.set(newValue, forKey: Keys.fluidSolidMode)
+            notifyChanged()
+        }
+    }
+
+    /// Utiliser une couleur d'accent distincte pour les boutons et accents,
+    /// séparée des couleurs du fond.
+    var customButtonAccentEnabled: Bool {
+        get { defaults.bool(forKey: Keys.customButtonAccentEnabled) }
+        set {
+            defaults.set(newValue, forKey: Keys.customButtonAccentEnabled)
+            notifyChanged()
+        }
+    }
+
+    /// Couleur d'accent choisie pour les boutons quand elle est distincte du fond.
+    var buttonAccentColor: UIColor {
+        get {
+            if let hex = defaults.string(forKey: Keys.buttonAccentColor), let color = UIColor(hex: hex) {
+                return color
+            }
+            return fluidColors.first ?? AppSettings.defaultFluidColors.first ?? .systemBlue
+        }
+        set {
+            defaults.set(newValue.hexString, forKey: Keys.buttonAccentColor)
+            notifyChanged()
+        }
+    }
+
+    /// Opacité de la couleur des boutons (0,30 à 1,00).
+    var buttonOpacity: CGFloat {
+        get {
+            let raw = defaults.object(forKey: Keys.buttonOpacity) == nil ? 1.0 : defaults.double(forKey: Keys.buttonOpacity)
+            return CGFloat(min(max(raw, 0.30), 1.0))
+        }
+        set {
+            let clamped = min(max(Double(newValue), 0.30), 1.0)
+            defaults.set(clamped, forKey: Keys.buttonOpacity)
+            notifyChanged()
+        }
+    }
+
+    /// Remet toute l'apparence par défaut (fond, boutons, opacité).
+    func resetAppearance() {
+        defaults.set(AppSettings.defaultFluidColors.map { $0.hexString }, forKey: Keys.fluidColors)
+        defaults.set(false, forKey: Keys.fluidSolidMode)
+        defaults.set(false, forKey: Keys.customButtonAccentEnabled)
+        defaults.removeObject(forKey: Keys.buttonAccentColor)
+        defaults.set(1.0, forKey: Keys.buttonOpacity)
+        notifyChanged()
     }
 
     // MARK: - Haptique
@@ -273,11 +348,17 @@ final class AppSettings {
         }
     }
 
-    // MARK: - Onboarding
+    // MARK: - Onboarding et tutoriel
 
     var hasCompletedOnboarding: Bool {
         get { defaults.bool(forKey: Keys.onboardingDone) }
         set { defaults.set(newValue, forKey: Keys.onboardingDone) }
+    }
+
+    /// Le tutoriel de première installation a-t-il été terminé (ou passé) ?
+    var hasSeenTutorial: Bool {
+        get { defaults.bool(forKey: Keys.tutorialSeen) }
+        set { defaults.set(newValue, forKey: Keys.tutorialSeen) }
     }
 
     // MARK: - Rappel quotidien et tri du jour

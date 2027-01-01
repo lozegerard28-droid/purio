@@ -307,6 +307,27 @@ extension LocalizationTables {
         "Presque là…": "Quase lá…",
         "Dernière ligne droite…": "Reta final…",
         "Mois précédent": "Mês anterior",
-        "Mois suivant": "Próximo mês"
+        "Mois suivant": "Próximo mês",
+        "Dégradé": "Degradê",
+        "Couleur unique": "Cor única",
+        "Boutons et accents": "Botões e destaques",
+        "Comme le fond": "Como o fundo",
+        "Couleur distincte": "Cor distinta",
+        "Couleur des boutons": "Cor dos botões",
+        "Opacité des boutons": "Opacidade dos botões",
+        "Choisissez le thème, le fond fluide et la couleur des boutons.": "Escolha o tema, o fundo fluido e a cor dos botões.",
+        "Aperçu en direct : le fond se mélange lentement derrière un voile de brume, et le bouton montre la couleur et l'opacité choisies.": "Prévia ao vivo: o fundo se mistura lentamente atrás de um véu de névoa, e o botão mostra a cor e a opacidade escolhidas.",
+        "Le fond utilise ces couleurs. Les boutons reprennent la même palette, ou la couleur distincte choisie ci-dessous.": "O fundo usa estas cores. Os botões usam a mesma paleta, ou a cor distinta escolhida abaixo.",
+        "Revoir le tutoriel": "Rever o tutorial",
+        "Suivant": "Próximo",
+        "Commencer": "Começar",
+        "Bienvenue dans Purio": "Bem-vindo ao Purio",
+        "Purio nettoie votre photothèque directement sur votre iPhone. Vos photos ne sont jamais envoyées sur Internet.": "O Purio limpa sua fototeca diretamente no seu iPhone. Suas fotos nunca são enviadas para a Internet.",
+        "Nettoyer et balayer": "Limpar e deslizar",
+        "Choisissez une catégorie (doublons, photos similaires, captures, photos floues, Live Photos, vidéos), puis touchez « Balayer ».": "Escolha uma categoria (duplicatas, fotos semelhantes, capturas, fotos desfocadas, Live Photos, vídeos) e toque em « Deslizar ».",
+        "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Deslize uma foto para a direita para guardar, para a esquerda para adicionar à lista de exclusão. Verifique a lista e confirme: o iOS a move para « Eliminados recentemente » por 30 dias.",
+        "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Encontre o mesmo dia em todos os anos ou um intervalo de datas para organizar suas lembranças, por exemplo verões passados.",
+        "Apparence et couleurs": "Aparência e cores",
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "Em Ajustes, escolha o tema, um fundo em degradê ou cor única, uma cor distinta para os botões e sua opacidade."
     ]
 }

@@ -307,6 +307,27 @@ extension LocalizationTables {
         "Presque là…": "Još malo…",
         "Dernière ligne droite…": "Završnica…",
         "Mois précédent": "Prethodni mjesec",
-        "Mois suivant": "Sljedeći mjesec"
+        "Mois suivant": "Sljedeći mjesec",
+        "Dégradé": "Gradijent",
+        "Couleur unique": "Jedna boja",
+        "Boutons et accents": "Gumbi i akcenti",
+        "Comme le fond": "Kao pozadina",
+        "Couleur distincte": "Druga boja",
+        "Couleur des boutons": "Boja gumba",
+        "Opacité des boutons": "Neprozirnost gumba",
+        "Choisissez le thème, le fond fluide et la couleur des boutons.": "Odaberite temu, tekuću pozadinu i boju gumba.",
+        "Aperçu en direct : le fond se mélange lentement derrière un voile de brume, et le bouton montre la couleur et l'opacité choisies.": "Živi pregled: pozadina se polako miješa iza vela magle, a gumb prikazuje odabranu boju i neprozirnost.",
+        "Le fond utilise ces couleurs. Les boutons reprennent la même palette, ou la couleur distincte choisie ci-dessous.": "Pozadina koristi ove boje. Gumbi koriste istu paletu ili zasebnu boju odabranu u nastavku.",
+        "Revoir le tutoriel": "Ponovno pogledajte vodič",
+        "Suivant": "Dalje",
+        "Commencer": "Započni",
+        "Bienvenue dans Purio": "Dobro došli u Purio",
+        "Purio nettoie votre photothèque directement sur votre iPhone. Vos photos ne sont jamais envoyées sur Internet.": "Purio čisti vašu fototeku izravno na iPhoneu. Vaše fotografije nikada se ne šalju na internet.",
+        "Nettoyer et balayer": "Čisti i prijeđi",
+        "Choisissez une catégorie (doublons, photos similaires, captures, photos floues, Live Photos, vidéos), puis touchez « Balayer ».": "Odaberite kategoriju (duplikati, slične fotografije, snimke zaslona, mutne fotografije, Live Photos, videozapisi) i dodirnite « Prijeđi ».",
+        "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Prijeđite fotografiju udesno da je zadržite, ulijevo da je dodate na popis za brisanje. Provjerite popis i potvrdite: iOS je premješta u « Nedavno izbrisano » na 30 dana.",
+        "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Pronađite isti dan u svim godinama ili raspon datuma za sortiranje uspomena, primjerice prošlih ljeta.",
+        "Apparence et couleurs": "Izgled i boje",
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "U Postavkama odaberite temu, pozadinu s gradijentom ili jednom bojom, zasebnu boju gumba i njihovu neprozirnost."
     ]
 }

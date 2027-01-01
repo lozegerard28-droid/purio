@@ -307,6 +307,27 @@ extension LocalizationTables {
         "Presque là…": "Almost there…",
         "Dernière ligne droite…": "Home stretch…",
         "Mois précédent": "Previous month",
-        "Mois suivant": "Next month"
+        "Mois suivant": "Next month",
+        "Dégradé": "Gradient",
+        "Couleur unique": "Single colour",
+        "Boutons et accents": "Buttons and accents",
+        "Comme le fond": "Same as background",
+        "Couleur distincte": "Distinct colour",
+        "Couleur des boutons": "Button colour",
+        "Opacité des boutons": "Button opacity",
+        "Choisissez le thème, le fond fluide et la couleur des boutons.": "Choose the theme, the fluid background and the button colour.",
+        "Aperçu en direct : le fond se mélange lentement derrière un voile de brume, et le bouton montre la couleur et l'opacité choisies.": "Live preview: the background blends slowly behind a mist veil, and the button shows the chosen colour and opacity.",
+        "Le fond utilise ces couleurs. Les boutons reprennent la même palette, ou la couleur distincte choisie ci-dessous.": "The background uses these colours. Buttons use the same palette, or the distinct colour chosen below.",
+        "Revoir le tutoriel": "Replay tutorial",
+        "Suivant": "Next",
+        "Commencer": "Get started",
+        "Bienvenue dans Purio": "Welcome to Purio",
+        "Purio nettoie votre photothèque directement sur votre iPhone. Vos photos ne sont jamais envoyées sur Internet.": "Purio cleans your photo library directly on your iPhone. Your photos are never sent to the Internet.",
+        "Nettoyer et balayer": "Clean and swipe",
+        "Choisissez une catégorie (doublons, photos similaires, captures, photos floues, Live Photos, vidéos), puis touchez « Balayer ».": "Choose a category (duplicates, similar photos, screenshots, blurry photos, Live Photos, videos), then tap « Swipe ».",
+        "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "Swipe a photo right to keep it, left to add it to the delete list. Check the list, then confirm: iOS moves it to « Recently Deleted » for 30 days.",
+        "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "Find the same day across all years or a date range to sort your memories, for example past summers.",
+        "Apparence et couleurs": "Appearance and colours",
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "In Settings, choose the theme, a gradient or single-colour background, a distinct colour for buttons and their opacity."
     ]
 }

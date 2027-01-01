@@ -307,6 +307,27 @@ extension LocalizationTables {
         "Presque là…": "ใกล้เสร็จแล้ว…",
         "Dernière ligne droite…": "ช่วงสุดท้ายแล้ว…",
         "Mois précédent": "เดือนก่อนหน้า",
-        "Mois suivant": "เดือนถัดไป"
+        "Mois suivant": "เดือนถัดไป",
+        "Dégradé": "ไล่โทนสี",
+        "Couleur unique": "สีเดียว",
+        "Boutons et accents": "ปุ่มและสีเน้น",
+        "Comme le fond": "เหมือนพื้นหลัง",
+        "Couleur distincte": "สีต่างหาก",
+        "Couleur des boutons": "สีของปุ่ม",
+        "Opacité des boutons": "ความทึบของปุ่ม",
+        "Choisissez le thème, le fond fluide et la couleur des boutons.": "เลือกธีม พื้นหลังไหลลื่น และสีของปุ่ม",
+        "Aperçu en direct : le fond se mélange lentement derrière un voile de brume, et le bouton montre la couleur et l'opacité choisies.": "ตัวอย่างสด: พื้นหลังผสมกันช้า ๆ หลังม่านหมอก และปุ่มแสดงสีและความทึบที่เลือก",
+        "Le fond utilise ces couleurs. Les boutons reprennent la même palette, ou la couleur distincte choisie ci-dessous.": "พื้นหลังใช้สีเหล่านี้ ปุ่มใช้ชุดสีเดียวกัน หรือสีต่างหากที่เลือกด้านล่าง",
+        "Revoir le tutoriel": "ดูบทแนะนำอีกครั้ง",
+        "Suivant": "ถัดไป",
+        "Commencer": "เริ่ม",
+        "Bienvenue dans Purio": "ยินดีต้อนรับสู่ Purio",
+        "Purio nettoie votre photothèque directement sur votre iPhone. Vos photos ne sont jamais envoyées sur Internet.": "Purio จัดระเบียบคลังรูปภาพของคุณบน iPhone โดยตรง รูปภาพของคุณจะไม่ถูกส่งไปอินเทอร์เน็ต",
+        "Nettoyer et balayer": "ทำความสะอาดและปัด",
+        "Choisissez une catégorie (doublons, photos similaires, captures, photos floues, Live Photos, vidéos), puis touchez « Balayer ».": "เลือกหมวดหมู่ (รูปซ้ำ รูปคล้ายกัน ภาพหน้าจอ รูปเบลอ Live Photos วิดีโอ) แล้วแตะ « ปัด »",
+        "Glissez une photo à droite pour la garder, à gauche pour l'ajouter à la liste à supprimer. Vérifiez la liste, puis confirmez : iOS la place dans « Supprimées récemment » pendant 30 jours.": "ปัดรูปไปทางขวาเพื่อเก็บไว้ ไปทางซ้ายเพื่อเพิ่มในรายการลบ ตรวจสอบรายการแล้วยืนยัน: iOS จะย้ายไปที่ « ลบเมื่อเร็ว ๆ นี้ » นาน 30 วัน",
+        "Retrouvez le même jour toutes les années ou une plage de dates pour trier vos souvenirs, par exemple vos étés passés.": "ค้นหาวันเดียวกันในทุกปีหรือช่วงวันที่เพื่อจัดระเบียบความทรงจำ เช่น ฤดูร้อนที่ผ่านมา",
+        "Apparence et couleurs": "รูปลักษณ์และสี",
+        "Dans Réglages, choisissez le thème, un fond en dégradé ou en couleur unique, une couleur distincte pour les boutons et leur opacité.": "ในการตั้งค่า เลือกธีม พื้นหลังไล่โทนหรือสีเดียว สีต่างหากสำหรับปุ่ม และความทึบของปุ่ม"
     ]
 }
