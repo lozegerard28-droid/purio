@@ -617,13 +617,14 @@ final class SwipeSetupViewController: UIViewController, ThemeRefreshable {
         present(controller, animated: true)
     }
 
-    /// Mois voisins dans l'ordre du calendrier : « précédent » = mois plus
-    /// ancien, « suivant » = mois plus récent, seulement s'ils existent.
+    /// Mois voisins dans l'ordre de la liste de l'app (du plus récent au plus
+    /// ancien) : « suivant » = mois plus ancien (décembre → novembre),
+    /// « précédent » = mois plus récent, seulement s'ils existent.
     private func monthNeighbors(of key: Int) -> (previous: Int?, next: Int?) {
         let keys = PhotoAnalyzer.months(in: PhotoLibraryService.shared.items).map { $0.key }
         guard let index = keys.firstIndex(of: key) else { return (nil, nil) }
-        let next = index > 0 ? keys[index - 1] : nil
-        let previous = index + 1 < keys.count ? keys[index + 1] : nil
+        let previous = index > 0 ? keys[index - 1] : nil
+        let next = index + 1 < keys.count ? keys[index + 1] : nil
         return (previous, next)
     }
 

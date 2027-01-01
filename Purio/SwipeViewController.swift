@@ -26,6 +26,7 @@ final class SwipeViewController: UIViewController, ThemeRefreshable, UIGestureRe
 
     /// Navigation vers les mois voisins depuis le récapitulatif de fin
     /// (renseignée uniquement quand le balayage porte sur un mois).
+    /// « suivant » = mois plus ancien (décembre → novembre), « précédent » = plus récent.
     struct MonthNavigation {
         let previousKey: Int?
         let nextKey: Int?
@@ -846,8 +847,9 @@ private final class SwipeSummaryOverlay: UIView {
             stack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -22)
         ]
 
-        // Mois voisins : « Mois précédent » (plus ancien) et « Mois suivant »
-        // (plus récent), affichés seulement s'ils existent dans la photothèque.
+        // Mois voisins : « Mois précédent » (plus récent) et « Mois suivant »
+        // (plus ancien, mois suivant dans la liste de l'app : décembre → novembre),
+        // affichés seulement s'ils existent dans la photothèque.
         if previousMonthKey != nil || nextMonthKey != nil {
             let monthRow = UIStackView()
             monthRow.translatesAutoresizingMaskIntoConstraints = false
